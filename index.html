@@ -9064,7 +9064,7 @@ function render(){
   var body=state.tab==="today"?todayHtml():state.tab==="calendar"?calendarHtml():state.tab==="finder"?finderHtml():favoritesHtml();
   document.getElementById("app").innerHTML=
     (state.notice?'<p class="notice" role="status">'+esc(state.notice)+'</p>':'')+body+
-    '<footer>一般宜忌依開源農民曆規則計算，不是信發堂出版品，與信發堂通書可能不同；嫁娶依台灣通書周堂、女命利月等規則推算，非信發堂原文。有「信發堂校正」標記的日期以信發堂為準，嫁娶等重要日子請以信發堂通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone3</span></footer>';
+    '<footer>一般宜忌依開源農民曆規則計算，不是信發堂出版品，與信發堂通書可能不同；嫁娶依台灣通書周堂、女命利月等規則推算，非信發堂原文。有「信發堂校正」標記的日期以信發堂為準，嫁娶等重要日子請以信發堂通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone4</span></footer>';
 }
 document.addEventListener("click",function(e){
   var btn=e.target.closest("[data-action]");
