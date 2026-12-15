@@ -60,6 +60,14 @@ main{max-width:680px;margin:0 auto;padding:16px 12px calc(32px + max(env(safe-ar
 .favsheet .btns button{flex:1;min-width:120px;border-radius:12px;padding:12px;font-size:20px;font-weight:700;min-height:56px}
 .favsheet .primary{background:var(--accent);color:var(--on-accent);border:1px solid var(--accent)}
 .favsheet .ghost{border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.exportpreview-bg{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:60;display:flex;flex-direction:column;align-items:center;padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px))}
+.exportpreview{width:100%;max-width:560px;flex:1;min-height:0;display:flex;flex-direction:column}
+.exportpreview h2{color:#fff;margin:0 0 10px;font-size:22px;text-align:center}
+.exportpreview .imgwrap{flex:1;min-height:0;overflow-y:auto;display:flex;align-items:flex-start;justify-content:center}
+.exportpreview img{width:100%;height:auto;border-radius:10px;background:#fff;box-shadow:0 6px 28px rgba(0,0,0,.45)}
+.exportpreview .btns{display:flex;gap:8px;margin-top:12px}
+.exportpreview .btns button{flex:1;border-radius:12px;padding:14px 4px;font-size:20px;font-weight:700;min-height:58px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.exportpreview .btns .share{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .favtitle-line{margin-top:8px;font-size:18px}
 .edit-title-btn{border:1px solid var(--accent);color:var(--accent);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:16px;font-weight:700;margin-left:8px;min-height:40px}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
@@ -9005,7 +9013,7 @@ var TODAY=todayStr();
 var state={
   tab:"today",selected:TODAY,notice:"",bride:"",zodiac:"",birthYear:"",birthMsg:"",festOpen:false,dimujingOpen:false,carOpen:false,
   favs:loadFavs(),notes:loadNotes(),noteDraft:"",editingNoteId:"",pendingFav:null,sched:loadSched(),schedView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),schedEdit:null,unavailEdit:null,schedForm:{id:"",name:"",start:"08:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null},
-  calView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),
+  exportPreview:null,calView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),
   finder:{activity:"嫁娶",start:TODAY,end:addDays(TODAY,180),avoid:[],holiday:"any",searched:false}
 };
 function favDates(){var s={};state.favs.forEach(function(f){s[f.date]=1;});return s;}
@@ -9856,46 +9864,77 @@ function jpegToPdfBlob(jpeg,w,h){
   push(out);
   return new Blob(parts,{type:"application/pdf"});
 }
-function exportSchedPdf(){
+/* 匯出先預覽：按匯出圖片/PDF先看班表圖，下方分享/下載/關閉，不直接下載 */
+var exportPreviewFile=null; /* {blob,name,type} 分享與下載共用 */
+function dataUrlToBlob(href){
+  var parts=href.split(","),mime=(parts[0].match(/:(.*?);/)||[])[1]||"application/octet-stream";
+  var bin=atob(parts[1]),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return new Blob([bytes],{type:mime});
+}
+function openExportPreview(kind){
   var y=state.schedView.y,m=state.schedView.m,dim=daysInMonth(y,m);
   try{
     var canvas=drawSchedCanvas(y,m,dim);
-    var bin=atob(canvas.toDataURL("image/jpeg",0.92).split(",")[1]);
-    var bytes=new Uint8Array(bin.length);
-    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-    var a=document.createElement("a");
-    a.href=URL.createObjectURL(jpegToPdfBlob(bytes,canvas.width,canvas.height));
-    a.download=y+"年"+m+"月班表.pdf";
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
-    state.notice="已匯出 "+y+" 年 "+m+" 月班表 PDF（直式，手機直著看）。";render();
-  }catch(e){state.notice="PDF 產生失敗，請再試一次。";render();}
+    var imgUrl=canvas.toDataURL("image/png");
+    if(kind==="pdf"){
+      var bin=atob(canvas.toDataURL("image/jpeg",0.92).split(",")[1]);
+      var bytes=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      exportPreviewFile={blob:jpegToPdfBlob(bytes,canvas.width,canvas.height),name:y+"年"+m+"月班表.pdf",type:"application/pdf"};
+    }else{
+      exportPreviewFile={blob:dataUrlToBlob(imgUrl),name:y+"年"+m+"月班表.png",type:"image/png"};
+    }
+    state.exportPreview={kind:kind,y:y,m:m,imgUrl:imgUrl};
+    state.notice="";render();window.scrollTo(0,0);
+  }catch(e){state.notice=(kind==="pdf"?"PDF":"圖片")+"產生失敗，請再試一次。";render();}
 }
-function exportSchedImage(){
-  var y=state.schedView.y,m=state.schedView.m,dim=daysInMonth(y,m);
-  try{
-    var canvas=drawSchedCanvas(y,m,dim);
-    var done=function(href){
-      var a=document.createElement("a");
-      a.href=href;a.download=y+"年"+m+"月班表.png";
-      document.body.appendChild(a);a.click();a.remove();
-      if(href.indexOf("blob:")===0)setTimeout(function(){URL.revokeObjectURL(href);},4000);
-      state.notice="已匯出 "+y+" 年 "+m+" 月班表圖片，可以傳 LINE 給員工。";render();
-    };
-    if(canvas.toBlob)canvas.toBlob(function(blob){
-      if(blob)done(URL.createObjectURL(blob));
-      else done(canvas.toDataURL("image/png"));
-    },"image/png");
-    else done(canvas.toDataURL("image/png"));
-  }catch(e){state.notice="圖片產生失敗，請再試一次。";render();}
+function exportPreviewHtml(){
+  var pv=state.exportPreview;if(!pv)return "";
+  return '<div class="exportpreview-bg" role="dialog" aria-modal="true" aria-label="班表預覽"><div class="exportpreview">'+
+    '<h2>'+pv.y+' 年 '+pv.m+' 月班表預覽（'+(pv.kind==="pdf"?"PDF":"圖片")+'）</h2>'+
+    '<div class="imgwrap"><img alt="'+pv.y+'年'+pv.m+'月班表預覽" src="'+pv.imgUrl+'"></div>'+
+    '<div class="btns"><button type="button" class="share" data-action="export-share">分享</button>'+
+    '<button type="button" data-action="export-download">下載</button>'+
+    '<button type="button" data-action="export-close">關閉</button></div></div></div>';
 }
+function downloadExportFile(){
+  if(!exportPreviewFile)return;
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(exportPreviewFile.blob);
+  a.download=exportPreviewFile.name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+}
+function shareExportFile(){
+  if(!exportPreviewFile||!state.exportPreview)return;
+  var pv=state.exportPreview;
+  var file=null;
+  try{file=new File([exportPreviewFile.blob],exportPreviewFile.name,{type:exportPreviewFile.type});}catch(e){}
+  if(file&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
+    navigator.share({files:[file],title:pv.y+"年"+pv.m+"月班表"}).then(function(){
+      state.notice="已分享 "+pv.y+" 年 "+pv.m+" 月班表。";
+    }).catch(function(err){
+      if(err&&err.name==="AbortError")return; /* 使用者取消分享，不下載 */
+      downloadExportFile();
+      state.notice="這台裝置無法直接分享檔案，已改為下載 "+exportPreviewFile.name+"，再傳給員工。";
+      state.exportPreview=null;render();
+    });
+  }else{
+    downloadExportFile();
+    state.notice="這台裝置無法直接分享檔案，已改為下載 "+exportPreviewFile.name+"，再傳給員工。";
+    state.exportPreview=null;render();
+  }
+}
+function exportSchedPdf(){openExportPreview("pdf");}
+function exportSchedImage(){openExportPreview("image");}
 
 function scheduleHtml(){
   if(!state.schedView||!state.schedView.y||!state.schedView.m){var tp=parseYmd(TODAY);state.schedView={y:tp[0],m:tp[1]};}
   var y=state.schedView.y,m=state.schedView.m,dim=daysInMonth(y,m),f=state.schedForm;
   var companyRow='<div class="companyrow"><b>工作室本月休假日：</b><span>'+esc(companyOffLabel(y,m))+'</span>'+
     '<button type="button" class="delbtn" data-action="company-off" style="margin-left:auto">設定</button></div>';
-  /* 員工內頁：點員工（或按新增）才進來挑資格/條件，主頁不常駐表單 */
+  /* 員工內頁：點員工（或按新增）才進來設定，主頁不常駐表單 */
   if(f.open){
     var person=f.id?state.sched.people.filter(function(x){return x.id===f.id;})[0]:null;
     var unList=person?(person.unavailable||[]).filter(function(d){var pp=parseYmd(d);return pp[0]===y&&pp[1]===m;}).sort():[];
@@ -9905,8 +9944,8 @@ function scheduleHtml(){
       }).join("")+'</div>'+
       (f.id?'':'<p class="small dim" style="margin:0">不挑就自動分配一色。</p>');
     return '<section class="card"><button type="button" class="delbtn" data-action="sched-cancel-edit">‹ 返回員工清單</button>'+
-      '<h2 style="margin:10px 0 4px">'+(f.id?esc(person?person.name:f.name)+'・員工內頁':'新員工條件')+'</h2>'+
-      '<p class="small dim" style="margin:0 0 12px">直接挑這位員工需要的資格/條件，存檔後返回員工清單，按自動排班套用。</p>'+
+      '<h2 style="margin:10px 0 4px">'+(f.id?esc(person?person.name:f.name)+'・員工設定':'新增員工')+'</h2>'+
+      '<p class="small dim" style="margin:0 0 12px">在這裡設定這位員工的上班時間、休假方式等，存檔後返回員工清單，按自動排班套用。</p>'+
       '<div class="schedform">'+
       '<label>姓名<input type="text" id="schedName" placeholder="例：小蔡" value="'+esc(f.name)+'"></label>'+
       '<div class="schedrow"><label>上班時間<input type="time" id="schedStart" aria-label="上班時間" value="'+esc(f.start)+'"></label>'+
@@ -9938,14 +9977,14 @@ function scheduleHtml(){
   var list='<section class="card"><div class="cal-head"><h2 style="white-space:nowrap">員工</h2>'+
     '<button type="button" class="bigbtn" data-action="sched-new-person" style="margin:0;padding:10px 22px;width:auto;flex-shrink:0">＋ 新增</button></div>'+
     (state.sched.people.length?state.sched.people.map(function(person,idx){
-      return '<button type="button" class="personbtn" data-action="sched-edit-person" data-value="'+esc(person.id)+'" aria-label="'+esc(person.name)+'，點進員工內頁挑資格">'+
+      return '<button type="button" class="personbtn" data-action="sched-edit-person" data-value="'+esc(person.id)+'" aria-label="'+esc(person.name)+'，點進員工設定">'+
       '<span class="pdot" style="background:'+personColor(person,idx).bg+'"></span><b>'+esc(person.name)+'</b><span>'+esc(person.start)+'–'+esc(person.end)+'</span>'+
-      '<span class="go">挑資格 ›</span>'+
+      '<span class="go">設定 ›</span>'+
       '<span class="meta">'+(!person.restPerWeek?"週六日上班・國定假日休":person.restPerWeek===2?"週休二日・國定假日休":restLabel(person.restPerWeek)+"・國定假日休")+
       (function(){var un=(person.unavailable||[]).filter(function(d){var pp=parseYmd(d);return pp[0]===y&&pp[1]===m;}).sort();
         return un.length?'<br><span class="warn" style="color:var(--accent);font-weight:700">'+m+' 月不能上班：'+un.map(function(d){return parseYmd(d)[2]+" 日";}).join("、")+'</span>':"";})()+'</span></button>';
-    }).join(""):'<p class="small dim" style="margin:0">還沒有員工，按旁邊「＋ 新增」填新員工條件。</p>')+
-    '<p class="small dim" style="margin:10px 0 0">點員工名字進內頁挑資格/條件（時間、休假方式、不能上班的日子、代表色）。</p></section>';
+    }).join(""):'<p class="small dim" style="margin:0">還沒有員工，按旁邊「＋ 新增」加新員工。</p>')+
+    '<p class="small dim" style="margin:10px 0 0">點員工名字進去設定（時間、休假方式、不能上班的日子、代表色）。</p></section>';
   if(!state.sched.people.length)
     return monthPick+list+'<section class="card"><div class="cal-head"><button type="button" data-action="sched-prev-month">‹ 上月</button>'+
       '<h2>'+y+' 年 '+m+' 月班表</h2><button type="button" data-action="sched-next-month">下月 ›</button></div>'+companyRow+
@@ -9959,7 +9998,7 @@ function scheduleHtml(){
     '<button type="button" class="bigbtn" data-action="sched-print" style="margin:0;flex:1;min-width:0;padding:12px 4px;background:var(--gold)">匯出PDF</button>'+
     '<button type="button" class="bigbtn" data-action="sched-image" style="margin:0;flex:1;min-width:0;padding:12px 4px;background:var(--gold)">匯出圖片</button></div>'+
     schedCalHtml(y,m,dim,false)+
-    '<p class="small dim">每人固定代表色，色塊是姓名＋上班時間。點色塊修正那個人那天；點格子右下「＋」修正全員。紅底是國定假日或補假，紅框色塊是例假上班，要發二倍工資。國定假日與補假自動休假，格子會寫假日名稱。點格子左下「記事」加每日小記事，只有你看得到。收藏與排班記事雙向通行：收藏主旨（★）出現在那天的排班記事上，排班記事存檔同步回收藏主旨，不用記第二次；點那天「記事」可在排班這邊直接修改、刪除或新增收藏。匯出PDF（直式，手機直著看）或匯出圖片（可傳LINE）是給員工看的版本（只有班表、工作室休假與代表色，沒有統計時數、沒有小記事），統計與記事只在這頁給你自己看。班表存在這台裝置。</p></section>';
+    '<p class="small dim">每人固定代表色，色塊是姓名＋上班時間。點色塊修正那個人那天；點格子右下「＋」修正全員。紅底是國定假日或補假，紅框色塊是例假上班，要發二倍工資。國定假日與補假自動休假，格子會寫假日名稱。點格子左下「記事」加每日小記事，只有你看得到。收藏與排班記事雙向通行：收藏主旨（★）出現在那天的排班記事上，排班記事存檔同步回收藏主旨，不用記第二次；點那天「記事」可在排班這邊直接修改、刪除或新增收藏。匯出PDF（直式，手機直著看）或匯出圖片會先開啟預覽，下方按分享可傳給員工、也可下載；匯出是給員工看的版本（只有班表、工作室休假與代表色，沒有統計時數、沒有小記事），統計與記事只在這頁給你自己看。班表存在這台裝置。</p></section>';
   var stats='<section class="card"><h2 style="margin-top:0">'+m+' 月統計</h2>'+
     state.sched.people.map(function(person,idx){
       var st=schedStats(person,y,m);
@@ -9978,8 +10017,8 @@ function render(){
   var body=state.tab==="today"?todayHtml():state.tab==="calendar"?calendarHtml():state.tab==="finder"?finderHtml():state.tab==="zodiac"?zodiacHtml():state.tab==="schedule"?scheduleHtml():favoritesHtml();
   document.getElementById("app").innerHTML=
     (state.notice?'<p class="notice" role="status">'+esc(state.notice)+'</p>':'')+body+
-    favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+
-    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；其他年份依開源農民曆與台灣通書嫁娶規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone16</span></footer>';
+    favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+exportPreviewHtml()+
+    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；其他年份依開源農民曆與台灣通書嫁娶規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone17</span></footer>';
 }
 document.addEventListener("click",function(e){
   var btn=e.target.closest("[data-action]");
@@ -10239,6 +10278,9 @@ document.addEventListener("click",function(e){
   }
   else if(a==="sched-print"){exportSchedPdf();}
   else if(a==="sched-image"){exportSchedImage();}
+  else if(a==="export-share"){shareExportFile();}
+  else if(a==="export-download"){var pv2=state.exportPreview;downloadExportFile();state.exportPreview=null;state.notice=pv2?("已下載 "+pv2.y+" 年 "+pv2.m+" 月班表"+(pv2.kind==="pdf"?" PDF。":"圖片，可以傳 LINE 給員工。")):"";render();}
+  else if(a==="export-close"){state.exportPreview=null;render();}
   else if(a==="sched-day"){state.schedDay=date;state.schedNoteDraft=null;render();}
   else if(a==="sched-day-cancel"){state.schedDay=null;state.schedNoteDraft=null;render();}
   else if(a==="sched-auto"){
@@ -10298,6 +10340,7 @@ document.addEventListener("keydown",function(e){
   if(e.key==="Escape"&&state.unavailEdit){state.unavailEdit=null;render();}
   if(e.key==="Escape"&&state.schedDay){state.schedDay=null;render();}
   if(e.key==="Escape"&&state.companyOffEdit){state.companyOffEdit=null;render();}
+  if(e.key==="Escape"&&state.exportPreview){state.exportPreview=null;render();}
 });
 document.addEventListener("change",function(e){
   var el=e.target.closest("[data-change]");
