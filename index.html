@@ -9029,8 +9029,38 @@ function favInSchedNote(fav){
   var segs=noteSegs(dayNoteOf(fav.date));
   return noteSegs(favNoteText(fav)).every(function(x){return segs.indexOf(x)>=0;});
 }
+function favSuppressSegs(date){
+  return (state.sched&&state.sched.favSuppress&&Array.isArray(state.sched.favSuppress[date]))?state.sched.favSuppress[date]:[];
+}
+function suppressFavSync(date){
+  if(!state.sched.favSuppress)state.sched.favSuppress={};
+  var fav=null;state.favs.forEach(function(f){if(f.date===date)fav=f;});
+  var segs=noteSegs(fav?favTitle(fav):"").concat(noteSegs(dayNoteOf(date)));
+  state.sched.favSuppress[date]=segs.filter(function(x,i){return segs.indexOf(x)===i;});
+  saveSched();
+}
+function removeSegsFromText(text,segs){
+  if(!segs.length)return text||"";
+  return noteSegs(text).filter(function(x){return segs.indexOf(x)<0;}).join("\n");
+}
+function cleanFavSegsFromNote(date,segs){
+  if(!segs.length)return;
+  if(state.sched.dayNotes&&state.sched.dayNotes[date]){
+    var cleaned=removeSegsFromText(state.sched.dayNotes[date],segs);
+    if(cleaned)state.sched.dayNotes[date]=cleaned;else delete state.sched.dayNotes[date];
+    saveSched();
+  }
+  if(state.schedNoteDraft!==null&&state.schedNoteDraft!==undefined)
+    state.schedNoteDraft=removeSegsFromText(state.schedNoteDraft,segs);
+}
+function clearFavSuppress(date){
+  if(state.sched&&state.sched.favSuppress&&state.sched.favSuppress[date]){
+    delete state.sched.favSuppress[date];saveSched();
+  }
+}
 function syncNoteToFav(date,noteText){
-  var lines=noteSegs(noteText).filter(function(x){return x!=="收藏的日子";});
+  var sup=favSuppressSegs(date);
+  var lines=noteSegs(noteText).filter(function(x){return x!=="收藏的日子"&&sup.indexOf(x)<0;});
   if(!lines.length)return{changed:false};
   var fav=null;state.favs.forEach(function(f){if(f.date===date)fav=f;});
   if(!fav){
@@ -9072,7 +9102,7 @@ function transferFavToSched(date){
 }
 function toggleFav(date){
   var i=state.favs.findIndex(function(f){return f.date===date;});
-  if(i>=0){state.favs.splice(i,1);state.notice="已取消收藏 "+date;saveFavs();render();}
+  if(i>=0){suppressFavSync(date);state.favs.splice(i,1);state.notice="已取消收藏 "+date+"，排班小記事保留。";saveFavs();render();}
   else{state.pendingFav={date:date,edit:false};state.notice="";render();focusFavTitle();}
 }
 function focusFavTitle(){var el=document.getElementById("favTitleInput");if(el){el.focus();}}
@@ -9471,8 +9501,9 @@ function loadSched(){
     return {people:Array.isArray(v.people)?v.people.filter(function(x){return x&&x.id&&x.name;}):[],
             months:(v.months&&typeof v.months==="object")?v.months:{},
             companyOff:Array.isArray(v.companyOff)?v.companyOff.filter(function(d){return typeof d==="string";}):[],
-            dayNotes:(v.dayNotes&&typeof v.dayNotes==="object")?v.dayNotes:{}};}
-  catch(e){return {people:[],months:{},companyOff:[],dayNotes:{}};}
+            dayNotes:(v.dayNotes&&typeof v.dayNotes==="object")?v.dayNotes:{},
+            favSuppress:(v.favSuppress&&typeof v.favSuppress==="object")?v.favSuppress:{}};}
+  catch(e){return {people:[],months:{},companyOff:[],dayNotes:{},favSuppress:{}};}
 }
 function saveSched(){try{localStorage.setItem(SCHED_KEY,JSON.stringify(state.sched));}catch(e){}}
 function schedMonthKey(y,m){return y+"-"+(m<10?"0":"")+m;}
@@ -9661,6 +9692,18 @@ function schedLegendHtml(){
     return '<span class="chip" style="background:'+c.bg+';color:'+c.fg+'">'+esc(person.name)+'</span>';
   }).join("")+'</div>';
 }
+function schedFavManageHtml(date){
+  var fav=null;state.favs.forEach(function(f){if(f.date===date)fav=f;});
+  var input='<input id="schedFavTitle" type="text" maxlength="100" autocomplete="off" value="'+esc(fav?favTitle(fav):"")+'" placeholder="填主旨，例如：訂婚、聚餐（可不填）" style="width:100%;font-size:17px;padding:10px;border-radius:10px;box-sizing:border-box;margin-top:6px">';
+  if(fav){
+    return '<div style="margin:12px 0 4px"><p style="margin:0;font-size:18px"><span class="favstar">★</span> <b class="favtitle">'+esc(favNoteOf(date))+'</b> <span class="small dim">（收藏的日子，只有你看得到）</span></p>'+
+      '<label for="schedFavTitle">在這裡直接修改收藏主旨，或刪除這天的收藏（刪收藏不刪小記事的其他內容）</label>'+input+
+      '<div class="btns"><button type="button" class="primary" data-action="sched-fav-save" data-date="'+date+'">修改主旨</button>'+
+      '<button type="button" class="ghost" data-action="sched-fav-remove" data-date="'+date+'">刪除收藏</button></div></div>';
+  }
+  return '<div style="margin:12px 0 4px"><label for="schedFavTitle">這天還沒收藏，要的話在這裡直接新增（會出現在收藏清單與首頁倒數）</label>'+input+
+    '<div class="btns"><button type="button" class="primary" data-action="sched-fav-save" data-date="'+date+'">★ 新增收藏</button></div></div>';
+}
 function schedDaySheetHtml(){
   var date=state.schedDay;if(!date)return"";
   var pp=parseYmd(date),hol=holidaysOfDate(date);
@@ -9678,9 +9721,9 @@ function schedDaySheetHtml(){
     (hol.length?'<p class="small" style="color:var(--accent);font-weight:700">這天是'+esc(hol.map(function(h){return h.name;}).join("、"))+'，上班要發二倍工資。</p>':'')+
     (isCompanyOff(date)?'<p class="small" style="color:var(--accent);font-weight:700">這天是工作室休假日，全員休。</p>':'')+
     '<p class="dim" style="margin:4px 0 8px;font-size:17px">點人員修正這天上班／休假／時間。</p>'+rows+
-    (favNoteOf(date)?'<p style="margin:10px 0 0;font-size:18px"><span class="favstar">★</span> <b class="favtitle">'+esc(favNoteOf(date))+'</b> <span class="small dim">（收藏的日子，雙向通行，不用再記；只有你看得到）</span></p>':'')+
+    schedFavManageHtml(date)+
     '<label>這天的小記事（只有你看得到，匯出PDF/圖片不會出現；存檔會同步到收藏主旨，雙向通行）</label>'+
-    '<textarea id="schedDayNote" rows="2" placeholder="例：下午送貨、記得叫貨" style="width:100%;font-size:17px;padding:10px;border-radius:10px;box-sizing:border-box">'+esc(dayNoteOf(date))+'</textarea>'+
+    '<textarea id="schedDayNote" rows="2" placeholder="例：下午送貨、記得叫貨" style="width:100%;font-size:17px;padding:10px;border-radius:10px;box-sizing:border-box">'+esc(state.schedNoteDraft!==null&&state.schedNoteDraft!==undefined?state.schedNoteDraft:dayNoteOf(date))+'</textarea>'+
     '<div class="btns"><button type="button" class="primary" data-action="sched-note-save" data-date="'+date+'">儲存記事</button>'+
     '<button type="button" class="ghost" data-action="sched-note-to-fav" data-date="'+date+'">轉到收藏</button>'+
     '<button type="button" class="ghost" data-action="sched-day-cancel">取消</button></div></div></div>';
@@ -9907,7 +9950,7 @@ function scheduleHtml(){
     return monthPick+list+'<section class="card"><div class="cal-head"><button type="button" data-action="sched-prev-month">‹ 上月</button>'+
       '<h2>'+y+' 年 '+m+' 月班表</h2><button type="button" data-action="sched-next-month">下月 ›</button></div>'+companyRow+
       schedCalHtml(y,m,dim,false)+
-      '<p class="small dim" style="margin:10px 0 0">先按「＋ 新增」加員工，就可以自動排班。工作室休假日可以先設定，自動排班全員會避開。收藏的日子（★）已自動出現在那天的格子上，排班記事存檔也會同步到收藏，雙向通行不用記第二次。</p></section>';
+      '<p class="small dim" style="margin:10px 0 0">先按「＋ 新增」加員工，就可以自動排班。工作室休假日可以先設定，自動排班全員會避開。收藏的日子（★）已自動出現在那天的格子上，點那天「記事」可在排班這邊直接修改、刪除或新增收藏，排班記事存檔也會同步到收藏，雙向通行不用記第二次。</p></section>';
   var table='<section class="card"><div class="cal-head"><button type="button" data-action="sched-prev-month">‹ 上月</button>'+
     '<h2>'+y+' 年 '+m+' 月班表</h2><button type="button" data-action="sched-next-month">下月 ›</button></div>'+
     companyRow+
@@ -9916,7 +9959,7 @@ function scheduleHtml(){
     '<button type="button" class="bigbtn" data-action="sched-print" style="margin:0;flex:1;min-width:0;padding:12px 4px;background:var(--gold)">匯出PDF</button>'+
     '<button type="button" class="bigbtn" data-action="sched-image" style="margin:0;flex:1;min-width:0;padding:12px 4px;background:var(--gold)">匯出圖片</button></div>'+
     schedCalHtml(y,m,dim,false)+
-    '<p class="small dim">每人固定代表色，色塊是姓名＋上班時間。點色塊修正那個人那天；點格子右下「＋」修正全員。紅底是國定假日或補假，紅框色塊是例假上班，要發二倍工資。國定假日與補假自動休假，格子會寫假日名稱。點格子左下「記事」加每日小記事，只有你看得到。收藏與排班記事雙向通行：收藏主旨（★）出現在那天的排班記事上，排班記事存檔同步回收藏主旨，不用記第二次。匯出PDF（直式，手機直著看）或匯出圖片（可傳LINE）是給員工看的版本（只有班表、工作室休假與代表色，沒有統計時數、沒有小記事），統計與記事只在這頁給你自己看。班表存在這台裝置。</p></section>';
+    '<p class="small dim">每人固定代表色，色塊是姓名＋上班時間。點色塊修正那個人那天；點格子右下「＋」修正全員。紅底是國定假日或補假，紅框色塊是例假上班，要發二倍工資。國定假日與補假自動休假，格子會寫假日名稱。點格子左下「記事」加每日小記事，只有你看得到。收藏與排班記事雙向通行：收藏主旨（★）出現在那天的排班記事上，排班記事存檔同步回收藏主旨，不用記第二次；點那天「記事」可在排班這邊直接修改、刪除或新增收藏。匯出PDF（直式，手機直著看）或匯出圖片（可傳LINE）是給員工看的版本（只有班表、工作室休假與代表色，沒有統計時數、沒有小記事），統計與記事只在這頁給你自己看。班表存在這台裝置。</p></section>';
   var stats='<section class="card"><h2 style="margin-top:0">'+m+' 月統計</h2>'+
     state.sched.people.map(function(person,idx){
       var st=schedStats(person,y,m);
@@ -9936,7 +9979,7 @@ function render(){
   document.getElementById("app").innerHTML=
     (state.notice?'<p class="notice" role="status">'+esc(state.notice)+'</p>':'')+body+
     favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+
-    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；其他年份依開源農民曆與台灣通書嫁娶規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone14</span></footer>';
+    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；其他年份依開源農民曆與台灣通書嫁娶規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone15</span></footer>';
 }
 document.addEventListener("click",function(e){
   var btn=e.target.closest("[data-action]");
@@ -9961,11 +10004,13 @@ document.addEventListener("click",function(e){
     var found=null;state.favs.forEach(function(f){if(f.date===date)found=f;});
     if(found){setFavTitle(found,title);state.notice=title?("主旨已儲存："+title+"，排班記事同步更新"):"主旨已清空，排班記事顯示「收藏的日子」";}
     else{var nf={date:date};setFavTitle(nf,title);state.favs.push(nf);state.favs.sort(function(x,y){return x.date<y.date?-1:1;});state.notice=title?("已收藏 "+date+"："+title+"，已自動轉到排班記事，不用記第二次"):("已收藏 "+date+"，已自動轉到排班記事，不用記第二次");}
+    clearFavSuppress(date);
     state.pendingFav=null;saveFavs();render();
   }
   else if(a==="remove-fav"){
+    suppressFavSync(date);
     state.favs=state.favs.filter(function(f){return f.date!==date;});
-    state.notice="已刪除收藏";saveFavs();render();
+    state.notice="已刪除收藏，排班小記事保留。";saveFavs();render();
   }
   else if(a==="save-note"){
     var input=document.querySelector('input[data-note="'+date+'"]');
@@ -10152,15 +10197,41 @@ document.addEventListener("click",function(e){
     }
     render();
   }
+  else if(a==="sched-fav-save"){
+    var fta=document.getElementById("schedDayNote");
+    if(fta)state.schedNoteDraft=fta.value;
+    var fin=document.getElementById("schedFavTitle");
+    var ftitle=fin?fin.value.trim():"";
+    var ffav=null;state.favs.forEach(function(f){if(f.date===date)ffav=f;});
+    clearFavSuppress(date);
+    if(ffav){var oldSegs=noteSegs(favTitle(ffav)).filter(function(x){return noteSegs(ftitle).indexOf(x)<0;});
+      setFavTitle(ffav,ftitle);cleanFavSegsFromNote(date,oldSegs);state.notice=ftitle?("收藏主旨已修改："+ftitle+"，收藏清單與首頁倒數同步更新。"):"收藏主旨已清空，排班格顯示「收藏的日子」。";}
+    else{var fnf={date:date};setFavTitle(fnf,ftitle);state.favs.push(fnf);state.favs.sort(function(x,y){return x.date<y.date?-1:1;});
+      state.notice=ftitle?("已新增收藏 "+prettyDate(date)+"："+ftitle+"，收藏清單與首頁倒數都有了。"):("已新增收藏 "+prettyDate(date)+"，收藏清單與首頁倒數都有了。");}
+    saveFavs();render();
+  }
+  else if(a==="sched-fav-remove"){
+    var rta=document.getElementById("schedDayNote");
+    if(rta)state.schedNoteDraft=rta.value;
+    var delFav=null;state.favs.forEach(function(f){if(f.date===date)delFav=f;});
+    suppressFavSync(date);
+    state.favs=state.favs.filter(function(f){return f.date!==date;});
+    cleanFavSegsFromNote(date,delFav?noteSegs(favTitle(delFav)):[]);
+    saveFavs();
+    state.notice="已刪除 "+prettyDate(date)+" 的收藏，排班格的★消失；小記事的其他內容保留。";
+    render();
+  }
   else if(a==="sched-note-save"||a==="sched-note-to-fav"){
     var nta=document.getElementById("schedDayNote"),ntxt=nta?nta.value.trim():"";
     if(!state.sched.dayNotes)state.sched.dayNotes={};
     if(ntxt)state.sched.dayNotes[date]=ntxt;else delete state.sched.dayNotes[date];
     saveSched();
     var synced=ntxt?syncNoteToFav(date,ntxt):{changed:false};
+    state.schedNoteDraft=null;
     state.schedDay=null;
     if(a==="sched-note-to-fav"&&ntxt)state.tab="favorites";
     state.notice=!ntxt?"小記事已清除，收藏不動。"
+      :(favSuppressSegs(date).length&&!state.favs.some(function(f){return f.date===date;})&&!synced.changed)?"小記事已儲存。這天的收藏已刪除，不會因為存記事又加回來；要收藏在記事面板按新增收藏。"
       :synced.created?("小記事已儲存，並新增到收藏（主旨："+synced.title+"），兩邊不用記第二次。只有你看得到，匯出PDF/圖片不會出現。")
       :synced.changed?("小記事已儲存，並同步附加到收藏主旨（"+synced.title+"），不用記第二次。只有你看得到，匯出PDF/圖片不會出現。")
       :"小記事已儲存，收藏那邊已經有了，不用記第二次。只有你看得到，匯出PDF/圖片不會出現。";
@@ -10168,8 +10239,8 @@ document.addEventListener("click",function(e){
   }
   else if(a==="sched-print"){exportSchedPdf();}
   else if(a==="sched-image"){exportSchedImage();}
-  else if(a==="sched-day"){state.schedDay=date;render();}
-  else if(a==="sched-day-cancel"){state.schedDay=null;render();}
+  else if(a==="sched-day"){state.schedDay=date;state.schedNoteDraft=null;render();}
+  else if(a==="sched-day-cancel"){state.schedDay=null;state.schedNoteDraft=null;render();}
   else if(a==="sched-auto"){
     autoSchedule(state.schedView.y,state.schedView.m);
     state.notice="已自動排好 "+state.schedView.y+" 年 "+state.schedView.m+" 月班表，可點格子手動修正。";render();
@@ -10217,6 +10288,10 @@ document.addEventListener("keydown",function(e){
   if(e.key==="Enter"&&e.target&&e.target.id==="favTitleInput"){
     e.preventDefault();
     var b=document.querySelector('[data-action="save-fav-title"]');if(b)b.click();
+  }
+  if(e.key==="Enter"&&e.target&&e.target.id==="schedFavTitle"){
+    e.preventDefault();
+    var b2=document.querySelector('[data-action="sched-fav-save"]');if(b2)b2.click();
   }
   if(e.key==="Escape"&&state.pendingFav){state.pendingFav=null;render();}
   if(e.key==="Escape"&&state.schedEdit){state.schedEdit=null;render();}
