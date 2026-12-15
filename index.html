@@ -225,9 +225,12 @@ footer .ver{display:block;margin-top:6px;font-size:12px}
 .schedcal .companyname{display:block;text-align:center;color:var(--accent);font-size:11.5px;font-weight:700;line-height:1.3}
 .companyrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--ji-bg);border:1px solid var(--accent);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:17px}
 .companyrow b{color:var(--accent)}
-.schedcal .chip{display:block;width:100%;border-radius:5px;font-size:12.5px;font-weight:700;padding:2px 1px;margin-top:3px;min-height:25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.schedcal .chip{display:block;width:100%;border-radius:5px;font-size:12.5px;font-weight:700;padding:1px 1px;margin-top:2px;min-height:23px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .schedcal button.chip{cursor:pointer}
 .schedcal .chip.holwork{outline:2px solid var(--accent);outline-offset:-2px}
+/* 人多時自動縮列距：同日 6 人以上、9 人以上各縮一級，格子照樣長高，10 人以上全部顯示不截斷 */
+.schedcal.dense .chip{font-size:11.5px;min-height:19px;margin-top:1px;padding:0 1px}
+.schedcal.dense2 .chip{font-size:11px;min-height:17px;margin-top:1px;padding:0 1px;line-height:1.45}
 .schedcal .daynote{display:block;font-size:11px;line-height:1.35;color:var(--yi-tx);background:var(--yi-bg);border:1px dashed var(--gold);border-radius:5px;padding:2px 3px;margin-top:3px;word-break:break-all}
 .schedcal .favnote{color:var(--accent);font-weight:700;border-style:solid}
 .fav-to-sched{width:100%;margin-top:10px;border:1px solid var(--gold);background:var(--yi-bg);color:var(--accent);border-radius:10px;padding:12px;font-size:18px;font-weight:700;min-height:48px}
@@ -259,7 +262,9 @@ footer .ver{display:block;margin-top:6px;font-size:12px}
   .printsheet .schedcal .dnum{color:#000;font-size:14pt}
   .printsheet .schedcal .cell.we .dnum{color:#b42318}
   .printsheet .schedcal .holname,.printsheet .schedcal .companyname{font-size:10pt}
-  .printsheet .schedcal .chip{font-size:10.5pt;min-height:0;padding:3px 1px;margin-top:4px}
+  .printsheet .schedcal .chip{font-size:10.5pt;min-height:0;padding:2px 1px;margin-top:3px}
+  .printsheet .schedcal.dense .chip{font-size:9.5pt;padding:1px;margin-top:2px}
+  .printsheet .schedcal.dense2 .chip{font-size:8.5pt;padding:0 1px;margin-top:1px;line-height:1.4}
   .printsheet .schedlegend .chip{font-size:11.5pt;padding:3px 12px}
   .printsheet h2{font-size:13pt;margin:12px 0 5px}
   .printsheet table.pstats{border-collapse:collapse;width:auto;min-width:60%}
@@ -8843,6 +8848,18 @@ var DA_LI={1:["雞","兔"],7:["雞","兔"],2:["虎","猴"],8:["虎","猴"],3:["�
 var XIAO_LI={1:["龍","狗"],7:["龍","狗"],2:["牛","羊"],8:["牛","羊"],3:["鼠","馬"],9:["鼠","馬"],4:["雞","兔"],10:["雞","兔"],5:["虎","猴"],11:["虎","猴"],6:["蛇","豬"],12:["蛇","豬"]};
 var YUE_JI_DAYS={5:1,14:1,23:1};
 var YANG_GONG_JI={"1-13":1,"2-11":1,"3-9":1,"4-7":1,"5-5":1,"6-3":1,"7-1":1,"7-29":1,"8-27":1,"9-25":1,"10-23":1,"11-21":1,"12-19":1};
+/* 定洋堂通書版嫁娶校正（2027年132天、2028年117天）：通書宜嫁娶再避嫁娶周堂（值夫、值婦）、
+   日食月食、四離四絕、氣往亡、月厭厭對、真滅沒。日期事實校正，說明白話改寫。 */
+var MARRY_TONGSU={"2027-01-01":1,"2027-01-05":1,"2027-01-07":1,"2027-01-11":1,"2027-01-12":1,"2027-01-15":1,"2027-01-17":1,"2027-01-23":1,"2027-01-26":1,"2027-01-31":1,"2027-02-05":1,"2027-02-08":1,"2027-02-09":1,"2027-02-17":1,"2027-02-18":1,"2027-02-23":1,"2027-02-26":1,"2027-03-01":1,"2027-03-04":1,"2027-03-05":1,"2027-03-06":1,"2027-03-10":1,"2027-03-11":1,"2027-03-13":1,"2027-03-18":1,"2027-03-23":1,"2027-03-25":1,"2027-03-28":1,"2027-04-03":1,"2027-04-04":1,"2027-04-05":1,"2027-04-06":1,"2027-04-08":1,"2027-04-09":1,"2027-04-17":1,"2027-04-18":1,"2027-04-20":1,"2027-04-24":1,"2027-04-30":1,"2027-05-02":1,"2027-05-03":1,"2027-05-07":1,"2027-05-09":1,"2027-05-11":1,"2027-05-15":1,"2027-05-16":1,"2027-05-17":1,"2027-05-18":1,"2027-05-19":1,"2027-05-21":1,"2027-05-24":1,"2027-05-25":1,"2027-05-27":1,"2027-05-31":1,"2027-06-06":1,"2027-06-07":1,"2027-06-09":1,"2027-06-10":1,"2027-06-12":1,"2027-06-15":1,"2027-06-18":1,"2027-06-22":1,"2027-06-23":1,"2027-06-24":1,"2027-06-30":1,"2027-07-01":1,"2027-07-03":1,"2027-07-05":1,"2027-07-06":1,"2027-07-11":1,"2027-07-13":1,"2027-07-15":1,"2027-07-16":1,"2027-07-17":1,"2027-07-22":1,"2027-07-23":1,"2027-07-24":1,"2027-07-25":1,"2027-08-03":1,"2027-08-04":1,"2027-08-09":1,"2027-08-13":1,"2027-08-19":1,"2027-08-20":1,"2027-08-21":1,"2027-08-25":1,"2027-08-28":1,"2027-08-29":1,"2027-08-30":1,"2027-08-31":1,"2027-09-02":1,"2027-09-06":1,"2027-09-10":1,"2027-09-11":1,"2027-09-12":1,"2027-09-14":1,"2027-09-16":1,"2027-09-19":1,"2027-09-24":1,"2027-09-28":1,"2027-10-01":1,"2027-10-04":1,"2027-10-05":1,"2027-10-09":1,"2027-10-10":1,"2027-10-17":1,"2027-10-18":1,"2027-10-19":1,"2027-10-20":1,"2027-10-21":1,"2027-10-27":1,"2027-10-30":1,"2027-10-31":1,"2027-11-01":1,"2027-11-02":1,"2027-11-08":1,"2027-11-09":1,"2027-11-11":1,"2027-11-15":1,"2027-11-17":1,"2027-11-19":1,"2027-11-29":1,"2027-12-01":1,"2027-12-02":1,"2027-12-03":1,"2027-12-05":1,"2027-12-07":1,"2027-12-15":1,"2027-12-16":1,"2027-12-19":1,"2027-12-27":1,"2027-12-31":1,"2028-01-06":1,"2028-01-07":1,"2028-01-09":1,"2028-01-10":1,"2028-01-18":1,"2028-01-30":1,"2028-01-31":1,"2028-02-12":1,"2028-02-13":1,"2028-02-15":1,"2028-02-16":1,"2028-02-18":1,"2028-02-21":1,"2028-02-24":1,"2028-02-27":1,"2028-02-28":1,"2028-03-05":1,"2028-03-07":1,"2028-03-11":1,"2028-03-14":1,"2028-03-16":1,"2028-03-17":1,"2028-03-22":1,"2028-03-23":1,"2028-03-28":1,"2028-03-29":1,"2028-03-31":1,"2028-04-04":1,"2028-04-12":1,"2028-04-14":1,"2028-04-15":1,"2028-04-18":1,"2028-04-23":1,"2028-04-26":1,"2028-04-27":1,"2028-04-30":1,"2028-05-07":1,"2028-05-10":1,"2028-05-13":1,"2028-05-15":1,"2028-05-21":1,"2028-05-22":1,"2028-05-25":1,"2028-05-31":1,"2028-06-02":1,"2028-06-04":1,"2028-06-05":1,"2028-06-06":1,"2028-06-12":1,"2028-06-13":1,"2028-06-16":1,"2028-06-18":1,"2028-06-24":1,"2028-06-25":1,"2028-06-27":1,"2028-06-28":1,"2028-06-30":1,"2028-07-03":1,"2028-07-06":1,"2028-07-10":1,"2028-07-11":1,"2028-07-12":1,"2028-07-16":1,"2028-07-18":1,"2028-07-19":1,"2028-08-02":1,"2028-08-03":1,"2028-08-04":1,"2028-08-10":1,"2028-08-11":1,"2028-08-12":1,"2028-08-14":1,"2028-08-19":1,"2028-08-22":1,"2028-08-23":1,"2028-08-24":1,"2028-08-25":1,"2028-08-31":1,"2028-09-04":1,"2028-09-06":1,"2028-09-07":1,"2028-09-08":1,"2028-09-10":1,"2028-09-16":1,"2028-09-17":1,"2028-09-18":1,"2028-09-28":1,"2028-09-29":1,"2028-09-30":1,"2028-10-02":1,"2028-10-04":1,"2028-10-07":1,"2028-10-09":1,"2028-10-12":1,"2028-10-14":1,"2028-10-15":1,"2028-10-16":1,"2028-10-21":1,"2028-10-23":1,"2028-10-25":1,"2028-10-27":1,"2028-10-28":1,"2028-11-02":1,"2028-11-04":1,"2028-11-05":1,"2028-11-08":1,"2028-11-14":1,"2028-11-15":1,"2028-11-23":1,"2028-11-25":1,"2028-11-26":1,"2028-11-27":1,"2028-11-29":1,"2028-12-03":1,"2028-12-05":1,"2028-12-09":1,"2028-12-13":1};
+function marryTongsu(date){return date>="2027-01-01"&&date<="2028-12-31"?!!MARRY_TONGSU[date]:null;}
+/* 月厭：農曆每月初六起逆行（正月初六戌、二月初五酉…）；厭對為其對沖支 */
+var YUE_YAN={1:"戌",2:"酉",3:"申",4:"未",5:"午",6:"巳",7:"辰",8:"卯",9:"寅",10:"丑",11:"子",12:"亥"};
+var ZHI_CHONG={"子":"午","丑":"未","寅":"申","卯":"酉","辰":"戌","巳":"亥","午":"子","未":"丑","申":"寅","酉":"卯","戌":"辰","亥":"巳"};
+/* 氣往亡：十二節交節日算第一日（立春後七日、驚蟄後十四日、清明後廿一日、立夏後八日、
+   芒種後十六日、小暑後廿四日、立秋後九日、白露後十八日、寒露後廿七日、立冬後十日、
+   大雪後二十日、小寒後三十日，《協紀辨方書》） */
+var QI_WANGWANG={"立春":7,"驚蟄":14,"清明":21,"立夏":8,"芒種":16,"小暑":24,"立秋":9,"白露":18,"寒露":27,"立冬":10,"大雪":20,"小寒":30,
+"LI_CHUN":7,"JING_ZHE":14,"DA_XUE":20,"XIAO_HAN":30};
 function liYueOf(info,bride){
   if(!bride)return null;
   if(info.isLeapMonth)return "閏月不列利月";
@@ -8950,6 +8967,23 @@ function holidayLabel(e){
   if(!e.makeup)return "國定假日："+e.name;
   return "補假：補 "+(e.makeupForDate?e.makeupForDate.replace(/-/g,"/")+" ":"")+(e.makeupFor||"");
 }
+function marryBadReasons(l,date,lunarMonth){
+  var bad=[];
+  if(l.getDayZhi()===YUE_YAN[lunarMonth])bad.push("月厭");
+  if(l.getDayZhi()===ZHI_CHONG[YUE_YAN[lunarMonth]])bad.push("厭對");
+  var next=l.getNextJieQi();
+  if(next&&next.getSolar().toYmd()===addDays(date,1)){
+    var nn=t(next.getName());
+    if(["春分","秋分","夏至","冬至"].indexOf(nn)>=0)bad.push("四離（"+nn+"前一日）");
+    if(["立春","立夏","立秋","立冬"].indexOf(nn)>=0)bad.push("四絕（"+nn+"前一日）");
+  }
+  var table=l.getJieQiTable();
+  for(var k in QI_WANGWANG){
+    var jq=table[k]||table[{"驚蟄":"惊蛰","芒種":"芒种"}[k]];
+    if(jq&&addDays(jq.toYmd(),QI_WANGWANG[k]-1)===date){bad.push("氣往亡");break;}
+  }
+  return bad;
+}
 var infoCache={};
 function dayInfo(date){
   if(infoCache[date])return infoCache[date];
@@ -8962,7 +8996,7 @@ function dayInfo(date){
   var dayName=t(l.getDayInChinese());
   var jq=l.getJieQi(),next=l.getNextJieQi();
   var jieQi=jq?"今日節氣："+t(jq):(next?"下一個節氣："+t(next.getName())+"（"+next.getSolar().toYmd()+"）":"");
-  var times=l.getTimes().slice(0,12).map(function(tm){return{zhi:tm.getZhi(),god:t(tm.getTianShen()),luck:tm.getTianShenLuck()};});
+  var times=l.getTimes().slice(0,12).map(function(tm){var tyi=tm.getYi().map(t);return{zhi:tm.getZhi(),god:t(tm.getTianShen()),luck:tm.getTianShenLuck(),marryYi:tyi.indexOf("嫁娶")>=0};});
   var holidays=holidaysOfDate(date);
   var dup={"元旦節":1,"除夕":1,"春節":1,"勞動節":1,"端午節":1,"中秋節":1,"兒童節":1,"教師節":1,"國慶節":1,"清明節":1};
   var festivals=solar.getFestivals().concat(l.getFestivals()).map(t).filter(function(f){return holidays.length===0||!dup[f];});
@@ -8977,6 +9011,11 @@ function dayInfo(date){
   var zhouTang=seq[(l.getDay()-1)%8];
   var bookYi=BOOK_YI_2027[date];
   if(bookYi){yi=bookYi.slice();ji=ji.filter(function(x){return yi.indexOf(x)<0;});}
+  var tongsuMarry=marryTongsu(date);
+  if(tongsuMarry!==null){
+    yi=yi.filter(function(x){return x!=="嫁娶";});ji=ji.filter(function(x){return x!=="嫁娶";});
+    if(tongsuMarry)yi.push("嫁娶");else ji.push("嫁娶");
+  }
   var info={
     date:date,book:!!bookYi,zhushiBuyi:!!BOOK_BAD_2027[date],
     lunarText:"農曆 "+t(l.getYearInGanZhi())+"年（"+t(l.getYearShengXiao())+"年）"+monthName+dayName,
@@ -8992,6 +9031,10 @@ function dayInfo(date){
     monthDayCount:monthDayCount,zhouTang:zhouTang,zhouTangLucky:!!ZHOU_TANG_LUCKY[zhouTang],
     isYueJi:!!YUE_JI_DAYS[l.getDay()],
     isYangGongJi:l.getMonth()>0&&!!YANG_GONG_JI[lunarMonth+"-"+l.getDay()],
+    tongsuMarry:tongsuMarry,
+    marryBad:marryBadReasons(l,date,lunarMonth),
+    marryOk:tongsuMarry!==null?tongsuMarry:(!!ZHOU_TANG_LUCKY[zhouTang]&&!YUE_JI_DAYS[l.getDay()]&&!(l.getMonth()>0&&YANG_GONG_JI[lunarMonth+"-"+l.getDay()])&&marryBadReasons(l,date,lunarMonth).length===0),
+    marryLuckyHours:times.filter(function(x){return x.marryYi;}).map(function(x){return x.zhi;}).join("、"),
     generalMarry:generalMarry
   };
   infoCache[date]=info;return info;
@@ -9137,19 +9180,21 @@ function brideSelect(){
 }
 function marrySection(info){
   var liYue=liYueOf(info,state.bride);
-  var bad=!info.zhouTangLucky||info.isYueJi||info.isYangGongJi;
-  var reasons=[!info.zhouTangLucky?"周堂值"+info.zhouTang+"（忌位）":"",info.isYueJi?"月忌":"",info.isYangGongJi?"楊公忌":""].filter(Boolean).join("、");
-  var bookMarry=info.book?info.yi.indexOf("嫁娶")>=0:null;
-  var verdict=(info.book?(bookMarry?"崇星堂黃正版這天宜嫁娶。":"崇星堂黃正版這天未列嫁娶，嫁娶請避開或再查通書。")
-    :(bad?"依此規則這天不宜嫁娶："+reasons+"。":"依此規則這天可嫁娶：周堂吉位、非月忌、非楊公忌。"));
-  return '<div class="marry"><div class="marry-head"><h3>嫁娶（台灣通書規則）</h3>'+brideSelect()+'</div>'+
+  var zhouBad=info.zhouTang==="夫"||info.zhouTang==="婦";
+  var verdict=info.tongsuMarry!==null
+    ?(info.tongsuMarry?"定洋堂通書版這天宜嫁娶（已避周堂值夫婦、日月食、四離四絕、氣往亡、月厭厭對、真滅沒）。":"定洋堂通書版這天不列嫁娶吉日，嫁娶請避開或再查通書。")
+    :(info.marryOk?"依通書規則這天可嫁娶：周堂吉位、非月忌、非楊公忌、非月厭厭對、非四離四絕、非氣往亡。"
+      :"依通書規則這天不宜嫁娶："+[zhouBad?"嫁娶周堂值"+info.zhouTang:(!info.zhouTangLucky?"周堂值"+info.zhouTang+"（忌位）":""),info.isYueJi?"月忌":"",info.isYangGongJi?"楊公忌":""].concat(info.marryBad).filter(Boolean).join("、")+"。");
+  return  '<div class="marry"><div class="marry-head"><h3>嫁娶（通書版）</h3>'+brideSelect()+'</div>'+
     '<p style="margin:6px 0 0">'+verdict+'</p><dl class="rows">'+
     '<div><dt>周堂</dt><dd>值「'+info.zhouTang+'」（'+(info.zhouTangLucky?"吉位":"忌位")+'）<span class="dim">・農曆'+(info.isLeapMonth?"閏":"")+LUNAR_MONTH[info.lunarMonthNum]+"是"+(info.monthDayCount>=30?"大月（30天）":"小月（29天）")+'</span></dd></div>'+
     '<div><dt>月忌</dt><dd>'+(info.isYueJi?"是（初五、十四、廿三避嫁娶）":"否")+'</dd></div>'+
     '<div><dt>楊公忌</dt><dd>'+(info.isYangGongJi?"是（避嫁娶）":(info.isLeapMonth?"否（閏月不列楊公忌）":"否"))+'</dd></div>'+
     '<div><dt>女命利月</dt><dd>'+(liYue?"女方屬"+state.bride+"，農曆"+(info.isLeapMonth?"閏":"")+LUNAR_MONTH[info.lunarMonthNum]+"為"+liYue:"選女方生肖可看大利月／小利月")+'</dd></div>'+
-    '<div><dt>'+(info.book?"崇星堂":"一般農民曆")+'</dt><dd>'+(info.book?(bookMarry?"宜嫁娶":"未列嫁娶"):(info.generalMarry==="未列"?"未列嫁娶宜忌":info.generalMarry+"嫁娶"))+'</dd></div>'+
-    '</dl><p class="small dim" style="margin:8px 0 0">'+(info.book?"2027年全年宜事項依崇星堂黃正老師農民曆校正；周堂、利月為台灣通書規則參考。":"嫁娶依台灣通書周堂、女命利月、月忌、楊公忌等規則推算，重要日子請以通書為準。")+'</p></div>';
+    '<div><dt>通書忌日</dt><dd>'+(info.marryBad.length?info.marryBad.join("、")+"（避嫁娶）":"無（非月厭、厭對、四離四絕、氣往亡）")+'</dd></div>'+
+    '<div><dt>嫁娶吉時</dt><dd>'+esc(info.marryLuckyHours)+' 時<span class="dim">（時宜嫁娶的時辰，嫁娶以此為吉時，例如辰時 7–9 點時宜嫁娶就算嫁娶吉時；黃道吉時 '+esc(info.luckyHours)+' 時是另一套，兩者都合最穩）</span></dd></div>'+
+    '<div><dt>來源</dt><dd>'+(info.tongsuMarry!==null?"定洋堂通書版校正（2027年132天、2028年117天）":"通書規則推算")+'</dd></div>'+
+    '</dl><p class="small dim" style="margin:8px 0 0">2027、2028年嫁娶依<a href="https://www.myorz.com/got-engaged-and-marry-lucky-day/" target="_blank" rel="noopener">定洋堂通書版結婚好日子</a>校正；其他宜事項2027年依崇星堂黃正版，嫁娶與崇星堂不同時以通書版為準。其他年份依通書忌日規則推算（未含日食月食、真滅沒）。女方生肖不預設，選了可看大利月／小利月。重要日子請以通書為準。</p></div>';
 }
 function dayDetail(date){
   var info=dayInfo(date);
@@ -9172,10 +9217,10 @@ function dayDetail(date){
     '<dl class="rows">'+
     '<div><dt>沖煞</dt><dd>沖'+esc(info.chong)+'・煞'+esc(info.sha)+'（屬'+esc(info.chongZodiac)+'的人這天要留意）</dd></div>'+
     '<div><dt>彭祖百忌</dt><dd>'+esc(info.pengZu)+'</dd></div>'+
-    '<div><dt>吉時</dt><dd>'+esc(info.luckyHours)+' 時</dd></div></dl>'+
+    '<div><dt>黃道吉時</dt><dd>'+esc(info.luckyHours)+' 時</dd></div></dl>'+
     marrySection(info)+
     '<div class="times">'+info.times.map(function(tm){
-      return '<div class="time'+(tm.luck==="吉"?" lucky":"")+'"><b>'+tm.zhi+'時'+(tm.luck==="吉"?" 吉":"")+'</b><span>'+HOUR_RANGE[tm.zhi]+'點・'+esc(tm.god)+'</span></div>';
+      return '<div class="time'+(tm.luck==="吉"||tm.marryYi?" lucky":"")+'"><b>'+tm.zhi+'時'+(tm.luck==="吉"?" 吉":"")+(tm.marryYi?" 宜嫁娶":"")+'</b><span>'+HOUR_RANGE[tm.zhi]+'點・'+esc(tm.god)+'</span></div>';
     }).join("")+'</div></section>';
 }
 function homeFavsHtml(){
@@ -9246,9 +9291,10 @@ function calendarHtml(){
 function marryTags(info){
   var tags=[],liYue=liYueOf(info,state.bride);
   if(liYue)tags.push(liYue);
-  tags.push("周堂值"+info.zhouTang+(info.zhouTangLucky?"（吉）":"（忌）"));
-  if(info.book)tags.push("崇星堂宜嫁娶");
+  tags.push("周堂值"+info.zhouTang);
+  if(info.tongsuMarry)tags.push("通書宜嫁娶");
   else tags.push(info.generalMarry==="宜"?"一般宜嫁娶":(info.generalMarry==="忌"?"一般忌嫁娶但周堂吉":"一般未列嫁娶"));
+  if(info.marryLuckyHours)tags.push("嫁娶吉時 "+info.marryLuckyHours);
   return tags;
 }
 function finderResults(){
@@ -9260,14 +9306,14 @@ function finderResults(){
     var isHoliday=wd===0||wd===6||info.holidays.length>0;
     var commonOk=f.avoid.indexOf(info.chongZodiac)<0&&(f.holiday==="any"||(f.holiday==="only")===isHoliday);
     var activityOk=f.activity==="嫁娶"
-      ?(info.book?info.yi.indexOf("嫁娶")>=0:(info.zhouTangLucky&&!info.isYueJi&&!info.isYangGongJi))
+      ?info.marryOk
       :(info.yi.indexOf(f.activity)>=0&&info.ji.indexOf(f.activity)<0);
     if(commonOk&&activityOk)all.push(info);
     d=addDays(d,1);
   }
   if(f.activity==="嫁娶"){
     var tier=function(info){
-      if(info.book)return 1;
+      if(info.tongsuMarry)return 1;
       var li=liYueOf(info,state.bride);
       if(li==="大利月")return 1;
       if(li==="小利月")return 2;
@@ -9280,7 +9326,7 @@ function finderResults(){
   var favs=favDates();
   var head;
   if(all.length===0)head="這個範圍裡沒有符合的日子，試著放寬範圍或條件。";
-  else if(f.activity==="嫁娶")head="找到 "+all.length+" 天宜嫁娶（2027年依崇星堂黃正版，大利月、小利月優先）"+(all.length>shown.length?"，只顯示前 60 天，可縮小範圍":"")+"，點日期看詳情。";
+  else if(f.activity==="嫁娶")head="找到 "+all.length+" 天宜嫁娶（2027、2028年依定洋堂通書版，大利月、小利月優先）"+(all.length>shown.length?"，只顯示前 60 天，可縮小範圍":"")+"，點日期看詳情。";
   else head="找到 "+all.length+" 天宜「"+f.activity+"」"+(all.length>shown.length?"（只顯示前 60 天，可縮小範圍）":"")+"，點日期看詳情。";
   return '<section aria-label="搜尋結果" style="display:flex;flex-direction:column;gap:8px"><p class="dim" style="margin:0">'+esc(head)+'</p>'+
     shown.map(function(info){
@@ -9291,7 +9337,7 @@ function finderResults(){
       });
       return '<div class="result"><button type="button" class="main" data-action="pick" data-date="'+info.date+'" aria-label="看 '+prettyDate(info.date)+' 詳情">'+
         '<b>'+prettyDate(info.date)+'</b>'+(tags?'<span class="tags">'+tags+'</span>':'')+
-        '<span class="dim">'+esc(info.lunarShort)+"・"+esc(info.zhiXing)+"・沖"+esc(info.chongZodiac)+"煞"+esc(info.sha)+"・吉時 "+esc(info.luckyHours)+'</span></button>'+
+        '<span class="dim">'+esc(info.lunarShort)+"・"+esc(info.zhiXing)+"・沖"+esc(info.chongZodiac)+"煞"+esc(info.sha)+"・"+(f.activity==="嫁娶"?"嫁娶吉時 "+esc(info.marryLuckyHours):"黃道吉時 "+esc(info.luckyHours))+" 時</span></button>"+
         '<button type="button" class="favbtn" data-action="fav" data-date="'+info.date+'" aria-label="'+(favs[info.date]?"取消收藏 ":"收藏 ")+info.date+'">'+(favs[info.date]?"★":"☆ 收藏")+'</button></div>';
     }).join("")+'</section>';
 }
@@ -9304,9 +9350,9 @@ function finderHtml(){
     ACTIVITIES.map(function(a){return opt("activity",a[1],a[0],f.activity===a[1]);}).join("")+'</div>'+
     (f.activity==="嫁娶"
       ?'<div class="marry"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">'+brideSelect()+'<span class="small dim">不預設，每次自己選</span></div>'+
-       '<p style="margin:6px 0 0">嫁娶依台灣通書規則找：周堂吉位（堂、第、灶、廚）、避月忌與楊公忌，'+
+       '<p style="margin:6px 0 0">嫁娶照通書版找：2027、2028年依定洋堂通書版清單（2027年132天、2028年117天，已避嫁娶周堂、日食月食、四離四絕、氣往亡、月厭厭對、真滅沒）；其他年份依周堂吉位、避月忌、楊公忌、月厭、厭對、四離四絕、氣往亡推算。嫁娶吉時看時宜嫁娶的時辰。'+
        (state.bride?"並依女方屬"+state.bride+"的大利月、小利月優先排序。":"選女方生肖可看大利月、小利月並優先排序。")+
-       '2027年以崇星堂黃正版宜嫁娶為準；其他日期依台灣通書規則推算。</p></div>'
+       '</p></div>'
       :"")+
     '<h2>日期範圍</h2><div class="daterow">'+
     '<label class="inline">從 <input type="date" aria-label="開始日期" data-change="start" value="'+f.start+'"></label>'+
@@ -9734,7 +9780,7 @@ function shiftHours(start,end){
   var d=mins(end)-mins(start);if(d<=0)d+=1440;return d/60;
 }
 function fmtHours(h){return (Math.round(h*10)/10).toString().replace(/\.0$/,"");}
-function restWeekdays(n){var order=[0,6,5,4,3,2,1];return order.slice(0,Math.max(0,Math.min(6,n||0)));}
+function restWeekdays(n){if(n===7)return [1,2,3,4,5];var order=[0,6,5,4,3,2,1];return order.slice(0,Math.max(0,Math.min(6,n||0)));}
 function isUnavailable(person,date){return !!(person.unavailable&&person.unavailable.indexOf(date)>=0);}
 function isCompanyOff(date){return !!(state.sched.companyOff&&state.sched.companyOff.indexOf(date)>=0);}
 function companyOffOfMonth(y,m){return (state.sched.companyOff||[]).filter(function(d){var pp=parseYmd(d);return pp[0]===y&&pp[1]===m;}).sort();}
@@ -9804,7 +9850,7 @@ function schedStats(person,y,m){
   }
   return{workDays:workDays,hours:hours,holWork:holWork,holHours:holHours,weekendWork:weekendWork};
 }
-function restLabel(n){return n===0?"不固定休":n===1?"每週休1天（週日）":n===2?"週休二日（週六日）":"每週休"+n+"天";}
+function restLabel(n){return n===7?"只上班六日（週一至週五休）":n===0?"不固定休":n===1?"每週休1天（週日）":n===2?"週休二日（週六日）":"每週休"+n+"天";}
 function schedSheetHtml(){
   var e=state.schedEdit;if(!e)return"";
   var person=state.sched.people.filter(function(x){return x.id===e.personId;})[0];
@@ -9861,11 +9907,14 @@ function applyUnavailable(person,y,m){
     state.sched.months[mk][person.id][date]=autoShift(person,date);
   }
 }
+/* 代表色 18 色，員工不設上限：前 18 人各一色，超過再循環（personColor 取餘數） */
 var PERSON_COLORS=[
   {bg:"#f7c948",fg:"#3a2a00"},{bg:"#5aa9e6",fg:"#ffffff"},{bg:"#3d9970",fg:"#ffffff"},
   {bg:"#e75480",fg:"#ffffff"},{bg:"#9b8ec4",fg:"#ffffff"},{bg:"#7a7a72",fg:"#ffffff"},
   {bg:"#2a9d8f",fg:"#ffffff"},{bg:"#f08c3c",fg:"#ffffff"},{bg:"#6c8ebf",fg:"#ffffff"},
-  {bg:"#b56576",fg:"#ffffff"}];
+  {bg:"#b56576",fg:"#ffffff"},{bg:"#8e6cc8",fg:"#ffffff"},{bg:"#4c956c",fg:"#ffffff"},
+  {bg:"#d1495b",fg:"#ffffff"},{bg:"#30638e",fg:"#ffffff"},{bg:"#edae49",fg:"#3a2a00"},
+  {bg:"#00798c",fg:"#ffffff"},{bg:"#a26769",fg:"#ffffff"},{bg:"#5e548e",fg:"#ffffff"}];
 function personColor(person,idx){var ci=(person&&typeof person.color==="number")?person.color:idx;return PERSON_COLORS[((ci%PERSON_COLORS.length)+PERSON_COLORS.length)%PERSON_COLORS.length];}
 function chipText(person,sh){
   var abbr=person.name.length>1?person.name.slice(-1):person.name;
@@ -9882,6 +9931,12 @@ function schedCalHtml(y,m,dim,print){
   var dow=["一","二","三","四","五","六","日"].map(function(w,idx){
     return '<div class="dow'+(idx>=5?" we":"")+'">'+w+'</div>';
   }).join("");
+  /* 同日最多幾人上班決定列距：6 人以上縮一級、9 人以上再縮，格子自動長高，全部顯示 */
+  var maxChips=0;
+  for(var dd=1;dd<=dim;dd++){var cnt=0;
+    state.sched.people.forEach(function(person){if(effectiveShift(person,y,m,dd).type==="work")cnt++;});
+    if(cnt>maxChips)maxChips=cnt;}
+  var denseCls=maxChips>=9?" dense2":maxChips>=6?" dense":"";
   var body=cells.map(function(d){
     if(!d)return '<div class="cell blank"></div>';
     var date=fmtYmd(y,m,d),wd=weekdayOf(date),hol=holidaysOfDate(date);
@@ -9905,7 +9960,7 @@ function schedCalHtml(y,m,dim,print){
       '<button type="button" class="addbtn" data-action="sched-day" data-date="'+date+'" aria-label="修正 '+date+' 全員班表">＋</button>')+
       '</div>';
   }).join("");
-  return '<div class="schedcal">'+dow+body+'</div>';
+  return '<div class="schedcal'+denseCls+'">'+dow+body+'</div>';
 }
 function schedLegendHtml(){
   return '<div class="schedlegend">'+state.sched.people.map(function(person,idx){
@@ -9989,15 +10044,46 @@ function roundRectPath(ctx,x,y,w,h,r){
   ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
 }
 function drawSchedCanvas(y,m,dim){
-  /* 直式 A4（200dpi）：手機直著開、傳 LINE 都好讀 */
-  var W=1654,H=2339,canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
+  /* 直式 A4 寬（200dpi）：手機直著開、傳 LINE 都好讀。
+     高度依當月最多同日上班人數自動算：人多就拉高整張圖，
+     色塊維持可讀高度，10 人以上也全部顯示、不被格子截掉。 */
+  var W=1654,canvas=document.createElement("canvas");
   var ctx=canvas.getContext("2d"),F='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
   var M=52; /* 左右邊距 */
+  var lead=(weekdayOf(fmtYmd(y,m,1))+6)%7,weeks=Math.ceil((lead+dim)/7);
+  /* 先算這個月最多幾人同日上班、格子最多幾行假日標籤 */
+  var maxChips=1,maxLabels=0,d0,cnt,lab;
+  for(d0=1;d0<=dim;d0++){cnt=0;
+    state.sched.people.forEach(function(person){if(effectiveShift(person,y,m,d0).type==="work")cnt++;});
+    if(cnt>maxChips)maxChips=cnt;
+    lab=(holidaysOfDate(fmtYmd(y,m,d0)).length?1:0)+(isCompanyOff(fmtYmd(y,m,d0))?1:0);
+    if(lab>maxLabels)maxLabels=lab;}
+  /* 圖例會佔幾列，先量好才算格子高度 */
+  ctx.font="700 38px "+F;
+  var lx=M,ly=126;
+  state.sched.people.forEach(function(person){
+    var tw=ctx.measureText(person.name).width+52;
+    if(lx+tw>W-M){lx=M;ly+=64;}
+    lx+=tw+16;
+  });
+  var gridTop=ly+78,gridLeft=M,gridW=W-2*M,dowH=60,cellW=gridW/7;
+  /* 格子需要的高度：日期＋假日標籤＋每人一列色塊（48 高＋6 列距） */
+  var headerH=64+maxLabels*38+8,chipGap=6;
+  var needCellH=headerH+maxChips*(48+chipGap);
+  var a4CellH=(2339-gridTop-72-dowH)/weeks;
+  var cellH=Math.max(a4CellH,needCellH);
+  var H=Math.round(gridTop+72+dowH+weeks*cellH);
+  if(H<2339)H=2339;
+  cellH=(H-gridTop-72-dowH)/weeks;
+  var chipH=Math.min(56,(cellH-headerH)/maxChips-chipGap);
+  var fontPx=Math.max(20,Math.min(36,chipH-12));
+  canvas.width=W;canvas.height=H;
+  ctx=canvas.getContext("2d");
   ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);ctx.textBaseline="middle";
   ctx.textAlign="center";ctx.fillStyle="#2e2118";ctx.font="700 76px "+F;
   ctx.fillText(y+" 年 "+m+" 月班表",W/2,72);
   /* 代表色圖例 */
-  var lx=M,ly=126;ctx.font="700 38px "+F;
+  lx=M;ly=126;ctx.font="700 38px "+F;
   state.sched.people.forEach(function(person,idx){
     var c=personColor(person,idx),tw=ctx.measureText(person.name).width+52;
     if(lx+tw>W-M){lx=M;ly+=64;}
@@ -10005,10 +10091,6 @@ function drawSchedCanvas(y,m,dim){
     ctx.fillStyle=c.fg;ctx.textAlign="center";ctx.fillText(person.name,lx+tw/2,ly+28);
     lx+=tw+16;
   });
-  var gridTop=ly+78,gridLeft=M,gridW=W-2*M;
-  var gridH=H-gridTop-72;
-  var lead=(weekdayOf(fmtYmd(y,m,1))+6)%7,weeks=Math.ceil((lead+dim)/7);
-  var dowH=60,cellW=gridW/7,cellH=(gridH-dowH)/weeks;
   ["一","二","三","四","五","六","日"].forEach(function(w,idx){
     var x=gridLeft+idx*cellW;
     ctx.fillStyle="#f3e5c3";ctx.fillRect(x,gridTop,cellW,dowH);
@@ -10016,10 +10098,6 @@ function drawSchedCanvas(y,m,dim){
     ctx.fillStyle=idx>=5?"#b42318":"#2e2118";ctx.font="700 40px "+F;ctx.textAlign="center";
     ctx.fillText(w,x+cellW/2,gridTop+dowH/2+2);
   });
-  var maxChips=1,d0,cnt;
-  for(d0=1;d0<=dim;d0++){cnt=0;
-    state.sched.people.forEach(function(person){if(effectiveShift(person,y,m,d0).type==="work")cnt++;});
-    if(cnt>maxChips)maxChips=cnt;}
   for(var pos=0;pos<weeks*7;pos++){
     var col=pos%7,row=Math.floor(pos/7),d=pos-lead+1;
     var x=gridLeft+col*cellW,yy=gridTop+dowH+row*cellH;
@@ -10031,14 +10109,11 @@ function drawSchedCanvas(y,m,dim){
     var date=fmtYmd(y,m,d),wd=weekdayOf(date),hol=holidaysOfDate(date),comp=isCompanyOff(date);
     ctx.fillStyle=comp?"#f6e3e0":(hol.length?"#f9e8e5":"#ffffff");ctx.fillRect(x,yy,cellW,cellH);
     ctx.strokeStyle="#999999";ctx.lineWidth=1.5;ctx.strokeRect(x,yy,cellW,cellH);
-    ctx.fillStyle=(wd===0||wd===6)?"#b42318":"#2e2118";ctx.font="700 46px "+F;ctx.textAlign="center";
-    ctx.fillText(String(d),x+cellW/2,yy+36);
-    var labelY=yy+76;
-    if(hol.length){ctx.fillStyle="#b42318";ctx.font="700 31px "+F;ctx.fillText(hol.map(schedHolLabel).join("、"),x+cellW/2,labelY);labelY+=42;}
-    if(comp){ctx.fillStyle="#b42318";ctx.font="700 31px "+F;ctx.fillText("工作室休假",x+cellW/2,labelY);labelY+=42;}
-    var avail=yy+cellH-labelY-6;
-    var chipH=Math.min(58,avail/maxChips-6);if(chipH<16)chipH=16;
-    var fontPx=Math.max(14,Math.min(38,chipH-12));
+    ctx.fillStyle=(wd===0||wd===6)?"#b42318":"#2e2118";ctx.font="700 44px "+F;ctx.textAlign="center";
+    ctx.fillText(String(d),x+cellW/2,yy+32);
+    var labelY=yy+64;
+    if(hol.length){ctx.fillStyle="#b42318";ctx.font="700 30px "+F;ctx.fillText(hol.map(schedHolLabel).join("、"),x+cellW/2,labelY+14);labelY+=38;}
+    if(comp){ctx.fillStyle="#b42318";ctx.font="700 30px "+F;ctx.fillText("工作室休假",x+cellW/2,labelY+14);labelY+=38;}
     var chipY=labelY;
     state.sched.people.forEach(function(person,idx){
       var sh=effectiveShift(person,y,m,d);if(sh.type!=="work")return;
@@ -10050,7 +10125,7 @@ function drawSchedCanvas(y,m,dim){
       var fs=fontPx;ctx.font="700 "+fs+"px "+F;
       while(ctx.measureText(txt).width>cellW-20&&fs>13){fs-=2;ctx.font="700 "+fs+"px "+F;}
       ctx.fillText(txt,x+cellW/2,chipY+chipH/2+1);
-      chipY+=chipH+6;
+      chipY+=chipH+chipGap;
     });
   }
   ctx.fillStyle="#666666";ctx.font="30px "+F;ctx.textAlign="left";
@@ -10064,12 +10139,13 @@ function jpegToPdfBlob(jpeg,w,h){
   push("%PDF-1.4\n");push(new Uint8Array([37,226,227,207,211,10]));
   obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
   obj(2,"<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
-  obj(3,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>");
+  var pageH=Math.round(595.28*h/w*100)/100;
+  obj(3,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 "+pageH+"] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>");
   offsets[4]=len;
   push("4 0 obj\n<< /Type /XObject /Subtype /Image /Width "+w+" /Height "+h+
        " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpeg.length+" >>\nstream\n");
   push(jpeg);push("\nendstream\nendobj\n");
-  var content="q 595.28 0 0 841.89 0 0 cm /Im0 Do Q";
+  var content="q 595.28 0 0 "+pageH+" 0 0 cm /Im0 Do Q";
   obj(5,"<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream");
   var xref=len,out="xref\n0 6\n0000000000 65535 f \n";
   for(var n=1;n<=5;n++)out+=String(offsets[n]).padStart(10,"0")+" 00000 n \n";
@@ -10164,11 +10240,11 @@ function scheduleHtml(){
       '<div class="schedrow"><label>上班時間<input type="time" id="schedStart" aria-label="上班時間" value="'+esc(f.start)+'"></label>'+
       '<label>下班時間<input type="time" id="schedEnd" aria-label="下班時間" value="'+esc(f.end)+'"></label></div>'+
       '<p class="small" style="margin:2px 0;font-weight:700">國定假日與補假自動休假，不用設定，班表會直接寫假日名稱。</p>'+
-      '<label>休假方式<select id="schedRest">'+[0,1,2,3,4,5,6].map(function(n){
+      '<label>休假方式<select id="schedRest">'+[0,1,2,3,4,5,6,7].map(function(n){
         return '<option value="'+n+'"'+(f.restPerWeek===n?" selected":"")+'>'+restLabel(n)+'</option>';}).join("")+'</select></label>'+
       colorPick+
       (f.id?'<label>不能上班的日子（'+m+' 月）</label><div class="notebtns" style="margin:2px 0;align-items:center"><button type="button" data-action="sched-unavail" data-value="'+esc(f.id)+'" style="font-size:17px;padding:12px 18px;font-weight:700">不能上班的日子</button>'+
-        '<span class="small '+(unList.length?'':'dim')+'" style="'+(unList.length?'color:var(--accent);font-weight:700':'')+'">'+(unList.length?unList.map(function(d){return parseYmd(d)[2]+" 日";}).join("、"):'本月尚未設定')+'</span></div>'
+        '<span class="small '+(unList.length?'':'dim')+'" style="'+(unList.length?'color:var(--accent);font-weight:700':'')+'">'+(unList.length?unList.map(function(d){return parseYmd(d)[2];}).join("、"):'本月尚未設定')+'</span></div>'
         :'<p class="small dim" style="margin:0">不能上班的日子：新增後點這位員工進內頁設定。</p>')+
       '<div class="notebtns"><button type="button" class="savebtn" data-action="sched-save-person" style="font-size:18px;padding:12px 24px;background:var(--accent);color:var(--on-accent);border-color:var(--accent)">'+(f.id?"儲存修改":"新增員工")+'</button>'+
       '<button type="button" data-action="sched-cancel-edit">取消</button>'+
@@ -10193,11 +10269,11 @@ function scheduleHtml(){
       return '<button type="button" class="personbtn" data-action="sched-edit-person" data-value="'+esc(person.id)+'" aria-label="'+esc(person.name)+'，點進員工設定">'+
       '<span class="pdot" style="background:'+personColor(person,idx).bg+'"></span><b>'+esc(person.name)+'</b><span>'+esc(person.start)+'–'+esc(person.end)+'</span>'+
       '<span class="go">設定 ›</span>'+
-      '<span class="meta">'+(!person.restPerWeek?"週六日上班・國定假日休":person.restPerWeek===2?"週休二日・國定假日休":restLabel(person.restPerWeek)+"・國定假日休")+
+      '<span class="meta">'+(!person.restPerWeek?"週六日上班・國定假日休":person.restPerWeek===7?"只上班六日・國定假日休":person.restPerWeek===2?"週休二日・國定假日休":restLabel(person.restPerWeek)+"・國定假日休")+
       (function(){var un=(person.unavailable||[]).filter(function(d){var pp=parseYmd(d);return pp[0]===y&&pp[1]===m;}).sort();
-        return un.length?'<br><span class="warn" style="color:var(--accent);font-weight:700">'+m+' 月不能上班：'+un.map(function(d){return parseYmd(d)[2]+" 日";}).join("、")+'</span>':"";})()+'</span></button>';
+        return un.length?'<br><span class="warn" style="color:var(--accent);font-weight:700">'+m+' 月不能上班：'+un.map(function(d){return parseYmd(d)[2];}).join("、")+'</span>':"";})()+'</span></button>';
     }).join(""):'<p class="small dim" style="margin:0">還沒有員工，按旁邊「＋ 新增」加新員工。</p>')+
-    '<p class="small dim" style="margin:10px 0 0">點員工名字進去設定（時間、休假方式、不能上班的日子、代表色）。</p></section>';
+    '<p class="small dim" style="margin:10px 0 0">點員工名字進去設定（時間、休假方式、不能上班的日子、代表色）。員工不設上限，10 人以上也排得下，班表與匯出預覽會自動加高、縮列距全部顯示。</p></section>';
   if(!state.sched.people.length)
     return monthPick+list+'<section class="card"><div class="cal-head"><button type="button" data-action="sched-prev-month">‹ 上月</button>'+
       '<h2>'+y+' 年 '+m+' 月班表</h2><button type="button" data-action="sched-next-month">下月 ›</button></div>'+companyRow+
@@ -10231,7 +10307,7 @@ function render(){
   document.getElementById("app").innerHTML=
     (state.notice?'<p class="notice" role="status">'+esc(state.notice)+'</p>':'')+body+
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+exportPreviewHtml()+
-    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；其他年份依開源農民曆與台灣通書嫁娶規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone24</span></footer>';
+    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone26</span></footer>';
 }
 document.addEventListener("click",function(e){
   var btn=e.target.closest("[data-action]");
@@ -10339,7 +10415,7 @@ document.addEventListener("click",function(e){
       state.notice="已修改 "+name+"，按自動排班套用新規則。";
     }else{
       data.id="p"+Date.now().toString(36)+Math.floor(Math.random()*999);data.unavailable=[];
-      if(typeof data.color!=="number"){var usedC=state.sched.people.map(function(x){return x.color;});var ci2=0;while(usedC.indexOf(ci2)>=0)ci2++;data.color=ci2;}
+      if(typeof data.color!=="number"){var usedC=state.sched.people.map(function(x){return x.color;});var ci2=0;while(usedC.indexOf(ci2)>=0&&ci2<PERSON_COLORS.length)ci2++;data.color=ci2%PERSON_COLORS.length;}
       state.sched.people.push(data);
       state.notice="已新增 "+name+"。";
     }
@@ -10354,7 +10430,7 @@ document.addEventListener("click",function(e){
     var ep=state.sched.people.filter(function(x){return x.id===val;})[0];
     var epi=state.sched.people.indexOf(ep);
     if(ep)state.schedForm={id:ep.id,name:ep.name,start:ep.start,end:ep.end,avoidHoliday:!!ep.avoidHoliday,restPerWeek:ep.restPerWeek||0,open:true,
-      color:(typeof ep.color==="number"?ep.color:epi)};
+      color:(((typeof ep.color==="number"?ep.color:epi)%PERSON_COLORS.length)+PERSON_COLORS.length)%PERSON_COLORS.length};
     state.notice="";render();window.scrollTo(0,0);
   }
   else if(a==="sched-color"){
