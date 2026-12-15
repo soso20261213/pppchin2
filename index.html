@@ -195,8 +195,8 @@ textarea{width:100%;box-sizing:border-box;border:1px solid var(--border);backgro
 .personbtn{width:100%;text-align:left;background:none;border:none;border-top:1px solid var(--border);padding:12px 2px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:17px;cursor:pointer}
 .personbtn b{font-size:19px}.personbtn .meta{color:var(--dim);font-size:15px;width:100%}
 .personbtn .go{margin-left:auto;color:var(--dim);font-size:15px}
-.colorpick{display:flex;gap:8px;flex-wrap:wrap}
-.colorpick button{width:44px;height:44px;border-radius:12px;border:3px solid transparent;cursor:pointer}
+.colorpick{display:flex;gap:6px;flex-wrap:nowrap}
+.colorpick button{flex:1 1 0;min-width:0;height:44px;border-radius:10px;border:3px solid transparent;cursor:pointer;padding:0}
 .colorpick button[aria-pressed="true"]{border-color:var(--text);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--text)}
 .schedwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:12px}
 table.sched{border-collapse:collapse;min-width:100%}
@@ -9066,8 +9066,8 @@ function loadNotes(){
 function saveNotes(){try{localStorage.setItem(NOTES_KEY,JSON.stringify(state.notes));}catch(e){}}
 var TODAY=todayStr();
 var state={
-  tab:"today",selected:TODAY,notice:"",bride:"",zodiac:"",birthYear:"",birthMsg:"",festOpen:false,dimujingOpen:false,carOpen:false,relExplainOpen:false,liuHaiOpen:false,relTableOpen:false,detailChunniuOpen:false,detailHaiOpen:false,detailRelOpen:false,termExplain:"",
-  favs:loadFavs(),notes:loadNotes(),noteDraft:"",editingNoteId:"",pendingFav:null,sched:loadSched(),schedView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),schedEdit:null,unavailEdit:null,onlyWorkEdit:null,timePick:null,schedForm:{id:"",name:"",start:"08:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null},
+  tab:"today",selected:TODAY,notice:"",bride:"",zodiac:"",birthYear:"",birthMsg:"",festOpen:false,dimujingOpen:false,carOpen:false,relExplainOpen:false,liuHaiOpen:false,relTableOpen:false,detailChunniuOpen:false,detailHaiOpen:false,detailRelOpen:false,schedHelpOpen:false,termExplain:"",
+  favs:loadFavs(),notes:loadNotes(),noteDraft:"",editingNoteId:"",pendingFav:null,sched:loadSched(),schedView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),schedEdit:null,unavailEdit:null,onlyWorkEdit:null,timePick:null,schedForm:{id:"",name:"",start:"10:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null},
   exportPreview:null,calView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),
   finder:{activity:"嫁娶",start:TODAY,end:addDays(TODAY,180),avoid:[],holiday:"any",searched:false}
 };
@@ -9784,12 +9784,13 @@ function loadSched(){
               x.onlyWork=x.onlyWork.filter(function(d){return typeof d==="string";});
               if(typeof x.color==="string")x.color=parseInt(x.color,10);
               if(typeof x.color!=="number"||isNaN(x.color))delete x.color;
-              x.start=normTime(x.start,"08:00");x.end=normTime(x.end,"18:00");return x;}):[],
+              else if(x.color>=10)x.color=[4,2,6,1,0,1,3,4][((x.color-10)%8+8)%8];/* 舊 18 色收成 10 色：舊色對到最接近的新色，既有員工顏色盡量不跑 */
+              x.start=normTime(x.start,"10:00");x.end=normTime(x.end,"18:00");return x;}):[],
             months:(function(){var mo=(v.months&&typeof v.months==="object")?v.months:{};
               Object.keys(mo).forEach(function(mk){var mp=mo[mk];if(!mp||typeof mp!=="object")return;
                 Object.keys(mp).forEach(function(pid){var md=mp[pid];if(!md||typeof md!=="object")return;
                   Object.keys(md).forEach(function(dt){var sh=md[dt];if(!sh||typeof sh!=="object")return;
-                    if(sh.start)sh.start=normTime(sh.start,"08:00");
+                    if(sh.start)sh.start=normTime(sh.start,"10:00");
                     if(sh.end)sh.end=normTime(sh.end,"18:00");
                     if(sh.hours!==null&&sh.hours!==undefined&&sh.hours!=="")sh.hours=Math.round(Number(sh.hours)||0);});});});
               return mo;})(),
@@ -9805,7 +9806,7 @@ function daysInMonth(y,m){return new Date(Date.UTC(y,m,0)).getUTCDate();}
 function hourOf(t){var h=parseInt(String(t||"").split(":")[0],10);if(isNaN(h))h=0;return ((h%24)+24)%24;}
 function minuteOf(t){var m=parseInt(String(t||"").split(":")[1],10);if(isNaN(m))m=0;return Math.max(0,Math.min(59,m));}
 function pad2(n){return (n<10?"0":"")+n;}
-function normTime(t,fallback){return (t===null||t===undefined||t==="")?(fallback||"08:00"):(pad2(hourOf(t))+":"+pad2(minuteOf(t)));}
+function normTime(t,fallback){return (t===null||t===undefined||t==="")?(fallback||"10:00"):(pad2(hourOf(t))+":"+pad2(minuteOf(t)));}
 function hourLabel(t){return String(hourOf(t));}
 function timeFieldHtml(label,value,targetField){
   return '<button type="button" class="timefield" data-action="time-pick-open" data-value="'+targetField+'" aria-label="'+label+' '+normTime(value)+'，按了用時鐘選">🕐 '+normTime(value)+'</button>';
@@ -9874,10 +9875,10 @@ function autoShift(person,date){
   if(isCompanyOff(date))return{type:"off",reason:"company"};
   if(hol.length)return{type:"off",reason:"holiday"};
   var only=onlyWorkOfMonth(person,pp[0],pp[1]);
-  if(only.length)return only.indexOf(date)>=0?{type:"work",start:person.start||"08:00",end:person.end||"18:00"}:{type:"off",reason:"only"};
+  if(only.length)return only.indexOf(date)>=0?{type:"work",start:person.start||"10:00",end:person.end||"18:00"}:{type:"off",reason:"only"};
   if(isUnavailable(person,date))return{type:"off",reason:"unavailable"};
   if(restWeekdays(person.restPerWeek).indexOf(wd)>=0)return{type:"off"};
-  return{type:"work",start:person.start||"08:00",end:person.end||"18:00"};
+  return{type:"work",start:person.start||"10:00",end:person.end||"18:00"};
 }
 function effectiveShift(person,y,m,day){
   var date=fmtYmd(y,m,day),mk=schedMonthKey(y,m);
@@ -10040,14 +10041,12 @@ function applyUnavailable(person,y,m){
     state.sched.months[mk][person.id][date]=autoShift(person,date);
   }
 }
-/* 代表色 18 色，員工不設上限：前 18 人各一色，超過再循環（personColor 取餘數） */
+/* 代表色 10 色一排、顏色分明（綠色只留一個），員工不設上限：前 10 人各一色，超過再循環（personColor 取餘數）。前 6 色與橘色沿用舊色，既有員工顏色不跑 */
 var PERSON_COLORS=[
-  {bg:"#f7c948",fg:"#3a2a00"},{bg:"#5aa9e6",fg:"#ffffff"},{bg:"#3d9970",fg:"#ffffff"},
-  {bg:"#e75480",fg:"#ffffff"},{bg:"#9b8ec4",fg:"#ffffff"},{bg:"#7a7a72",fg:"#ffffff"},
-  {bg:"#2a9d8f",fg:"#ffffff"},{bg:"#f08c3c",fg:"#ffffff"},{bg:"#6c8ebf",fg:"#ffffff"},
-  {bg:"#b56576",fg:"#ffffff"},{bg:"#8e6cc8",fg:"#ffffff"},{bg:"#4c956c",fg:"#ffffff"},
-  {bg:"#d1495b",fg:"#ffffff"},{bg:"#30638e",fg:"#ffffff"},{bg:"#edae49",fg:"#3a2a00"},
-  {bg:"#00798c",fg:"#ffffff"},{bg:"#a26769",fg:"#ffffff"},{bg:"#5e548e",fg:"#ffffff"}];
+  {bg:"#f7c948",fg:"#3a2a00",name:"黃色"},{bg:"#5aa9e6",fg:"#ffffff",name:"藍色"},{bg:"#3d9970",fg:"#ffffff",name:"綠色"},
+  {bg:"#e75480",fg:"#ffffff",name:"粉紅色"},{bg:"#9b8ec4",fg:"#ffffff",name:"紫色"},{bg:"#7a7a72",fg:"#ffffff",name:"灰色"},
+  {bg:"#c0392b",fg:"#ffffff",name:"紅色"},{bg:"#f08c3c",fg:"#ffffff",name:"橘色"},{bg:"#8a5a44",fg:"#ffffff",name:"咖啡色"},
+  {bg:"#2f3e50",fg:"#ffffff",name:"深藍色"}];
 function personColor(person,idx){var ci=(person&&typeof person.color==="number")?person.color:idx;return PERSON_COLORS[((ci%PERSON_COLORS.length)+PERSON_COLORS.length)%PERSON_COLORS.length];}
 function chipText(person,sh){
   var abbr=person.name.length>1?person.name.slice(-1):person.name;
@@ -10361,7 +10360,7 @@ function scheduleHtml(){
     var unList=person?(person.unavailable||[]).filter(function(d){var pp=parseYmd(d);return pp[0]===y&&pp[1]===m;}).sort():[];
     var colorPick='<label>代表色</label><div class="colorpick" role="group" aria-label="代表色">'+
       PERSON_COLORS.map(function(c,ci){
-        return '<button type="button" data-action="sched-color" data-value="'+ci+'" aria-pressed="'+(f.color===ci)+'" aria-label="代表色 '+(ci+1)+'" style="background:'+c.bg+'"></button>';
+        return '<button type="button" data-action="sched-color" data-value="'+ci+'" aria-pressed="'+(f.color===ci)+'" aria-label="代表色'+c.name+'" title="'+c.name+'" style="background:'+c.bg+'"></button>';
       }).join("")+'</div>'+
       (f.id?'':'<p class="small dim" style="margin:0">不挑就自動分配一色。</p>');
     return '<section class="card"><button type="button" class="delbtn" data-action="sched-cancel-edit">‹ 返回員工清單</button>'+
@@ -10429,7 +10428,19 @@ function scheduleHtml(){
     '<button type="button" class="bigbtn" data-action="sched-print" style="margin:0;flex:1;min-width:0;padding:12px 4px;background:var(--gold)">匯出PDF</button>'+
     '<button type="button" class="bigbtn" data-action="sched-image" style="margin:0;flex:1;min-width:0;padding:12px 4px;background:var(--gold)">匯出圖片</button></div>'+
     schedCalHtml(y,m,dim,false)+
-    '<p class="small dim">每人固定代表色，色塊是姓名＋上班時間。點色塊修正那個人那天；點格子右下「＋」修正全員。紅底是國定假日或補假，紅框色塊是例假上班，要發二倍工資。國定假日與補假自動排班會避開、不排工，格子會寫假日名稱；老闆想叫員工來上班，點格子手動改上班即可，自動重排不會蓋掉手動修正。點格子左下「記事」加每日小記事，只有你看得到。收藏與排班記事雙向通行：收藏主旨（★）出現在那天的排班記事上，排班記事存檔同步回收藏主旨，不用記第二次；點那天「記事」可在排班這邊直接修改、刪除或新增收藏。匯出PDF（直式，手機直著看）或匯出圖片會先開啟預覽，下方按分享可傳給員工、也可下載；匯出是給員工看的版本（只有班表、工作室休假與代表色，沒有統計時數、沒有小記事），統計與記事只在這頁給你自己看。班表存在這台裝置。</p></section>';
+    '<div style="margin-top:10px"><button type="button" class="festtoggle" data-action="toggle-sched-help" aria-expanded="'+(!!state.schedHelpOpen)+'" aria-label="'+(state.schedHelpOpen?"收合排班說明":"展開排班說明")+'">'+(state.schedHelpOpen?"收合說明 ▴":"排班說明 ▾")+'</button></div>'+
+    (state.schedHelpOpen?'<ul class="small dim" style="margin:8px 0 0;padding-left:22px;line-height:1.9">'+
+    '<li>每人固定代表色，色塊是姓名＋上班時間。</li>'+
+    '<li>點色塊：修正那個人那天；點格子右下「＋」：修正全員。</li>'+
+    '<li>紅底：國定假日或補假；紅框色塊：例假上班，要發二倍工資。</li>'+
+    '<li>國定假日與補假：自動排班會避開、不排工，格子會寫假日名稱。</li>'+
+    '<li>老闆想叫員工來上班：點格子手動改上班即可，自動重排不會蓋掉手動修正。</li>'+
+    '<li>點格子左下「記事」：加每日小記事，只有你看得到。</li>'+
+    '<li>收藏與排班記事雙向通行：收藏主旨（★）會出現在那天的排班記事上，排班記事存檔也會同步回收藏主旨，不用記第二次。</li>'+
+    '<li>點那天「記事」：可在排班這邊直接修改、刪除或新增收藏。</li>'+
+    '<li>匯出PDF（直式，手機直著看）或匯出圖片：會先開啟預覽，下方按分享可傳給員工、也可下載。</li>'+
+    '<li>匯出是給員工看的版本：只有班表、工作室休假與代表色，沒有統計時數、沒有小記事；統計與記事只在這頁給你自己看。</li>'+
+    '<li>班表存在這台裝置。</li></ul>':"")+'</section>';
   var stats='<section class="card"><h2 style="margin-top:0">'+m+' 月統計</h2>'+
     state.sched.people.map(function(person,idx){
       var st=schedStats(person,y,m);
@@ -10452,7 +10463,7 @@ function render(){
   document.getElementById("app").innerHTML=
     (state.notice?'<p class="notice" role="status">'+esc(state.notice)+'</p>':'')+body+
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
-    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone31</span></footer>';
+    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone32</span></footer>';
 }
 document.addEventListener("click",function(e){
   var btn=e.target.closest("[data-action]");
@@ -10517,6 +10528,7 @@ document.addEventListener("click",function(e){
     if(state.editingNoteId===val){state.editingNoteId="";state.noteDraft="";}
     state.notice="記事已刪除";saveNotes();render();
   }
+  else if(a==="toggle-sched-help"){state.schedHelpOpen=!state.schedHelpOpen;render();}
   else if(a==="toggle-fest"){state.festOpen=!state.festOpen;render();}
   else if(a==="toggle-dimujing"){state.dimujingOpen=!state.dimujingOpen;render();}
   else if(a==="toggle-liuhai"){state.liuHaiOpen=!state.liuHaiOpen;render();}
@@ -10551,7 +10563,7 @@ document.addEventListener("click",function(e){
         end:en,avoidHoliday:true,
         restPerWeek:rs?parseInt(rs.value,10)||0:state.schedForm.restPerWeek,open:true,color:state.schedForm.color};
       state.notice="先填姓名。";render();return;}
-    var data={name:name,start:normTime(st,"08:00"),end:normTime(en,"18:00"),
+    var data={name:name,start:normTime(st,"10:00"),end:normTime(en,"18:00"),
               avoidHoliday:true,restPerWeek:rs?parseInt(rs.value,10)||0:0};
     if(typeof state.schedForm.color==="number")data.color=state.schedForm.color;
     var savedPerson=null;
@@ -10569,11 +10581,11 @@ document.addEventListener("click",function(e){
       state.notice=(state.schedForm.id?"已修改 ":"已新增 ")+name+"，已排入 "+state.schedView.m+" 月班表（上班 "+wd0+" 天）。"+
         (wd0===0?"⚠ 這月上班 0 天："+schedZeroReason(savedPerson,state.schedView.y,state.schedView.m)+"。請點這位員工檢查休假方式與不能上班的日子。":"");
     }
-    state.schedForm={id:"",name:"",start:"08:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null};
+    state.schedForm={id:"",name:"",start:"10:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null};
     saveSched();render();
   }
   else if(a==="sched-new-person"){
-    state.schedForm={id:"",name:"",start:"08:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:true,color:null};
+    state.schedForm={id:"",name:"",start:"10:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:true,color:null};
     state.notice="";render();window.scrollTo(0,0);
   }
   else if(a==="sched-edit-person"){
@@ -10607,7 +10619,7 @@ document.addEventListener("click",function(e){
       avoidHoliday:true,restPerWeek:2,open:true,color:state.schedForm.color};
     state.notice="已選：週休二日（六日休）、國定假日也休假。存檔後套用。";render();
   }
-  else if(a==="sched-cancel-edit"){state.schedForm={id:"",name:"",start:"08:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null};render();}
+  else if(a==="sched-cancel-edit"){state.schedForm={id:"",name:"",start:"10:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null};render();}
   else if(a==="sched-clear-unavail-month"){
     var cup=state.sched.people.filter(function(x){return x.id===val;})[0];
     if(cup){
@@ -10624,7 +10636,7 @@ document.addEventListener("click",function(e){
     var dp=state.sched.people.filter(function(x){return x.id===val;})[0];
     state.sched.people=state.sched.people.filter(function(x){return x.id!==val;});
     Object.keys(state.sched.months).forEach(function(mk){delete state.sched.months[mk][val];});
-    state.schedForm={id:"",name:"",start:"08:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null};
+    state.schedForm={id:"",name:"",start:"10:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null};
     state.notice="已刪除 "+(dp?dp.name:"人員")+"。";saveSched();render();
   }
   else if(a==="sched-prev-month"||a==="sched-next-month"){
@@ -10840,7 +10852,7 @@ document.addEventListener("click",function(e){
       var hnum=hv===""?null:Number(hv);
       if(hnum!==null&&(isNaN(hnum)||hnum<0||hnum>24))hnum=null;
       if(hnum!==null)hnum=Math.round(hnum);
-      var entry2=e2.type==="work"?{type:"work",start:normTime(e2.start,"08:00"),end:normTime(e2.end,"18:00"),manual:true}:{type:"off",manual:true};
+      var entry2=e2.type==="work"?{type:"work",start:normTime(e2.start,"10:00"),end:normTime(e2.end,"18:00"),manual:true}:{type:"off",manual:true};
       if(entry2.type==="work"&&hnum!==null)entry2.hours=hnum;
       state.sched.months[schedMonthKey(pd[0],pd[1])][e2.personId][e2.date]=entry2;
       state.schedEdit=null;state.notice="班表已修正，統計已更新。";saveSched();
