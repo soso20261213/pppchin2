@@ -9555,7 +9555,7 @@ function schedCalHtml(y,m,dim,print){
       if(sh.type!=="work")return "";
       var c=personColor(person,idx);
       var style='background:'+c.bg+';color:'+c.fg;
-      var cls="chip"+(hol.length?" holwork":"");
+      var cls="chip"+((hol.length&&!print)?" holwork":"");
       if(print)return '<span class="'+cls+'" style="'+style+'">'+chipText(person,sh)+'</span>';
       return '<button type="button" class="'+cls+'" style="'+style+'" data-action="sched-cell" data-value="'+esc(person.id)+'" data-date="'+date+'" aria-label="'+esc(person.name)+" "+date+" 上班 "+sh.start+" 到 "+sh.end+'">'+chipText(person,sh)+'</button>';
     }).join("");
@@ -9595,19 +9595,11 @@ function schedDaySheetHtml(){
     '<div class="btns"><button type="button" class="ghost" data-action="sched-day-cancel">取消</button></div></div></div>';
 }
 function printSheetHtml(y,m,dim){
-  var srows=state.sched.people.map(function(person,idx){
-    var st=schedStats(person,y,m),c=personColor(person,idx);
-    var un=(person.unavailable||[]).filter(function(d){var pp=parseYmd(d);return pp[0]===y&&pp[1]===m;}).length;
-    return '<tr><td class="pname"><span class="pdot" style="background:'+c.bg+'"></span>'+esc(person.name)+'</td><td>'+st.workDays+' 天</td><td>'+fmtHours(st.hours)+' 小時</td>'+
-      '<td>'+st.weekendWork+' 天</td><td>'+(st.holWork?st.holWork+' 天（'+fmtHours(st.holHours)+' 小時，二倍工資）':'0 天')+'</td>'+
-      '<td>'+un+' 天</td></tr>';
-  }).join("");
-  return '<section class="printsheet" aria-hidden="true"><h1>肉丸擇日天書・'+y+' 年 '+m+' 月班表</h1>'+
-    '<p class="psub">所有員工合併班表・每人固定代表色・紅底是國定假日或補假・紅框色塊是例假上班，要發二倍工資</p>'+
+  return '<section class="printsheet" aria-hidden="true"><h1>'+y+' 年 '+m+' 月班表</h1>'+
+    '<p class="psub">每人固定代表色・紅底是國定假日或補假</p>'+
     '<div class="companyrow"><b>工作室本月休假日：</b><span>'+esc(companyOffLabel(y,m))+'</span></div>'+
     schedLegendHtml()+schedCalHtml(y,m,dim,true)+
-    '<h2>'+m+' 月統計</h2><table class="pstats"><tr><th>人員</th><th>上班天數</th><th>總時數</th><th>週末上班</th><th>例假上班</th><th>不能上班</th></tr>'+srows+'</table>'+
-    '<p class="pnote">✎ 是手動修正過的時數。班表由肉丸擇日天書排班匯出。</p></section>';
+    '<p class="pnote">✎ 是手動修正過的時間。</p></section>';
 }
 function applyCompanyOff(y,m){
   state.sched.people.forEach(function(person){applyUnavailable(person,y,m);});
@@ -9648,9 +9640,9 @@ function drawSchedCanvas(y,m,dim){
   var ctx=canvas.getContext("2d"),F='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
   ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);ctx.textBaseline="middle";
   ctx.textAlign="center";ctx.fillStyle="#2e2118";ctx.font="700 64px "+F;
-  ctx.fillText("肉丸擇日天書・"+y+" 年 "+m+" 月班表",W/2,62);
+  ctx.fillText(y+" 年 "+m+" 月班表",W/2,62);
   ctx.font="34px "+F;ctx.fillStyle="#555555";
-  ctx.fillText("所有員工合併班表・每人固定代表色・紅底是國定假日或補假・紅框色塊是例假上班，要發二倍工資",W/2,122);
+  ctx.fillText("每人固定代表色・紅底是國定假日或補假",W/2,122);
   var cy=150;
   ctx.fillStyle="#f6e3e0";roundRectPath(ctx,60,cy,W-120,58,14);ctx.fill();
   ctx.strokeStyle="#b42318";ctx.lineWidth=2;ctx.stroke();
@@ -9665,8 +9657,7 @@ function drawSchedCanvas(y,m,dim){
     lx+=tw+14;
   });
   var gridTop=ly+66,gridLeft=60,gridW=W-120;
-  var statsH=104+state.sched.people.length*48;
-  var gridH=H-gridTop-statsH;
+  var gridH=H-gridTop-76;
   var lead=(weekdayOf(fmtYmd(y,m,1))+6)%7,weeks=Math.ceil((lead+dim)/7);
   var dowH=52,cellW=gridW/7,cellH=(gridH-dowH)/weeks;
   ["一","二","三","四","五","六","日"].forEach(function(w,idx){
@@ -9704,7 +9695,6 @@ function drawSchedCanvas(y,m,dim){
       var sh=effectiveShift(person,y,m,d);if(sh.type!=="work")return;
       var c=personColor(person,idx);
       ctx.fillStyle=c.bg;roundRectPath(ctx,x+6,chipY,cellW-12,chipH,8);ctx.fill();
-      if(hol.length){ctx.strokeStyle="#b42318";ctx.lineWidth=3;ctx.stroke();}
       ctx.fillStyle=c.fg;
       var txt=person.name+sh.start.replace(":00","").replace(/^0/,"")+"-"+sh.end.replace(":00","").replace(/^0/,"");
       if(sh.hours!==null&&sh.hours!==undefined)txt+=" ✎";
@@ -9714,22 +9704,8 @@ function drawSchedCanvas(y,m,dim){
       chipY+=chipH+5;
     });
   }
-  var sy=gridTop+gridH+42;
-  ctx.textAlign="left";ctx.fillStyle="#2e2118";ctx.font="700 40px "+F;
-  ctx.fillText(m+" 月統計",60,sy);sy+=26;
-  ctx.font="33px "+F;
-  state.sched.people.forEach(function(person,idx){
-    sy+=48;
-    var st=schedStats(person,y,m),c=personColor(person,idx);
-    var un=(person.unavailable||[]).filter(function(dd){var pp=parseYmd(dd);return pp[0]===y&&pp[1]===m;}).length;
-    ctx.fillStyle=c.bg;roundRectPath(ctx,60,sy-17,34,34,8);ctx.fill();
-    ctx.fillStyle="#2e2118";
-    ctx.fillText(person.name+"：上班 "+st.workDays+" 天・共 "+fmtHours(st.hours)+" 小時・週末上班 "+st.weekendWork+
-      " 天・例假上班 "+(st.holWork?st.holWork+" 天（"+fmtHours(st.holHours)+" 小時，二倍工資）":"0 天")+
-      "・不能上班 "+un+" 天",112,sy);
-  });
   ctx.fillStyle="#666666";ctx.font="28px "+F;
-  ctx.fillText("✎ 是手動修正過的時數。班表由肉丸擇日天書排班匯出。",60,H-34);
+  ctx.fillText("✎ 是手動修正過的時間。",60,H-34);
   return canvas;
 }
 function jpegToPdfBlob(jpeg,w,h){
@@ -9825,7 +9801,7 @@ function scheduleHtml(){
     '<div class="schedrow" style="margin:0 0 12px"><button type="button" class="bigbtn" data-action="sched-auto" style="margin:0;flex:2">自動排班</button>'+
     '<button type="button" class="bigbtn" data-action="sched-print" style="margin:0;flex:1;background:var(--gold)">匯出PDF</button></div>'+
     schedCalHtml(y,m,dim,false)+
-    '<p class="small dim">每人固定代表色，色塊是姓名＋上班時間。點色塊修正那個人那天；點格子右下「＋」修正全員。紅底是國定假日或補假，紅框色塊是例假上班，要發二倍工資。匯出PDF會直接下載月曆班表PDF檔（工作室休假、代表色、統計都在同一張）。班表存在這台裝置。</p></section>';
+    '<p class="small dim">每人固定代表色，色塊是姓名＋上班時間。點色塊修正那個人那天；點格子右下「＋」修正全員。紅底是國定假日或補假，紅框色塊是例假上班，要發二倍工資。匯出PDF是給員工看的版本（只有班表、工作室休假與代表色，沒有統計時數），統計只在這頁給你自己看。班表存在這台裝置。</p></section>';
   var stats='<section class="card"><h2 style="margin-top:0">'+m+' 月統計</h2>'+
     state.sched.people.map(function(person,idx){
       var st=schedStats(person,y,m);
@@ -9845,7 +9821,7 @@ function render(){
   document.getElementById("app").innerHTML=
     (state.notice?'<p class="notice" role="status">'+esc(state.notice)+'</p>':'')+body+
     favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+
-    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；其他年份依開源農民曆與台灣通書嫁娶規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone11</span></footer>';
+    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；其他年份依開源農民曆與台灣通書嫁娶規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone12</span></footer>';
 }
 document.addEventListener("click",function(e){
   var btn=e.target.closest("[data-action]");
