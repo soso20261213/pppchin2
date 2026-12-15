@@ -8837,6 +8837,9 @@ var TRAD={};
 function t(s){return String(s).split("").map(function(c){return TRAD[c]||c;}).join("");}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 var WEEK=["日","一","二","三","四","五","六"];
+/* 月曆與班表統一週一至週日：六、日相鄰在右邊（欄位 5、6） */
+var WEEK_MON=["一","二","三","四","五","六","日"];
+function weekRowHtml(){return '<div class="weekrow">'+WEEK_MON.map(function(w,i){return '<div class="'+(i>=5?"we":"")+'">'+w+'</div>';}).join("")+'</div>';}
 var LUNAR_MONTH=["","一月","二月","三月","四月","五月","六月","七月","八月","九月","十月","十一月","十二月"];
 var ZODIAC=["鼠","牛","虎","兔","龍","蛇","馬","羊","猴","雞","狗","豬"];
 var HOUR_RANGE={"子":"23–01","丑":"01–03","寅":"03–05","卯":"05–07","辰":"07–09","巳":"09–11","午":"11–13","未":"13–15","申":"15–17","酉":"17–19","戌":"19–21","亥":"21–23"};
@@ -9262,7 +9265,7 @@ function todayHtml(){
 }
 function calendarHtml(){
   var v=state.calView,favs=favDates();
-  var lead=weekdayOf(fmtYmd(v.y,v.m,1));
+  var lead=(weekdayOf(fmtYmd(v.y,v.m,1))+6)%7;
   var daysInMonth=new Date(Date.UTC(v.y,v.m,0)).getUTCDate();
   var cells=[],i;
   for(i=0;i<lead;i++)cells.push(null);
@@ -9290,7 +9293,7 @@ function calendarHtml(){
   return '<section class="card" aria-label="月曆" style="padding:12px"><div class="cal-head">'+
     '<button type="button" data-action="prev-month" aria-label="上一個月">‹ 上月</button><h2>'+v.y+" 年 "+v.m+' 月</h2>'+
     '<button type="button" data-action="next-month" aria-label="下一個月">下月 ›</button></div>'+
-    '<div class="weekrow">'+WEEK.map(function(w,i){return '<div class="'+(i===0||i===6?"we":"")+'">'+w+'</div>';}).join("")+'</div>'+
+    weekRowHtml()+
     '<div class="calgrid">'+grid+'</div>'+
     '<div class="month-hol"><h3>本月國定假日／補假</h3>'+holList+'</div>'+
     '<p class="small dim" style="margin:8px 0 0">紅字是例假日（週六、週日）與國定假日／補假（「補國慶」＝補國慶日的假，點日期看全名）。★ 已收藏　金框是今天。「寒假／暑假／開學」是國中小寒暑假（依教育部原則推算，實際以教育局／學校公告為準）。2027年全年宜事項依崇星堂黃正版。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示，未來年度依補假規則推算，正式放假以人事行政總處公布為準。</p></section>'+
@@ -9977,7 +9980,7 @@ function unavailSheetHtml(){
   var person=state.sched.people.filter(function(x){return x.id===e.personId;})[0];
   if(!person)return"";
   var y=state.schedView.y,m=state.schedView.m,dim=daysInMonth(y,m);
-  var lead=weekdayOf(fmtYmd(y,m,1)),cells=[],i;
+  var lead=(weekdayOf(fmtYmd(y,m,1))+6)%7,cells=[],i;
   for(i=0;i<lead;i++)cells.push(null);
   for(i=1;i<=dim;i++)cells.push(fmtYmd(y,m,i));
   var grid=cells.map(function(d){
@@ -9993,7 +9996,7 @@ function unavailSheetHtml(){
   return '<div class="favsheet-bg"><div class="favsheet" role="dialog" aria-modal="true" aria-label="不能上班的日子">'+
     '<h2>'+esc(person.name)+'・'+y+' 年 '+m+' 月不能上班的日子</h2>'+
     '<p class="dim" style="margin:4px 0 10px;font-size:17px">點日期選起來，自動排班會避開這些天（排休）。手動修正過的格子不會被改掉，之後仍可手動改回上班。</p>'+
-    '<div class="weekrow">'+WEEK.map(function(w,idx){return '<div class="'+(idx===0||idx===6?"we":"")+'">'+w+'</div>';}).join("")+'</div>'+
+    weekRowHtml()+
     '<div class="calgrid">'+grid+'</div>'+
     '<p style="margin:10px 0 0;font-size:17px">'+(list?'已選：<b>'+esc(list)+'</b>':'還沒有選不能上班的日子。')+'</p>'+
     '<div class="btns"><button type="button" class="primary" data-action="unavail-save">儲存</button>'+
@@ -10005,7 +10008,7 @@ function onlyWorkSheetHtml(){
   var person=state.sched.people.filter(function(x){return x.id===e.personId;})[0];
   if(!person)return"";
   var y=state.schedView.y,m=state.schedView.m,dim=daysInMonth(y,m);
-  var lead=weekdayOf(fmtYmd(y,m,1)),cells=[],i;
+  var lead=(weekdayOf(fmtYmd(y,m,1))+6)%7,cells=[],i;
   for(i=0;i<lead;i++)cells.push(null);
   for(i=1;i<=dim;i++)cells.push(fmtYmd(y,m,i));
   var grid=cells.map(function(d){
@@ -10021,7 +10024,7 @@ function onlyWorkSheetHtml(){
   return '<div class="favsheet-bg"><div class="favsheet" role="dialog" aria-modal="true" aria-label="只能上班的日子">'+
     '<h2>'+esc(person.name)+'・'+y+' 年 '+m+' 月只能上班的日子</h2>'+
     '<p class="dim" style="margin:4px 0 10px;font-size:17px">直接點能上班的日子，班表只排勾起來的日子，沒勾的都不排（這個月不看休假方式與不能上班）。工作室休假與國定假日勾了也休。清除後回到原本休假方式。</p>'+
-    '<div class="weekrow">'+WEEK.map(function(w,idx){return '<div class="'+(idx===0||idx===6?"we":"")+'">'+w+'</div>';}).join("")+'</div>'+
+    weekRowHtml()+
     '<div class="calgrid">'+grid+'</div>'+
     '<p style="margin:10px 0 0;font-size:17px">'+(list?'已選上班：<b>'+esc(list)+'</b>（'+e.dates.length+' 天）':'還沒有選，儲存後照原本休假方式排。')+'</p>'+
     '<div class="btns"><button type="button" class="primary" data-action="onlywork-save">儲存</button>'+
@@ -10144,7 +10147,7 @@ function applyCompanyOff(y,m){
 function companyOffSheetHtml(){
   var e=state.companyOffEdit;if(!e)return"";
   var y=state.schedView.y,m=state.schedView.m,dim=daysInMonth(y,m);
-  var lead=weekdayOf(fmtYmd(y,m,1)),cells=[],i;
+  var lead=(weekdayOf(fmtYmd(y,m,1))+6)%7,cells=[],i;
   for(i=0;i<lead;i++)cells.push(null);
   for(i=1;i<=dim;i++)cells.push(fmtYmd(y,m,i));
   var grid=cells.map(function(d){
@@ -10160,7 +10163,7 @@ function companyOffSheetHtml(){
   return '<div class="favsheet-bg"><div class="favsheet" role="dialog" aria-modal="true" aria-label="工作室本月休假日">'+
     '<h2>工作室 '+y+' 年 '+m+' 月休假日</h2>'+
     '<p class="dim" style="margin:4px 0 10px;font-size:17px">點日期選起來，自動排班全員避開這些天（全員休）。手動修正過的格子不會被改掉，之後仍可手動改回上班。跨月各自保存。</p>'+
-    '<div class="weekrow">'+WEEK.map(function(w,idx){return '<div class="'+(idx===0||idx===6?"we":"")+'">'+w+'</div>';}).join("")+'</div>'+
+    weekRowHtml()+
     '<div class="calgrid">'+grid+'</div>'+
     '<p style="margin:10px 0 0;font-size:17px">'+(list?'已選：<b>'+esc(list)+'</b>':'還沒有選工作室休假日。')+'</p>'+
     '<div class="btns"><button type="button" class="primary" data-action="company-off-save">儲存</button>'+
@@ -10449,7 +10452,7 @@ function render(){
   document.getElementById("app").innerHTML=
     (state.notice?'<p class="notice" role="status">'+esc(state.notice)+'</p>':'')+body+
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
-    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone30</span></footer>';
+    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone31</span></footer>';
 }
 document.addEventListener("click",function(e){
   var btn=e.target.closest("[data-action]");
