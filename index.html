@@ -143,7 +143,7 @@ label.inline{display:inline-flex;align-items:center;gap:6px}
 .favrow{background:var(--surface);border:1px solid var(--border);border-left:6px solid var(--gold);border-radius:12px;padding:12px}
 .favstar{color:var(--gold);font-weight:700}
 .favtitle{color:var(--accent);font-weight:700}
-.favdate{color:var(--sch-winter);font-weight:700}
+.favdate{color:var(--sch-winter);font-weight:700;white-space:nowrap}
 .festrow.favline{border-left:6px solid var(--gold);background:var(--yi-bg);border-radius:8px;padding:10px 8px;margin-top:6px}
 .festrow.favline .cd{color:var(--accent);font-weight:700}
 .favrow .main b .favtitle{font-size:19px}
@@ -160,7 +160,7 @@ textarea{width:100%;box-sizing:border-box;border:1px solid var(--border);backgro
 .notecard{border-top:1px solid var(--border);padding:12px 2px 4px;margin-top:12px}
 .notecard p{margin:0;font-size:18px;line-height:1.7;word-break:break-word}
 .empty{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;color:var(--dim);margin:0}
-.zgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.zbtn{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:14px 2px;font-size:20px;font-weight:700}.zbtn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.zpoints{margin:8px 0 0;padding-left:22px;line-height:1.75}.zpoints li{margin:4px 0}.zremedy{background:var(--hol-bg);border-radius:10px;padding:10px 12px;margin:10px 0 0;line-height:1.7}.festrow{display:flex;gap:8px;align-items:baseline;width:100%;text-align:left;background:var(--surface);border:0;border-top:1px solid var(--border);padding:10px 2px;font-size:18px}.festrow:first-of-type{border-top:0}.festrow .cd{margin-left:auto;font-weight:700;color:var(--accent);white-space:nowrap}.festhead{display:flex;align-items:center;gap:8px}.festhead h2{margin:0}.festtoggle{margin-left:auto;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 16px;font-size:16px;font-weight:700;color:var(--accent)}.carrow{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;padding:8px 0;border-top:1px solid var(--border)}.carrow .cd{margin-left:auto;font-weight:700;color:var(--accent)}.zmonth{display:flex;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid var(--border)}.zmonth b{width:52px;flex-shrink:0}.lvl{flex-shrink:0;border-radius:999px;padding:2px 12px;font-weight:700}.lvl.吉{background:var(--yi-bg);color:var(--yi-tx)}.lvl.平{background:var(--bg);color:var(--dim);border:1px solid var(--border)}.lvl.兇{background:var(--ji-bg);color:var(--ji-tx)}.ageform{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ageform input{flex:1;min-width:160px;font-size:20px;padding:10px}.ageform button{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:10px;padding:10px 20px;font-size:18px;font-weight:700}.ageresult{font-size:22px;font-weight:700;margin:12px 0 0;line-height:1.6}.agetable{max-height:420px;overflow-y:auto;border:1px solid var(--border);border-radius:12px;margin-top:12px}.agerow{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;background:var(--surface);border:0;border-top:1px solid var(--border);padding:10px 12px;font-size:17px}.agerow:first-child{border-top:0}.agerow[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:700}.agerow b{font-size:19px}.agerow .age{margin-left:auto;font-weight:700}footer{text-align:center;font-size:14px;line-height:1.7;color:var(--dim);padding-top:8px}
+.zgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.zbtn{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:14px 2px;font-size:20px;font-weight:700}.zbtn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.zpoints{margin:8px 0 0;padding-left:22px;line-height:1.75}.zpoints li{margin:4px 0}.zremedy{background:var(--hol-bg);border-radius:10px;padding:10px 12px;margin:10px 0 0;line-height:1.7}.festrow{display:flex;gap:8px;align-items:baseline;width:100%;text-align:left;background:var(--surface);border:0;border-top:1px solid var(--border);padding:10px 2px;font-size:18px}.festrow:first-of-type{border-top:0}.festrow .cd{margin-left:auto;font-weight:700;color:var(--accent);white-space:nowrap}.festhead{display:flex;align-items:center;gap:8px}.festhead h2{margin:0}.festtoggle{margin-left:auto;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 16px;font-size:16px;font-weight:700;color:var(--accent)}.carrow{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;padding:8px 0;border-top:1px solid var(--border)}.carrow .cd{margin-left:auto;font-weight:700;color:var(--accent)}.zmonth{display:flex;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid var(--border)}.zmonth b{width:52px;flex-shrink:0}.lvl{flex-shrink:0;border-radius:999px;padding:2px 12px;font-weight:700}.lvl.吉{background:var(--yi-bg);color:var(--yi-tx)}.lvl.平{background:var(--bg);color:var(--dim);border:1px solid var(--border)}.lvl.兇{background:var(--ji-bg);color:var(--ji-tx)}.ageform{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ageform input{flex:1;min-width:160px;font-size:20px;padding:10px}.ageform button{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:10px;padding:10px 20px;font-size:18px;font-weight:700}.ageresult{font-size:22px;font-weight:700;margin:12px 0 0;line-height:1.6}.agetable{max-height:420px;overflow-y:auto;border:1px solid var(--border);border-radius:12px;margin-top:12px}.agerow{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;background:var(--surface);border:0;border-top:1px solid var(--border);padding:10px 12px;font-size:17px}.agerow:first-child{border-top:0}.agerow[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:700}.agerow b{font-size:19px}.agerow .age{margin-left:auto;font-weight:700}.dimujing .poem{font-size:20px;line-height:1.9;margin:10px 0 0}.dimujing .poem b{color:var(--accent)}.dimujing ul{margin:8px 0 0;padding-left:22px;line-height:1.8;font-size:18px}.dimujing li{margin:4px 0}footer{text-align:center;font-size:14px;line-height:1.7;color:var(--dim);padding-top:8px}
 footer .ver{display:block;margin-top:6px;font-size:12px}
 </style>
 </head>
@@ -8829,8 +8829,10 @@ function schoolBreak(date){
     if(date>="2026-01-24"&&date<="2026-02-22")return "寒假";
     if(date==="2026-02-23")return "開學";
   }else{
-    if(date>=y+"-01-21"&&date<=y+"-02-10")return "寒假";
-    if(date===y+"-02-11")return "開學";
+    var wopen=y+"-02-11",wwd=weekdayOf(wopen);
+    if(wwd===6)wopen=addDays(wopen,2);else if(wwd===0)wopen=addDays(wopen,1);
+    if(date===wopen)return "開學";
+    if(date>=y+"-01-21"&&date<wopen)return "寒假";
   }
   var open=y+"-08-30",wd=weekdayOf(open);
   if(wd===6)open=addDays(open,2);else if(wd===0)open=addDays(open,1);
@@ -8934,7 +8936,7 @@ function favSheetHtml(){
   var cur="";state.favs.forEach(function(f){if(f.date===date)cur=favTitle(f);});
   return '<div class="favsheet-bg" role="dialog" aria-modal="true" aria-label="這天是什麼日子？"><div class="favsheet">'+
     '<h2>這天是什麼日子？</h2>'+
-    '<p class="dim" style="margin:0;font-size:18px">'+prettyDate(date)+'（週'+WEEK[weekdayOf(date)]+'）・'+countdownText(date)+'</p>'+
+    '<p class="dim" style="margin:0;font-size:18px">'+prettyDate(date)+'・'+countdownText(date)+'</p>'+
     '<label for="favTitleInput">備註主旨</label>'+
     '<input type="text" id="favTitleInput" maxlength="100" value="'+esc(cur)+'" placeholder="填主旨，例如：訂婚、聚餐（可不填）" autocomplete="off">'+
     '<div class="btns"><button type="button" class="primary" data-action="save-fav-title" data-date="'+date+'">儲存</button>'+
@@ -9148,9 +9150,22 @@ function favoritesHtml(){
         '<button type="button" class="delbtn" data-action="remove-fav" data-date="'+fav.date+'" aria-label="刪除收藏 '+fav.date+'">刪除</button></div></div>';
     }).join("")+'</section>';
 }
+function dimujingHtml(){
+  return '<section class="card dimujing" aria-label="2027 丁未羊年地母經"><h2 style="margin:0 0 4px">2027 丁未羊年・地母經</h2>'+
+    '<p class="dim" style="margin:0">《地母經》依六十甲子干支年排列，一年一詩一卜，丁未年詩卜如下。</p>'+
+    '<p class="poem"><b>詩曰：</b><br>太歲丁未年，枯焦在秋土。<br>早禾稔會稽，晚禾豐吳越。<br>宜下黃龍苗，不益空心草。<br>桑葉前後貴，天蟲少見露。<br>春夏雨水足，秋來憂失福。<br>百物價競起，絲綿何處討。</p>'+
+    '<p class="poem"><b>卜曰：</b><br>若遇逢羊歲，高低中半收。<br>瘴煙防六畜，庶民也須憂。</p>'+
+    '<h3 class="sec">白話重點</h3><ul>'+
+    '<li>春、夏雨水充足，農作前期條件不錯；入秋要防乾旱、土地枯焦。</li>'+
+    '<li>收成高低不一，整體約中半收，不要把預期拉太滿。</li>'+
+    '<li>物價容易上漲，日常開銷與備貨宜提前規劃、防通膨。</li>'+
+    '<li>留意六畜疫病與環境衛生，人也要顧好身體。</li>'+
+    '<li>桑葉、絲綿等物資偏貴，相關買賣成本要先算清楚。</li></ul>'+
+    '<p class="small dim" style="margin:10px 0 0">詩卜為傳統文本；白話重點為摘要整理，解讀參考司馬翊《2027年｜丁未羊年｜地母經》，僅供參考。</p></section>';
+}
 function zodiacHtml(){
   var sel=state.zodiac,z=sel?ZODIAC_2027[sel]:null;
-  var html='<section class="card" aria-label="生肖運勢"><h2 style="margin:0 0 4px">2027 年生肖運勢</h2>'+
+  var html=dimujingHtml()+'<section class="card" aria-label="生肖運勢"><h2 style="margin:0 0 4px">2027 年生肖運勢</h2>'+
     '<p class="dim" style="margin:0 0 12px">點你的生肖看流年吉兇與每月運勢（崇星堂黃正老師2027年農民曆，摘要整理）。</p><div class="zgrid">'+
     ZODIAC.map(function(s){return '<button type="button" class="zbtn" data-action="zodiac" data-value="'+s+'" aria-pressed="'+(sel===s)+'" aria-label="看屬'+s+'運勢">屬'+s+'</button>';}).join("")+'</div></section>';
   if(z){
@@ -9184,6 +9199,7 @@ function commonFestivals(year){
 function schoolEvents(year){
   var winterStart=year===2026?"2026-01-24":fmtYmd(year,1,21);
   var winterOpen=year===2026?"2026-02-23":fmtYmd(year,2,11);
+  if(year!==2026){var wwd=weekdayOf(winterOpen);if(wwd===6)winterOpen=addDays(winterOpen,2);else if(wwd===0)winterOpen=addDays(winterOpen,1);}
   var summerOpen=fmtYmd(year,8,30),wd=weekdayOf(summerOpen);
   if(wd===6)summerOpen=addDays(summerOpen,2);else if(wd===0)summerOpen=addDays(summerOpen,1);
   return [
@@ -9284,7 +9300,7 @@ function render(){
   document.getElementById("app").innerHTML=
     (state.notice?'<p class="notice" role="status">'+esc(state.notice)+'</p>':'')+body+
     favSheetHtml()+
-    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；其他年份依開源農民曆與台灣通書嫁娶規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone8</span></footer>';
+    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；其他年份依開源農民曆與台灣通書嫁娶規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone9</span></footer>';
 }
 document.addEventListener("click",function(e){
   var btn=e.target.closest("[data-action]");
