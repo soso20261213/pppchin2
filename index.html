@@ -13,8 +13,8 @@
 <meta name="description" content="農民曆擇日：宜忌、沖煞、吉時、台灣國定假日與補假、嫁娶台灣通書規則、找好日子。">
 <meta name="theme-color" content="#b42318">
 <style>
-:root{color-scheme:light dark;--bg:#faf5ec;--surface:#fffdf7;--text:#2e2118;--dim:#85735e;--border:#e7dbc4;--accent:#b42318;--on-accent:#fff;--gold:#9a6b12;--yi-bg:#f3e5c3;--yi-tx:#7a5410;--ji-bg:#f6e3e0;--ji-tx:#8c3a30;--hol-bg:#f9e8e5}
-@media (prefers-color-scheme:dark){:root{--bg:#17120e;--surface:#221b15;--text:#f3e9da;--dim:#ab987e;--border:#3b3023;--accent:#d64541;--gold:#d9b45c;--yi-bg:#3a2f14;--yi-tx:#e8c877;--ji-bg:#3a201c;--ji-tx:#e0a49c;--hol-bg:#33201c}}
+:root{color-scheme:light dark;--bg:#faf5ec;--surface:#fffdf7;--text:#2e2118;--dim:#85735e;--border:#e7dbc4;--accent:#b42318;--on-accent:#fff;--gold:#9a6b12;--yi-bg:#f3e5c3;--yi-tx:#7a5410;--ji-bg:#f6e3e0;--ji-tx:#8c3a30;--hol-bg:#f9e8e5;--sch-winter:#1565c0;--sch-summer:#d84315;--sch-open:#2e7d32}
+@media (prefers-color-scheme:dark){:root{--bg:#17120e;--surface:#221b15;--text:#f3e9da;--dim:#ab987e;--border:#3b3023;--accent:#d64541;--gold:#d9b45c;--yi-bg:#3a2f14;--yi-tx:#e8c877;--ji-bg:#3a201c;--ji-tx:#e0a49c;--hol-bg:#33201c;--sch-winter:#64b5f6;--sch-summer:#ff8a65;--sch-open:#81c784}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:16px;line-height:1.5}
@@ -34,6 +34,11 @@ main{max-width:680px;margin:0 auto;padding:16px 12px calc(32px + max(env(safe-ar
 .special b{display:block;color:var(--accent);font-size:16px}
 .special span{display:block;font-size:14px}
 .special .d{color:var(--dim)}
+.special .cd{display:block;font-size:18px;font-weight:700;color:var(--accent);margin-top:2px}
+.festmore{text-align:center;margin-top:8px}
+.special .kindtag{display:inline-block;font-size:12px;font-weight:700;line-height:1.4;border-radius:999px;padding:1px 8px;margin-bottom:4px}
+.special .kindtag.fav{background:var(--accent);color:var(--on-accent)}
+.special .kindtag.school{border:1px solid var(--gold);color:var(--gold)}
 .corr-badge{display:inline-block;background:var(--gold);color:#fff;font-weight:700;border-radius:999px;padding:2px 10px;font-size:14px}
 .special .corr-badge{display:block;margin-top:4px;font-size:12px;line-height:1.4;padding:2px 4px}
 .daynav{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -46,6 +51,17 @@ main{max-width:680px;margin:0 auto;padding:16px 12px calc(32px + max(env(safe-ar
 .dim{color:var(--dim)}
 .favbtn{flex-shrink:0;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:8px 14px;font-weight:500;background:var(--surface)}
 .favbtn.on{background:var(--accent);color:var(--on-accent)}
+.favsheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.favsheet{background:var(--surface);color:var(--text);width:100%;max-width:680px;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 24px rgba(0,0,0,.25)}
+.favsheet h2{margin:0 0 4px;font-size:22px}
+.favsheet label{display:block;font-size:18px;font-weight:700;margin:14px 0 6px}
+.favsheet input{width:100%;font-size:20px;padding:12px;border:1px solid var(--border);background:var(--bg);border-radius:12px;min-height:52px}
+.favsheet .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.favsheet .btns button{flex:1;min-width:120px;border-radius:12px;padding:12px;font-size:20px;font-weight:700;min-height:56px}
+.favsheet .primary{background:var(--accent);color:var(--on-accent);border:1px solid var(--accent)}
+.favsheet .ghost{border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.favtitle-line{margin-top:8px;font-size:18px}
+.edit-title-btn{border:1px solid var(--accent);color:var(--accent);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:16px;font-weight:700;margin-left:8px;min-height:40px}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .badge{border-radius:999px;padding:4px 12px;font-size:16px}
 .badge.corr{background:var(--gold);color:#fff;font-weight:700}
@@ -95,6 +111,11 @@ label.inline{display:inline-flex;align-items:center;gap:6px}
 .day .hol{font-size:11px;font-weight:700;line-height:1.25;color:var(--accent);white-space:nowrap}
 .day.sel .hol{color:var(--on-accent)}
 .day .mark{font-size:10px;line-height:1.3}
+.day .sch{font-size:11px;font-weight:700;opacity:1;letter-spacing:.05em}
+.day .sch.winter{color:var(--sch-winter)}
+.day .sch.summer{color:var(--sch-summer)}
+.day .sch.open{color:var(--sch-open)}
+.day.sel .sch{color:var(--on-accent);opacity:1}
 .day .mark.corr{font-weight:700;color:var(--gold)}
 .day.sel .mark.corr{color:var(--on-accent)}
 .month-hol{margin-top:12px;border-top:1px solid var(--border);padding-top:8px}
@@ -119,7 +140,13 @@ label.inline{display:inline-flex;align-items:center;gap:6px}
 .tag.hol{background:var(--accent);color:var(--on-accent);font-weight:700}
 .tag.makeup{border:1px solid var(--accent);background:var(--ji-bg);color:var(--accent);font-weight:700}
 .result .favbtn{padding:6px 12px}
-.favrow{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px}
+.favrow{background:var(--surface);border:1px solid var(--border);border-left:6px solid var(--gold);border-radius:12px;padding:12px}
+.favstar{color:var(--gold);font-weight:700}
+.favtitle{color:var(--accent);font-weight:700}
+.favdate{color:var(--sch-winter);font-weight:700}
+.festrow.favline{border-left:6px solid var(--gold);background:var(--yi-bg);border-radius:8px;padding:10px 8px;margin-top:6px}
+.festrow.favline .cd{color:var(--accent);font-weight:700}
+.favrow .main b .favtitle{font-size:19px}
 .favrow .main{width:100%;text-align:left;padding:0}
 .favrow .main b{font-size:18px;display:block}
 .noterow{margin-top:8px;display:flex;gap:8px}
@@ -133,7 +160,7 @@ textarea{width:100%;box-sizing:border-box;border:1px solid var(--border);backgro
 .notecard{border-top:1px solid var(--border);padding:12px 2px 4px;margin-top:12px}
 .notecard p{margin:0;font-size:18px;line-height:1.7;word-break:break-word}
 .empty{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;color:var(--dim);margin:0}
-.zgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.zbtn{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:14px 2px;font-size:20px;font-weight:700}.zbtn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.zpoints{margin:8px 0 0;padding-left:22px;line-height:1.75}.zpoints li{margin:4px 0}.zremedy{background:var(--hol-bg);border-radius:10px;padding:10px 12px;margin:10px 0 0;line-height:1.7}.festrow{display:flex;gap:8px;align-items:baseline;width:100%;text-align:left;background:var(--surface);border:0;border-top:1px solid var(--border);padding:10px 2px;font-size:18px}.festrow:first-of-type{border-top:0}.festrow .cd{margin-left:auto;font-weight:700;color:var(--accent);white-space:nowrap}.carrow{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;padding:8px 0;border-top:1px solid var(--border)}.carrow .cd{margin-left:auto;font-weight:700;color:var(--accent)}.zmonth{display:flex;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid var(--border)}.zmonth b{width:52px;flex-shrink:0}.lvl{flex-shrink:0;border-radius:999px;padding:2px 12px;font-weight:700}.lvl.吉{background:var(--yi-bg);color:var(--yi-tx)}.lvl.平{background:var(--bg);color:var(--dim);border:1px solid var(--border)}.lvl.兇{background:var(--ji-bg);color:var(--ji-tx)}.ageform{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ageform input{flex:1;min-width:160px;font-size:20px;padding:10px}.ageform button{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:10px;padding:10px 20px;font-size:18px;font-weight:700}.ageresult{font-size:22px;font-weight:700;margin:12px 0 0;line-height:1.6}.agetable{max-height:420px;overflow-y:auto;border:1px solid var(--border);border-radius:12px;margin-top:12px}.agerow{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;background:var(--surface);border:0;border-top:1px solid var(--border);padding:10px 12px;font-size:17px}.agerow:first-child{border-top:0}.agerow[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:700}.agerow b{font-size:19px}.agerow .age{margin-left:auto;font-weight:700}footer{text-align:center;font-size:14px;line-height:1.7;color:var(--dim);padding-top:8px}
+.zgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.zbtn{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:14px 2px;font-size:20px;font-weight:700}.zbtn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.zpoints{margin:8px 0 0;padding-left:22px;line-height:1.75}.zpoints li{margin:4px 0}.zremedy{background:var(--hol-bg);border-radius:10px;padding:10px 12px;margin:10px 0 0;line-height:1.7}.festrow{display:flex;gap:8px;align-items:baseline;width:100%;text-align:left;background:var(--surface);border:0;border-top:1px solid var(--border);padding:10px 2px;font-size:18px}.festrow:first-of-type{border-top:0}.festrow .cd{margin-left:auto;font-weight:700;color:var(--accent);white-space:nowrap}.festhead{display:flex;align-items:center;gap:8px}.festhead h2{margin:0}.festtoggle{margin-left:auto;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 16px;font-size:16px;font-weight:700;color:var(--accent)}.carrow{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;padding:8px 0;border-top:1px solid var(--border)}.carrow .cd{margin-left:auto;font-weight:700;color:var(--accent)}.zmonth{display:flex;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid var(--border)}.zmonth b{width:52px;flex-shrink:0}.lvl{flex-shrink:0;border-radius:999px;padding:2px 12px;font-weight:700}.lvl.吉{background:var(--yi-bg);color:var(--yi-tx)}.lvl.平{background:var(--bg);color:var(--dim);border:1px solid var(--border)}.lvl.兇{background:var(--ji-bg);color:var(--ji-tx)}.ageform{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ageform input{flex:1;min-width:160px;font-size:20px;padding:10px}.ageform button{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:10px;padding:10px 20px;font-size:18px;font-weight:700}.ageresult{font-size:22px;font-weight:700;margin:12px 0 0;line-height:1.6}.agetable{max-height:420px;overflow-y:auto;border:1px solid var(--border);border-radius:12px;margin-top:12px}.agerow{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;background:var(--surface);border:0;border-top:1px solid var(--border);padding:10px 12px;font-size:17px}.agerow:first-child{border-top:0}.agerow[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:700}.agerow b{font-size:19px}.agerow .age{margin-left:auto;font-weight:700}footer{text-align:center;font-size:14px;line-height:1.7;color:var(--dim);padding-top:8px}
 footer .ver{display:block;margin-top:6px;font-size:12px}
 </style>
 </head>
@@ -8792,6 +8819,25 @@ function holidaysOfYear(year){
   yearCache[year]=result;return result;
 }
 function holidaysOfDate(date){return holidaysOfYear(parseYmd(date)[0])[date]||[];}
+/* 國中小寒暑假（教育部《各級學校學生學年學期假期辦法》：寒假21日1/21-2/10、暑假60日7/1-8/29為原則，期滿翌日開學，開學日遇假日順延至週一）
+   已公告調整：114學年度寒假配合春節，2026/1/21-23先補課，寒假2026/1/24-2/22，實際開學2026/2/23（教育部會商各縣市決議）。
+   115學年度：寒假2027/1/21-2/10、2/11開學；暑假2027/7/1-8/29、8/30開學（116學年度，暫定）。
+   其餘年份依原則推算，實際以各縣市教育局／學校公告為準。 */
+function schoolBreak(date){
+  var y=parseYmd(date)[0];
+  if(y===2026){
+    if(date>="2026-01-24"&&date<="2026-02-22")return "寒假";
+    if(date==="2026-02-23")return "開學";
+  }else{
+    if(date>=y+"-01-21"&&date<=y+"-02-10")return "寒假";
+    if(date===y+"-02-11")return "開學";
+  }
+  var open=y+"-08-30",wd=weekdayOf(open);
+  if(wd===6)open=addDays(open,2);else if(wd===0)open=addDays(open,1);
+  if(date===open)return "開學";
+  if(date>=y+"-07-01"&&date<open)return "暑假";
+  return "";
+}
 function holidayLabel(e){
   if(!e.makeup)return "國定假日："+e.name;
   return "補假：補 "+(e.makeupForDate?e.makeupForDate.replace(/-/g,"/")+" ":"")+(e.makeupFor||"");
@@ -8858,8 +8904,8 @@ function loadNotes(){
 function saveNotes(){try{localStorage.setItem(NOTES_KEY,JSON.stringify(state.notes));}catch(e){}}
 var TODAY=todayStr();
 var state={
-  tab:"today",selected:TODAY,notice:"",bride:"",zodiac:"",birthYear:"",birthMsg:"",
-  favs:loadFavs(),notes:loadNotes(),noteDraft:"",editingNoteId:"",
+  tab:"today",selected:TODAY,notice:"",bride:"",zodiac:"",birthYear:"",birthMsg:"",festOpen:false,
+  favs:loadFavs(),notes:loadNotes(),noteDraft:"",editingNoteId:"",pendingFav:null,
   calView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),
   finder:{activity:"嫁娶",start:TODAY,end:addDays(TODAY,180),avoid:[],holiday:"any",searched:false}
 };
@@ -8873,11 +8919,26 @@ function sortedFavs(){
     return a.date<b.date?-1:a.date>b.date?1:0;
   });
 }
+/* 主旨存在 title，舊版備註 note 相容當主旨顯示，兩邊同步寫入不弄丟 */
+function favTitle(fav){return ((fav&&(fav.title||fav.note))||"").trim();}
+function setFavTitle(fav,title){fav.title=title;fav.note=title;}
 function toggleFav(date){
   var i=state.favs.findIndex(function(f){return f.date===date;});
-  if(i>=0){state.favs.splice(i,1);state.notice="已取消收藏 "+date;}
-  else{state.favs.push({date:date,note:""});state.favs.sort(function(a,b){return a.date<b.date?-1:1;});state.notice="已收藏 "+date;}
-  saveFavs();render();
+  if(i>=0){state.favs.splice(i,1);state.notice="已取消收藏 "+date;saveFavs();render();}
+  else{state.pendingFav={date:date,edit:false};state.notice="";render();focusFavTitle();}
+}
+function focusFavTitle(){var el=document.getElementById("favTitleInput");if(el){el.focus();}}
+function favSheetHtml(){
+  if(!state.pendingFav)return "";
+  var date=state.pendingFav.date,edit=state.pendingFav.edit;
+  var cur="";state.favs.forEach(function(f){if(f.date===date)cur=favTitle(f);});
+  return '<div class="favsheet-bg" role="dialog" aria-modal="true" aria-label="這天是什麼日子？"><div class="favsheet">'+
+    '<h2>這天是什麼日子？</h2>'+
+    '<p class="dim" style="margin:0;font-size:18px">'+prettyDate(date)+'（週'+WEEK[weekdayOf(date)]+'）・'+countdownText(date)+'</p>'+
+    '<label for="favTitleInput">備註主旨</label>'+
+    '<input type="text" id="favTitleInput" maxlength="100" value="'+esc(cur)+'" placeholder="填主旨，例如：訂婚、聚餐（可不填）" autocomplete="off">'+
+    '<div class="btns"><button type="button" class="primary" data-action="save-fav-title" data-date="'+date+'">儲存</button>'+
+    '<button type="button" class="ghost" data-action="cancel-fav-title">取消</button></div></div></div>';
 }
 function chips(items,tone){
   if(!items.length)return '<p class="dim" style="margin:0">無</p>';
@@ -8916,6 +8977,7 @@ function dayDetail(date){
     '<div class="dim">干支 '+esc(info.ganZhi)+'・建除'+esc(info.zhiXing)+'</div>'+
     (info.jieQi?'<div class="dim">'+esc(info.jieQi)+'</div>':'')+
     '</div><button type="button" class="favbtn'+(isFav?" on":"")+'" data-action="fav" data-date="'+date+'" aria-label="'+(isFav?"取消收藏這一天":"收藏這一天")+'">'+(isFav?"★ 已收藏":"☆ 收藏")+'</button></div>'+
+    (isFav?'<div class="favtitle-line">★ 主旨：<b>'+esc(favTitle(state.favs.filter(function(f){return f.date===date;})[0])||"（未填）")+'</b><button type="button" class="edit-title-btn" data-action="edit-fav-title" data-date="'+date+'">修改主旨</button></div>':'')+
     (badges?'<div class="badges">'+badges+'</div>':'')+
     '<h3 class="sec yi">宜'+(info.book?' <span class="small dim">（崇星堂黃正版）</span>':"")+'</h3>'+chips(info.yi,"yi")+
     '<h3 class="sec ji">忌</h3>'+chips(info.ji,"ji")+
@@ -8932,7 +8994,7 @@ function homeFavsHtml(){
   if(!state.favs.length)return "";
   var rows=sortedFavs().map(function(fav){
     var p=parseYmd(fav.date);
-    return '<button type="button" class="festrow" data-action="pick" data-date="'+fav.date+'" aria-label="看收藏 '+prettyDate(fav.date)+' 詳情"><span><b>★ '+(fav.note?esc(fav.note):"收藏的日子")+'</b> '+p[0]+"/"+p[1]+"/"+p[2]+" 週"+WEEK[weekdayOf(fav.date)]+'</span><span class="cd">'+countdownText(fav.date)+'</span></button>';
+    return '<button type="button" class="festrow favline" data-action="pick" data-date="'+fav.date+'" aria-label="看收藏 '+prettyDate(fav.date)+' 詳情"><span><span class="favstar">★</span> <b class="favtitle">'+(favTitle(fav)?esc(favTitle(fav)):"收藏的日子")+'</b> <span class="favdate">'+p[0]+"/"+p[1]+"/"+p[2]+" 週"+WEEK[weekdayOf(fav.date)]+'</span></span><span class="cd">'+countdownText(fav.date)+'</span></button>';
   }).join("");
   return '<section class="card" aria-label="收藏的日子倒數"><h2 style="margin:0 0 4px">收藏的日子</h2><p class="small dim" style="margin:0 0 6px">照日期排序，越近的在越上面</p>'+rows+'</section>';
 }
@@ -8972,13 +9034,14 @@ function calendarHtml(){
     var isSel=d===state.selected,isToday=d===TODAY;
     var holShort=info.holidays.map(function(h){return h.short;}).join("");
     var lunLabel=info.lunarShort.slice(-2)==="初一"?info.lunarShort.replace("初一",""):info.lunarShort.replace(/^.*月/,"");
-    var mark=favs[d]?"★":" ";
+    var sch=schoolBreak(d);
+    var mark=(sch?'<span class="sch '+(sch==="寒假"?"winter":sch==="暑假"?"summer":"open")+'">'+sch+'</span>':"")+(favs[d]?(sch?" ★":"★"):"");
     var cls="day"+(wd===0||wd===6?" we":"")+(info.holidays.length?" holiday":"")+(isToday?" today":"")+(isSel?" sel":"");
-    var aria=prettyDate(d)+" "+info.lunarShort+info.holidays.map(function(h){return " "+holidayLabel(h);}).join("");
+    var aria=prettyDate(d)+" "+info.lunarShort+info.holidays.map(function(h){return " "+holidayLabel(h);}).join("")+(sch?" 國中小"+sch:"");
     return '<button type="button" class="'+cls+'" data-action="select" data-date="'+d+'" aria-pressed="'+isSel+'" aria-label="'+esc(aria)+'">'+
       '<span class="num">'+parseYmd(d)[2]+'</span><span class="lun">'+esc(lunLabel)+'</span>'+
       '<span class="hol" aria-hidden="true">'+(holShort?esc(holShort):" ")+'</span>'+
-      '<span class="mark" aria-hidden="true">'+mark+'</span></button>';
+      '<span class="mark" aria-hidden="true">'+(mark||" ")+'</span></button>';
   }).join("");
   var holList=monthHolidays.length
     ?'<ul>'+monthHolidays.map(function(x){var p=parseYmd(x.date);return '<li><span class="md">'+p[1]+"/"+p[2]+"（星期"+WEEK[weekdayOf(x.date)]+"）</span><span>"+esc(holidayLabel(x.entry))+"</span></li>";}).join("")+'</ul>'
@@ -8989,7 +9052,7 @@ function calendarHtml(){
     '<div class="weekrow">'+WEEK.map(function(w,i){return '<div class="'+(i===0||i===6?"we":"")+'">'+w+'</div>';}).join("")+'</div>'+
     '<div class="calgrid">'+grid+'</div>'+
     '<div class="month-hol"><h3>本月國定假日／補假</h3>'+holList+'</div>'+
-    '<p class="small dim" style="margin:8px 0 0">紅字是例假日（週六、週日）與國定假日／補假（「補國慶」＝補國慶日的假，點日期看全名）。★ 已收藏　金框是今天。2027年全年宜事項依崇星堂黃正版。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示，未來年度依補假規則推算，正式放假以人事行政總處公布為準。</p></section>'+
+    '<p class="small dim" style="margin:8px 0 0">紅字是例假日（週六、週日）與國定假日／補假（「補國慶」＝補國慶日的假，點日期看全名）。★ 已收藏　金框是今天。「寒假／暑假／開學」是國中小寒暑假（依教育部原則推算，實際以教育局／學校公告為準）。2027年全年宜事項依崇星堂黃正版。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示，未來年度依補假規則推算，正式放假以人事行政總處公布為準。</p></section>'+
     dayDetail(state.selected);
 }
 function marryTags(info){
@@ -9076,12 +9139,12 @@ function favoritesHtml(){
     sortedFavs().map(function(fav){
       var info=dayInfo(fav.date);
       return '<div class="favrow"><button type="button" class="main" data-action="pick" data-date="'+fav.date+'" aria-label="看 '+prettyDate(fav.date)+' 詳情">'+
-        '<b>★ '+prettyDate(fav.date)+'</b>'+
-        '<span class="cdline">'+prettyDate(fav.date).split("（")[0]+"（週"+WEEK[weekdayOf(fav.date)]+"）・"+countdownText(fav.date)+'</span>'+
+        '<b><span class="favstar">★</span> <span class="favtitle">'+(favTitle(fav)?esc(favTitle(fav)):prettyDate(fav.date))+'</span></b>'+
+        '<span class="cdline"><span class="favdate">'+prettyDate(fav.date).split("（")[0]+"（週"+WEEK[weekdayOf(fav.date)]+"）</span>・"+countdownText(fav.date)+'</span>'+
         '<span class="dim" style="display:block">'+esc(info.lunarText)+"・沖"+esc(info.chongZodiac)+"煞"+esc(info.sha)+'</span>'+
         '<span style="display:block">宜：'+esc(info.yi.join("、")||"無")+'</span></button>'+
-        '<div class="noterow"><input type="text" aria-label="'+fav.date+' 的備註" data-note="'+fav.date+'" maxlength="100" value="'+esc(fav.note||"")+'" placeholder="備註（例：考慮訂婚）">'+
-        '<button type="button" class="savebtn" data-action="save-note" data-date="'+fav.date+'">存備註</button>'+
+        '<label style="display:block;margin-top:10px;font-weight:700;font-size:17px">主旨</label><div class="noterow" style="margin-top:4px"><input type="text" aria-label="'+fav.date+' 的主旨" data-note="'+fav.date+'" maxlength="100" value="'+esc(favTitle(fav))+'" placeholder="主旨（例：家人聚餐）" style="font-size:18px;padding:10px">'+
+        '<button type="button" class="savebtn" data-action="save-note" data-date="'+fav.date+'">存主旨</button>'+
         '<button type="button" class="delbtn" data-action="remove-fav" data-date="'+fav.date+'" aria-label="刪除收藏 '+fav.date+'">刪除</button></div></div>';
     }).join("")+'</section>';
 }
@@ -9117,27 +9180,60 @@ function commonFestivals(year){
   if(dongzhi)list.push({date:dongzhi.toYmd(),name:"冬至"});
   return list;
 }
+/* 國中小寒暑假關鍵日（與月曆標字 schoolBreak 同一套日期）：寒假開始、開學、暑假開始、開學 */
+function schoolEvents(year){
+  var winterStart=year===2026?"2026-01-24":fmtYmd(year,1,21);
+  var winterOpen=year===2026?"2026-02-23":fmtYmd(year,2,11);
+  var summerOpen=fmtYmd(year,8,30),wd=weekdayOf(summerOpen);
+  if(wd===6)summerOpen=addDays(summerOpen,2);else if(wd===0)summerOpen=addDays(summerOpen,1);
+  return [
+    {date:winterStart,name:"國中小寒假開始"},
+    {date:winterOpen,name:"國中小開學（下學期）"},
+    {date:fmtYmd(year,7,1),name:"國中小暑假開始"},
+    {date:summerOpen,name:"國中小開學（上學期）"}
+  ];
+}
+/* 節日倒數合併三類照日期排序：節日／假日、收藏的日子（備註主旨當名稱）、國中小寒暑假 */
 function upcomingFestivals(){
-  var y=parseYmd(TODAY)[0],byDate={};
-  function add(date,name){
-    if(diffDays(TODAY,date)<0)return;
+  var y=parseYmd(TODAY)[0],horizon=addDays(TODAY,370),byDate={},list=[];
+  function addFest(date,name){
+    if(diffDays(TODAY,date)<0||date>horizon)return;
     if(!byDate[date])byDate[date]=[];
     if(byDate[date].indexOf(name)<0)byDate[date].push(name);
   }
-  [y,y+1].forEach(function(yy){
+  [y,y+1,y+2].forEach(function(yy){
     var hol=holidaysOfYear(yy);
-    Object.keys(hol).forEach(function(d){hol[d].forEach(function(e){add(d,e.makeup?("補假（補"+(e.makeupFor||"")+"）"):e.name);});});
-    commonFestivals(yy).forEach(function(f){add(f.date,f.name);});
+    Object.keys(hol).forEach(function(d){hol[d].forEach(function(e){addFest(d,e.makeup?("補假（補"+(e.makeupFor||"")+"）"):e.name);});});
+    commonFestivals(yy).forEach(function(f){addFest(f.date,f.name);});
+    schoolEvents(yy).forEach(function(e){
+      if(diffDays(TODAY,e.date)>=0&&e.date<=horizon)list.push({date:e.date,name:e.name,kind:"school",tag:"寒暑假"});
+    });
   });
-  return Object.keys(byDate).sort().slice(0,10).map(function(d){return{date:d,names:byDate[d]};});
+  Object.keys(byDate).forEach(function(d){list.push({date:d,name:byDate[d].join("／"),kind:"fest",tag:""});});
+  state.favs.forEach(function(fav){
+    if(diffDays(TODAY,fav.date)<0)return;
+    var note=favTitle(fav);
+    list.push({date:fav.date,name:note||"收藏的日子",kind:"fav",tag:"收藏"});
+  });
+  var order={fav:0,school:1,fest:2};
+  return list.sort(function(a,b){
+    if(a.date!==b.date)return a.date<b.date?-1:1;
+    return order[a.kind]-order[b.kind];
+  });
 }
 function festivalsHtml(){
-  var rows=upcomingFestivals().map(function(f){
+  var list=upcomingFestivals();
+  function card(f){
     var p=parseYmd(f.date),diff=diffDays(TODAY,f.date);
     var cd=diff===0?"就是今天":diff===1?"明天":"還有 "+diff+" 天";
-    return '<button type="button" class="festrow" data-action="pick" data-date="'+f.date+'" aria-label="看'+esc(f.names.join("、"))+' '+f.date+' 詳情"><span><b>'+esc(f.names.join("／"))+'</b> '+p[1]+"/"+p[2]+" 週"+WEEK[weekdayOf(f.date)]+'</span><span class="cd">'+cd+'</span></button>';
-  }).join("");
-  return '<section class="card" aria-label="節日倒數"><h2 style="margin:0 0 4px">節日倒數</h2>'+rows+'</section>';
+    var tag=f.tag?'<span class="kindtag '+f.kind+'">'+esc(f.tag)+'</span>':"";
+    return '<button type="button" class="special" data-action="pick" data-date="'+f.date+'" aria-label="看'+esc((f.tag?f.tag+"：":"")+f.name)+' '+f.date+' 詳情">'+tag+'<b>'+esc(f.name)+'</b><span>'+p[0]+"/"+p[1]+"/"+p[2]+"（週"+WEEK[weekdayOf(f.date)]+'）</span><span class="cd">'+cd+'</span></button>';
+  }
+  if(!list.length)return "";
+  var open=!!state.festOpen;
+  var shown=open?list:list.slice(0,3);
+  var toggle=list.length>3?'<div class="festmore"><button type="button" class="festtoggle" data-action="toggle-fest" aria-expanded="'+open+'" aria-label="'+(open?"收合節日倒數":"展開更多節日倒數")+'">'+(open?"收合 ▴":"展開更多 ▾")+'</button></div>':"";
+  return '<section aria-label="節日倒數"><div class="specials">'+shown.map(card).join("")+'</div>'+toggle+'</section>';
 }
 function carHtml(){
   var html='<section class="card" aria-label="購車交車吉課"><h2 style="margin:0 0 4px">2027 購車交車吉課</h2>'+
@@ -9187,7 +9283,8 @@ function render(){
   var body=state.tab==="today"?todayHtml():state.tab==="calendar"?calendarHtml():state.tab==="finder"?finderHtml():state.tab==="zodiac"?zodiacHtml():state.tab==="car"?carHtml():favoritesHtml();
   document.getElementById("app").innerHTML=
     (state.notice?'<p class="notice" role="status">'+esc(state.notice)+'</p>':'')+body+
-    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；其他年份依開源農民曆與台灣通書嫁娶規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone7</span></footer>';
+    favSheetHtml()+
+    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；其他年份依開源農民曆與台灣通書嫁娶規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone8</span></footer>';
 }
 document.addEventListener("click",function(e){
   var btn=e.target.closest("[data-action]");
@@ -9204,14 +9301,24 @@ document.addEventListener("click",function(e){
     state.calView={y:dt.getUTCFullYear(),m:dt.getUTCMonth()+1};render();
   }
   else if(a==="fav"){toggleFav(date);}
+  else if(a==="edit-fav-title"){state.pendingFav={date:date,edit:true};state.notice="";render();focusFavTitle();}
+  else if(a==="cancel-fav-title"){state.pendingFav=null;render();}
+  else if(a==="save-fav-title"){
+    var tin=document.getElementById("favTitleInput");
+    var title=tin?tin.value.trim():"";
+    var found=null;state.favs.forEach(function(f){if(f.date===date)found=f;});
+    if(found){setFavTitle(found,title);state.notice=title?("主旨已儲存："+title):"主旨已清空";}
+    else{var nf={date:date};setFavTitle(nf,title);state.favs.push(nf);state.favs.sort(function(x,y){return x.date<y.date?-1:1;});state.notice=title?("已收藏 "+date+"："+title):("已收藏 "+date);}
+    state.pendingFav=null;saveFavs();render();
+  }
   else if(a==="remove-fav"){
     state.favs=state.favs.filter(function(f){return f.date!==date;});
     state.notice="已刪除收藏";saveFavs();render();
   }
   else if(a==="save-note"){
     var input=document.querySelector('input[data-note="'+date+'"]');
-    state.favs.forEach(function(f){if(f.date===date)f.note=input?input.value:"";});
-    state.notice="備註已儲存";saveFavs();render();
+    state.favs.forEach(function(f){if(f.date===date)setFavTitle(f,input?input.value.trim():"");});
+    state.notice="主旨已儲存";saveFavs();render();
   }
   else if(a==="save-home-note"){
     var ta=document.getElementById("noteInput");
@@ -9239,6 +9346,7 @@ document.addEventListener("click",function(e){
     if(state.editingNoteId===val){state.editingNoteId="";state.noteDraft="";}
     state.notice="記事已刪除";saveNotes();render();
   }
+  else if(a==="toggle-fest"){state.festOpen=!state.festOpen;render();}
   else if(a==="zodiac"){state.zodiac=val;render();}
   else if(a==="birth-year"){state.birthYear=val;state.birthMsg="";render();}
   else if(a==="birth-lookup"){
@@ -9260,6 +9368,13 @@ document.addEventListener("click",function(e){
   }
   else if(a==="holiday"){state.finder.holiday=val;state.finder.searched=false;render();}
   else if(a==="search"){state.finder.searched=true;render();}
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&e.target&&e.target.id==="favTitleInput"){
+    e.preventDefault();
+    var b=document.querySelector('[data-action="save-fav-title"]');if(b)b.click();
+  }
+  if(e.key==="Escape"&&state.pendingFav){state.pendingFav=null;render();}
 });
 document.addEventListener("change",function(e){
   var el=e.target.closest("[data-change]");
