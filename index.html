@@ -8906,7 +8906,7 @@ function loadNotes(){
 function saveNotes(){try{localStorage.setItem(NOTES_KEY,JSON.stringify(state.notes));}catch(e){}}
 var TODAY=todayStr();
 var state={
-  tab:"today",selected:TODAY,notice:"",bride:"",zodiac:"",birthYear:"",birthMsg:"",festOpen:false,
+  tab:"today",selected:TODAY,notice:"",bride:"",zodiac:"",birthYear:"",birthMsg:"",festOpen:false,dimujingOpen:false,
   favs:loadFavs(),notes:loadNotes(),noteDraft:"",editingNoteId:"",pendingFav:null,
   calView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),
   finder:{activity:"嫁娶",start:TODAY,end:addDays(TODAY,180),avoid:[],holiday:"any",searched:false}
@@ -9151,8 +9151,13 @@ function favoritesHtml(){
     }).join("")+'</section>';
 }
 function dimujingHtml(){
-  return '<section class="card dimujing" aria-label="2027 丁未羊年地母經"><h2 style="margin:0 0 4px">2027 丁未羊年・地母經</h2>'+
-    '<p class="dim" style="margin:0">《地母經》依六十甲子干支年排列，一年一詩一卜，丁未年詩卜如下。</p>'+
+  var open=!!state.dimujingOpen;
+  var head='<section class="card dimujing" aria-label="2027 丁未羊年地母經"><div class="festhead"><h2>2027 丁未羊年・地母經</h2>'+
+    '<button type="button" class="festtoggle" data-action="toggle-dimujing" aria-expanded="'+open+'" aria-label="'+(open?"收合地母經":"展開地母經解釋")+'">'+(open?"收合 ▴":"展開看解釋 ▾")+'</button></div>'+
+    '<p class="dim" style="margin:4px 0 0">春夏雨水足，秋防旱，物價易漲。</p>';
+  if(!open)return head+'</section>';
+  return head+
+    '<p class="dim" style="margin:10px 0 0">《地母經》依六十甲子干支年排列，一年一詩一卜，丁未年詩卜如下。</p>'+
     '<p class="poem"><b>詩曰：</b><br>太歲丁未年，枯焦在秋土。<br>早禾稔會稽，晚禾豐吳越。<br>宜下黃龍苗，不益空心草。<br>桑葉前後貴，天蟲少見露。<br>春夏雨水足，秋來憂失福。<br>百物價競起，絲綿何處討。</p>'+
     '<p class="poem"><b>卜曰：</b><br>若遇逢羊歲，高低中半收。<br>瘴煙防六畜，庶民也須憂。</p>'+
     '<h3 class="sec">白話重點</h3><ul>'+
@@ -9163,6 +9168,21 @@ function dimujingHtml(){
     '<li>桑葉、絲綿等物資偏貴，相關買賣成本要先算清楚。</li></ul>'+
     '<p class="small dim" style="margin:10px 0 0">詩卜為傳統文本；白話重點為摘要整理，解讀參考司馬翊《2027年｜丁未羊年｜地母經》，僅供參考。</p></section>';
 }
+
+var CHUNNIU_2027={
+"鼠":"春牛圖標「紫微拱照」：屬鼠今年害太歲，表面有吉星護身、貴人相助，暗地卻容易因小事生是非、耗財傷身。做事低調守分，錢財看緊，防口舌與疾病，喜事可期但不要招搖。",
+"牛":"春牛圖標「安太歲・歲破」：屬牛今年沖太歲，是犯太歲裡衝擊最明顯的，事業財運容易波折耗損、防車禍疾病破財。宜安太歲，凡事保守忍耐，不宜大興土木、遠行冒險，守成為上。",
+"虎":"春牛圖標「制死符」：屬虎今年偏沖太歲，吉星龍德、紫微、天喜化解，喜事財利可期；但死符小耗同臨，要防病耗、官非小人。宜安太歲，行事光明磊落，防詐騙與口舌。",
+"兔":"春牛圖標「制五鬼官符」：屬兔今年破太歲，五鬼官符主口舌官非、小人暗算與血光水厄；天解、解神、八座等吉星扶持，才華聲望有提升機會。簽約做決定要冷靜，行車近水小心。",
+"龍":"春牛圖標「制桃花」：屬龍今年偏沖太歲，天德福德福星照臨，福祿貴人不缺；但桃花與小人糾纏，防感情糾紛、破財與口舌。宜安太歲，感情錢財界線分明，戒急用忍。",
+"蛇":"春牛圖標「制喪門」：屬蛇今年喪門弔客壓垣，防喪事、探病弔喪與情緒低落，家人健康多關心；天廚驛馬守垣，飲食與外出運不差。低調謹慎，忌往喪家，保重身體。",
+"馬":"春牛圖標「太陽高照」：屬馬今年太陽吉星高照，事業有突破、吉慶大發之象；但暴敗病符同臨，運勢起伏、防破財疾病與是非。宜安太歲，重大決定保守穩健，不貪不躁。",
+"羊":"春牛圖標「安太歲當頭」：屬羊今年值太歲、本命年，太歲當頭坐、無喜必有禍，工作名聲有提升機會，但運勢多變、防橫禍血光病痛。務必安太歲，遇事不衝動，利器交通小心。",
+"猴":"春牛圖標「制病符」：屬猴今年太陽紅鸞照臨，桃花姻緣與貴人運佳；病符主健康人事紛擾、壓力孤單。作息規律、定期檢查，忌往喪家，感情事業沉穩應對。",
+"雞":"春牛圖標「制天狗」：屬雞今年天狗弔客臨門，防血光損傷、孝服喪事與小人扯後腿；玉堂文昌學堂吉神扶持，讀書考試文書運不錯。投資小心，多關心長輩健康。",
+"狗":"春牛圖標「福星高照」：屬狗今年刑太歲，但福星高照、太陰龍德入命，福祿豐厚、名利可期，貴人財喜都不缺；要防口舌官非、人際糾紛與突發災厄。宜安太歲，說話留三分，凡事以和為貴。",
+"豬":"春牛圖標「制白虎」：屬豬今年白虎臨門，防血光意外、口舌是非與情緒低落；三台三合天乙吉星扶持，貴人相助、才華地位可提升。行車外出小心，不幫人作保，謹言慎行。"
+};
 function zodiacHtml(){
   var sel=state.zodiac,z=sel?ZODIAC_2027[sel]:null;
   var html=dimujingHtml()+'<section class="card" aria-label="生肖運勢"><h2 style="margin:0 0 4px">2027 年生肖運勢</h2>'+
@@ -9173,6 +9193,7 @@ function zodiacHtml(){
       '<p style="margin:8px 0 0"><span class="tag li">'+esc(z.yearLevel)+'</span></p>'+
       '<p style="margin:8px 0 0">'+esc(z.yearSummary)+'</p>'+
       (z.outline?'<h3 class="sec">流年大綱</h3><p style="margin:0;line-height:1.7">'+esc(z.outline.stars)+'</p><ul class="zpoints">'+z.outline.points.map(function(pt){return '<li>'+esc(pt)+'</li>';}).join("")+'</ul>'+(z.outline.remedy?'<p class="zremedy"><b>化解建議：</b>'+esc(z.outline.remedy)+'</p>':''):'')+
+      '<h3 class="sec">春牛圖解釋</h3><p style="margin:0;line-height:1.8">'+esc(CHUNNIU_2027[sel]||"")+'</p>'+
       '<h3 class="sec">每月運勢</h3>'+
       z.months.map(function(m){return '<div class="zmonth"><b>'+m.month+'月</b><span class="lvl '+m.level+'">'+m.level+'</span><span>'+esc(m.summary)+'</span></div>';}).join("")+
       '<p class="small dim" style="margin:10px 0 0">依崇星堂黃正老師2027年農民曆生肖運勢摘要整理，僅供參考。</p></section>';
@@ -9300,7 +9321,7 @@ function render(){
   document.getElementById("app").innerHTML=
     (state.notice?'<p class="notice" role="status">'+esc(state.notice)+'</p>':'')+body+
     favSheetHtml()+
-    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；其他年份依開源農民曆與台灣通書嫁娶規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone9</span></footer>';
+    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；其他年份依開源農民曆與台灣通書嫁娶規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone10</span></footer>';
 }
 document.addEventListener("click",function(e){
   var btn=e.target.closest("[data-action]");
@@ -9363,6 +9384,7 @@ document.addEventListener("click",function(e){
     state.notice="記事已刪除";saveNotes();render();
   }
   else if(a==="toggle-fest"){state.festOpen=!state.festOpen;render();}
+  else if(a==="toggle-dimujing"){state.dimujingOpen=!state.dimujingOpen;render();}
   else if(a==="zodiac"){state.zodiac=val;render();}
   else if(a==="birth-year"){state.birthYear=val;state.birthMsg="";render();}
   else if(a==="birth-lookup"){
