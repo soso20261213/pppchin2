@@ -9418,8 +9418,8 @@ var TERM_EXPLAIN={
 "太歲":{title:"太歲（今年值班的神明）",body:"先講白話：「太歲」可以想成今年值班的神明，每一年換一個生肖當值，2027 年是羊年，所以太歲屬羊。如果你的生肖跟今年的太歲比較衝，就叫「犯太歲」，傳統認為那一年比較容易有變動。"},
 "犯太歲":{title:"犯太歲",body:"先講白話：「犯太歲」就是你的生肖跟今年值班的太歲比較衝，傳統認為那一年比較容易有變動、比較不順。2027 年是羊年，屬羊（值太歲）、屬牛（沖太歲）、屬鼠（害太歲）、屬兔（破太歲）、屬狗（刑太歲）都算犯太歲。跟你有什麼關係？很多人會去廟裡「安太歲」求平安，平常做事保守一點就好。"},
 "安太歲":{title:"安太歲",body:"先講白話：「安太歲」就是去廟裡拜拜，請今年值班的太歲神明保佑平安。犯太歲的那一年，很多人會在年初去廟裡安太歲，點一盞光明燈，心裡比較踏實。不去也沒關係，平常做事保守、多行善一樣好。"},
-"三刑":{title:"地支三刑（相刑）",body:"先講白話：「三刑」就是幾組生肖湊齊時，傳統認為比較容易吵架、翻臉或自己鑽牛角尖。只有湊齊整組才算，單獨一個生肖完全不用擔心。四組是：無恩（虎、蛇、猴）、無禮（鼠、兔）、恃勢（牛、狗、羊）、自刑（龍、馬、雞、豬）。點表裡的無禮、無恩、恃勢、自刑，可以看每一組的白話意思。"},
-"相刑":{title:"相刑（地支三刑）",body:"先講白話：「相刑」就是關係表最後一欄：有幾組生肖同時出現時，傳統認為比較容易吵架、翻臉或自己鑽牛角尖。只有湊齊整組才算，單獨一個生肖完全不用擔心。點表裡的無禮、無恩、恃勢、自刑，可以看每一組的白話意思。"},
+"三刑":{title:"地支三刑（相刑）",body:"先講白話：「三刑」就是幾組生肖湊齊時，傳統認為比較容易吵架、翻臉或自己鑽牛角尖。只有湊齊整組才算，單獨一個生肖完全不用擔心。四組是：無恩（虎、蛇、猴）、無禮（鼠、兔）、恃勢（牛、狗、羊）、自刑（龍、馬、雞、豬）。點小卡裡的無禮、無恩、恃勢、自刑，可以看每一組的白話意思。"},
+"相刑":{title:"相刑（地支三刑）",body:"先講白話：「相刑」就是關係小卡的最後一行：有幾組生肖同時出現時，傳統認為比較容易吵架、翻臉或自己鑽牛角尖。只有湊齊整組才算，單獨一個生肖完全不用擔心。點小卡裡的無禮、無恩、恃勢、自刑，可以看每一組的白話意思。"},
 "五行":{title:"五行（木、火、土、金、水）",body:"先講白話：「五行」是古人把所有東西分成五種性質：木、火、土、金、水，每個生肖被分到其中一種。你不用背，知道有這回事就好。古人用這五種性質互相幫忙、互相管制的關係，來排生肖合不合。"},
 "相生":{title:"相生（互相幫忙）",body:"先講白話：「相生」就是互相幫忙：木生火（木柴燒出火）、火生土（燒完變灰土）、土生金（土裡挖出金屬）、金生水（金屬上凝結水珠）、水生木（水澆樹木長大）。遇到相生的年份或人，傳統認為比較順、有人幫。"},
 "相剋":{title:"相剋（互相管制）",body:"先講白話：「相剋」就是互相管制：木剋土（樹根抓牢泥土）、土剋水（土堤擋住水）、水剋火（水澆熄火）、火剋金（火熔化金屬）、金剋木（斧頭砍木頭）。相剋不是壞事，就是互相牽制，提醒你那方面多留意。"},
@@ -9489,33 +9489,23 @@ function relMergedHtml(){
   var head='<section class="card" aria-label="生肖關係表與地支三刑"><div class="festhead"><h2>生肖關係表（含'+termLink("三刑","地支三刑")+'）</h2>'+
     '<button type="button" class="festtoggle" data-action="toggle-reltable" aria-expanded="'+open+'" aria-label="'+(open?"收合生肖關係表與地支三刑":"展開生肖關係表與地支三刑白話意思")+'">'+(open?"收合 ▴":"展開看解釋 ▾")+'</button></div>';
   if(!open)return head+'</section>';
-  var th='style="border:1px solid var(--border);padding:8px 4px;background:var(--yi-bg);color:var(--yi-tx);line-height:1.45;vertical-align:top"';
-  var td='style="border:1px solid var(--border);padding:8px 4px;text-align:center;vertical-align:top"';
-  var goodTd='style="border:1px solid var(--border);padding:8px 4px;text-align:left;line-height:1.65;vertical-align:top"';
-  var rows=ZODIAC_REL.map(function(r){
-    return '<tr><td '+td+'><b>屬'+esc(r.animal)+'</b></td>'+
-      '<td '+td+'>屬'+esc(r.element)+'</td>'+
-      '<td '+goodTd+'>順利年份：屬'+esc(r.flow)+'年<br>身體有人幫：屬'+esc(r.body)+'<br>財運有人幫：屬'+esc(r.wealth)+'</td>'+
-      '<td '+td+'>屬'+esc(r.chong)+'年</td><td '+td+'>屬'+esc(r.hai)+'</td>'+
-      '<td '+td+'>'+xingHtml(r.xing)+'</td></tr>';
+  var cards=ZODIAC_REL.map(function(r){
+    return '<div style="border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--yi-bg)">'+
+      '<div style="font-size:18px"><b>屬'+esc(r.animal)+'</b><span class="dim">（屬'+esc(r.element)+'）</span></div>'+
+      '<div style="margin-top:4px;line-height:1.75">'+
+      '<b>合得來：</b>順利年份屬'+esc(r.flow)+'年、身體有人幫屬'+esc(r.body)+'、財運有人幫屬'+esc(r.wealth)+'<br>'+
+      termLink("正沖")+'：屬'+esc(r.chong)+'年（變動較大）<br>'+
+      '<b>相處易摩擦：</b>屬'+esc(r.hai)+'（多包容）<br>'+
+      termLink("相刑")+'：'+xingHtml(r.xing)+'（湊齊才留意）'+
+      '</div></div>';
   }).join("");
   return head+
-    '<p class="dim" style="margin:4px 0 0">不用懂五行：先找到你的生肖，就能看遇到哪些年份、哪些人比較順，哪些要多留意；「相刑」也在同一張表裡一起講。</p>'+
-    '<p style="margin:10px 0 0;line-height:1.8">先講白話：古人把所有東西分成五種性質，叫「五行」——木、火、土、金、水，每個生肖被分到其中一種，你不用背。古人還幫每個生肖取了一個代號，叫「地支」，例如子就是鼠、丑就是牛、寅就是虎，看到代號不用怕，對照生肖就好。這張表告訴你：你的生肖跟哪些生肖合得來、跟哪些比較容易摩擦。合得來的人或年份，做事比較順、有人幫忙；容易摩擦的，多包容、多溝通就好。</p>'+
-    '<div style="margin-top:10px"><table style="border-collapse:collapse;font-size:15px;width:100%;table-layout:fixed" aria-label="十二生肖關係對照表（含相刑）">'+
-    '<colgroup><col style="width:13%"><col style="width:12%"><col style="width:33%"><col style="width:14%"><col style="width:14%"><col style="width:14%"></colgroup>'+
-    '<tr>'+
-    '<th '+th+'>生肖<br><small>先找你的</small></th>'+
-    '<th '+th+'>你的五行<br><small>屬什麼</small></th>'+
-    '<th '+th+'>合得來的生肖<br><small>較順、有人幫</small></th>'+
-    '<th '+th+'>'+termLink("正沖")+'年份<br><small>變動較大</small></th>'+
-    '<th '+th+'>相處易摩擦<br><small>多包容</small></th>'+
-    '<th '+th+'>'+termLink("相刑")+'生肖<br><small>湊齊才留意</small></th>'+
-    '</tr>'+rows+'</table></div>'+
-    '<p class="small dim" style="margin:8px 0 0">表裡紅字底線的詞（無禮、無恩、恃勢、自刑）可以點，點了會跳出白話解釋。</p>'+
-    '<p style="margin:10px 0 0;line-height:1.8">欄位這樣看：<b>順利年份</b>是遇到那個生肖的年份比較順；<b>身體有人幫、財運有人幫</b>是跟那個生肖的人相合，傳統認為對身體、財運有幫助；<b>正沖年份</b>變動較大，做事保守一點；<b>相處易摩擦</b>的生肖多包容就好。</p>'+
-    '<h3 class="sec">表裡的「相刑」是什麼（地支三刑）</h3>'+
-    '<p style="margin:0;line-height:1.8">「三刑」就是表裡最後一欄「相刑生肖」的由來：有幾組生肖如果同時出現在你的出生年、家人或那一年的年份裡，傳統認為比較容易吵架、翻臉或自己鑽牛角尖。只有湊齊整組才算，單獨一個生肖完全不用擔心；真的湊齊時，那一年說話做事多留一點餘地，不要硬碰硬就好。四組是這樣：</p>'+
+    '<p class="dim" style="margin:4px 0 0">不用懂五行：先找到你的生肖，就能看遇到哪些年份、哪些人比較順，哪些要多留意；「相刑」也在每張小卡裡一起講。</p>'+
+    '<p style="margin:10px 0 0;line-height:1.8">先講白話：古人把所有東西分成五種性質，叫「五行」——木、火、土、金、水，每個生肖被分到其中一種，你不用背。古人還幫每個生肖取了一個代號，叫「地支」，例如子就是鼠、丑就是牛、寅就是虎，看到代號不用怕，對照生肖就好。下面每張小卡是一個生肖：合得來的人或年份，做事比較順、有人幫忙；容易摩擦的，多包容、多溝通就好。</p>'+
+    '<div style="margin-top:12px;display:grid;gap:10px" aria-label="十二生肖關係對照（含相刑）">'+cards+'</div>'+
+    '<p class="small dim" style="margin:8px 0 0">紅字底線的詞（正沖、相刑、無禮、無恩、恃勢、自刑）可以點，點了會跳出白話解釋。</p>'+
+    '<h3 class="sec">小卡裡的「相刑」是什麼（地支三刑）</h3>'+
+    '<p style="margin:0;line-height:1.8">「三刑」就是上面每張小卡最後一行「相刑」的由來：有幾組生肖如果同時出現在你的出生年、家人或那一年的年份裡，傳統認為比較容易吵架、翻臉或自己鑽牛角尖。只有湊齊整組才算，單獨一個生肖完全不用擔心；真的湊齊時，那一年說話做事多留一點餘地，不要硬碰硬就好。四組是這樣：</p>'+
     '<ul class="zpoints" style="margin-top:10px">'+
     SANXING.map(function(x){return '<li><b>'+termLink(x.name.replace("之刑",""),x.name)+'（'+esc(x.pair)+'）</b>：'+linkTerms(x.meaning)+'</li>';}).join("")+
     '</ul>'+
@@ -10241,7 +10231,7 @@ function render(){
   document.getElementById("app").innerHTML=
     (state.notice?'<p class="notice" role="status">'+esc(state.notice)+'</p>':'')+body+
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+exportPreviewHtml()+
-    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；其他年份依開源農民曆與台灣通書嫁娶規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone23</span></footer>';
+    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；其他年份依開源農民曆與台灣通書嫁娶規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone24</span></footer>';
 }
 document.addEventListener("click",function(e){
   var btn=e.target.closest("[data-action]");
