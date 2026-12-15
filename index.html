@@ -10376,8 +10376,8 @@ function scheduleHtml(){
       (f.id&&person&&schedStats(person,y,m).workDays===0?'<p class="small" style="margin:2px 0;color:var(--accent);font-weight:700">⚠ '+esc(person.name)+' '+m+' 月沒有排到班：'+esc(schedZeroReason(person,y,m))+'。檢查休假方式，或清除不能上班的日子。</p>'+
         (unList.length?'<div class="notebtns" style="margin:2px 0"><button type="button" data-action="sched-clear-unavail-month" data-value="'+esc(f.id)+'" style="font-size:17px;padding:10px 18px;font-weight:700">清除 '+m+' 月不能上班（'+unList.length+' 天）</button></div>':''):'')+
       colorPick+
-      (f.id?'<label>上班日子（'+m+' 月）</label><div style="display:flex;gap:8px;margin:2px 0"><button type="button" data-action="sched-unavail" data-value="'+esc(f.id)+'" style="flex:1;font-size:17px;padding:12px 6px;font-weight:700">不能上班</button>'+
-        '<button type="button" data-action="sched-onlywork" data-value="'+esc(f.id)+'" style="flex:1;font-size:17px;padding:12px 6px;font-weight:700">只能上班</button></div>'+
+      (f.id?'<label>上班日子（'+m+' 月）・點按鈕勾日子</label><div style="display:flex;gap:10px;margin:6px 0"><button type="button" data-action="sched-unavail" data-value="'+esc(f.id)+'" style="flex:1;min-height:68px;font-size:21px;padding:14px 6px;font-weight:800;background:#c0392b;color:#fff;border:3px solid #922b21;border-radius:14px;box-shadow:0 3px 8px rgba(0,0,0,.25);cursor:pointer">✕ 不能上班<br><span style="font-size:14px;font-weight:700">點我勾休假日</span></button>'+
+        '<button type="button" data-action="sched-onlywork" data-value="'+esc(f.id)+'" style="flex:1;min-height:68px;font-size:21px;padding:14px 6px;font-weight:800;background:#2e7d32;color:#fff;border:3px solid #1b5e20;border-radius:14px;box-shadow:0 3px 8px rgba(0,0,0,.25);cursor:pointer">✓ 只能上班<br><span style="font-size:14px;font-weight:700">點我勾上班日</span></button></div>'+
         '<p class="small" style="margin:2px 0">不能上班：<span class="'+(unList.length?'':'dim')+'" style="'+(unList.length?'color:var(--accent);font-weight:700':'')+'">'+(unList.length?unList.map(function(d){return parseYmd(d)[2];}).join("、"):'本月尚未設定')+'</span></p>'+
         '<p class="small" style="margin:2px 0">只能上班：<span class="'+(onlyWorkOfMonth(person,y,m).length?'':'dim')+'" style="'+(onlyWorkOfMonth(person,y,m).length?'color:var(--yi-tx,#2e7d32);font-weight:700':'')+'">'+(onlyWorkOfMonth(person,y,m).length?onlyWorkOfMonth(person,y,m).map(function(d){return parseYmd(d)[2];}).join("、"):'本月尚未設定，照休假方式排')+'</span></p>'+
         '<p class="small dim" style="margin:0">只上特定幾天的人用「只能上班」：直接勾能上的日子，沒勾的都不排。</p>'
@@ -10449,7 +10449,7 @@ function render(){
   document.getElementById("app").innerHTML=
     (state.notice?'<p class="notice" role="status">'+esc(state.notice)+'</p>':'')+body+
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
-    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone29</span></footer>';
+    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone30</span></footer>';
 }
 document.addEventListener("click",function(e){
   var btn=e.target.closest("[data-action]");
