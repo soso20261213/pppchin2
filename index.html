@@ -9011,7 +9011,7 @@ function loadNotes(){
 function saveNotes(){try{localStorage.setItem(NOTES_KEY,JSON.stringify(state.notes));}catch(e){}}
 var TODAY=todayStr();
 var state={
-  tab:"today",selected:TODAY,notice:"",bride:"",zodiac:"",birthYear:"",birthMsg:"",ageRel:"全部",festOpen:false,dimujingOpen:false,carOpen:false,relExplainOpen:false,
+  tab:"today",selected:TODAY,notice:"",bride:"",zodiac:"",birthYear:"",birthMsg:"",ageRel:"全部",festOpen:false,dimujingOpen:false,carOpen:false,relExplainOpen:false,liuHaiOpen:false,sanXingOpen:false,relTableOpen:false,
   favs:loadFavs(),notes:loadNotes(),noteDraft:"",editingNoteId:"",pendingFav:null,sched:loadSched(),schedView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),schedEdit:null,unavailEdit:null,schedForm:{id:"",name:"",start:"08:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null},
   exportPreview:null,calView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),
   finder:{activity:"嫁娶",start:TODAY,end:addDays(TODAY,180),avoid:[],holiday:"any",searched:false}
@@ -9369,6 +9369,89 @@ var CHUNNIU_2027={
 "狗":"春牛圖標「福星高照」：屬狗今年刑太歲，但福星高照、太陰龍德入命，福祿豐厚、名利可期，貴人財喜都不缺；要防口舌官非、人際糾紛與突發災厄。宜安太歲，說話留三分，凡事以和為貴。",
 "豬":"春牛圖標「制白虎」：屬豬今年白虎臨門，防血光意外、口舌是非與情緒低落；三台三合天乙吉星扶持，貴人相助、才華地位可提升。行車外出小心，不幫人作保，謹言慎行。"
 };
+
+/* 六組生肖相害（六害）：口訣與白話意思，依使用者提供的對照表整理 */
+var LIUHAI=[
+{a:"羊",b:"鼠",pair:"未羊 × 子鼠",verse:"羊鼠相逢一旦休",meaning:"象徵彼此步調或想法容易卡住，感情或合作若缺乏磨合容易散夥。"},
+{a:"馬",b:"牛",pair:"午馬 × 丑牛",verse:"從來白馬怕青牛",meaning:"馬性急、牛沉穩，節奏落差大，容易覺得受拘束或各有堅持。"},
+{a:"蛇",b:"虎",pair:"巳蛇 × 寅虎",verse:"蛇逢猛虎如刀截",meaning:"雙方氣場都強、主見高，衝突時容易互不相讓、傷了和氣。"},
+{a:"豬",b:"猴",pair:"亥豬 × 申猴",verse:"豬見猿猴似箭投",meaning:"互動中容易有是非、誤會或算計感，信任度需要花時間建立。"},
+{a:"兔",b:"龍",pair:"卯兔 × 辰龍",verse:"玉兔見龍雲裡去",meaning:"龍氣勢旺、兔心思細膩，容易有距離感或難以捉摸的落差。"},
+{a:"雞",b:"狗",pair:"酉雞 × 戌狗",verse:"金雞遇犬淚相流",meaning:"口舌摩擦較多，相處時容易情緒上頭、委屈難消。"}
+];
+function liuHaiFor(sel){
+  for(var i=0;i<LIUHAI.length;i++){if(LIUHAI[i].a===sel||LIUHAI[i].b===sel)return LIUHAI[i];}
+  return null;
+}
+function liuHaiHtml(){
+  var open=!!state.liuHaiOpen;
+  var head='<section class="card" aria-label="六組生肖相害"><div class="festhead"><h2>六組生肖相害</h2>'+
+    '<button type="button" class="festtoggle" data-action="toggle-liuhai" aria-expanded="'+open+'" aria-label="'+(open?"收合六組生肖相害":"展開六組生肖相害白話意思")+'">'+(open?"收合 ▴":"展開看白話 ▾")+'</button></div>'+
+    '<p class="dim" style="margin:4px 0 0">羊×鼠・馬×牛・蛇×虎・豬×猴・兔×龍・雞×狗</p>';
+  if(!open)return head+'</section>';
+  return head+'<ul class="zpoints" style="margin-top:10px">'+
+    LIUHAI.map(function(h){return '<li><b>'+esc(h.verse)+'（'+esc(h.pair)+'）</b>：'+esc(h.meaning)+'</li>';}).join("")+
+    '</ul><p class="small dim" style="margin:10px 0 0">六害是傳統生肖相害的說法，僅供參考；相處合不合，還是看彼此個性與磨合。</p></section>';
+}
+/* 地支三刑：依使用者提供的對照圖白話整理（不照抄嚇人文字，保留重點） */
+var SANXING=[
+{name:"無恩之刑",members:["虎","蛇","猴"],pair:"寅虎・巳蛇・申猴",meaning:"三支湊齊時較要留意：人際容易冷淡、互不領情，可能因恩怨或利益翻臉。那年少與人結怨，爭執時退一步，重要合作白紙黑字寫清楚。"},
+{name:"無禮之刑",members:["鼠","兔"],pair:"子鼠・卯兔",meaning:"容易因言行失禮、感情或桃色是非招來口舌與誹謗。說話做事守分寸，感情界線分明，少捲入他人是非。"},
+{name:"恃勢之刑",members:["牛","狗","羊"],pair:"丑牛・戌狗・未羊",meaning:"容易各仗立場、固執相持，家人相處易不睦，身心也較勞累。凡事不要硬碰硬，多溝通，顧好健康。"},
+{name:"自刑",members:["龍","馬","雞","豬"],pair:"辰龍・午馬・酉雞・亥豬",meaning:"同一個地支重見才算，兩組更明顯。容易自尋煩惱、固執鑽牛角尖，或與人爭名奪利而樹敵；遇沖的年份更要低調，學會放下，不要自己跟自己過不去。"}
+];
+function sanXingFor(sel){return SANXING.filter(function(x){return x.members.indexOf(sel)>=0;});}
+function sanXingHtml(){
+  var open=!!state.sanXingOpen;
+  var head='<section class="card" aria-label="地支三刑"><div class="festhead"><h2>地支三刑</h2>'+
+    '<button type="button" class="festtoggle" data-action="toggle-sanxing" aria-expanded="'+open+'" aria-label="'+(open?"收合地支三刑":"展開地支三刑白話意思")+'">'+(open?"收合 ▴":"展開看白話 ▾")+'</button></div>'+
+    '<p class="dim" style="margin:4px 0 0">無恩寅巳申・無禮子卯・恃勢丑戌未・自刑辰午酉亥</p>';
+  if(!open)return head+'</section>';
+  return head+'<ul class="zpoints" style="margin-top:10px">'+
+    SANXING.map(function(x){return '<li><b>'+esc(x.name)+'（'+esc(x.pair)+'）</b>：'+esc(x.meaning)+'</li>';}).join("")+
+    '</ul><p class="small dim" style="margin:10px 0 0">三刑要原命、大運、流年湊齊該組地支才論，單看一個生肖不算；有化解星可減輕，湊齊那年仍不宜當吉年看。傳統命理說法，僅供參考。</p></section>';
+}
+/* 生肖關係表：依使用者提供的表整理，並逐項核對傳統對應修正誤植
+   （屬猴刑別原圖作「豬（無恩）」應為蛇；屬豬身體原圖作「牛」應為羊，豬三合為兔、羊） */
+var ZODIAC_REL=[
+{years:"37・49・61・73・85・97・109",branch:"水子",animal:"鼠",flow:"牛",body:"龍",wealth:"猴",chong:"馬",hai:"羊",xing:"兔",xingbie:"兔（無禮）"},
+{years:"38・50・62・74・86・98・110",branch:"土丑",animal:"牛",flow:"雞",body:"鼠",wealth:"蛇",chong:"羊",hai:"馬",xing:"狗",xingbie:"狗（恃勢）、羊（恃勢）"},
+{years:"39・51・63・75・87・99・111",branch:"木寅",animal:"虎",flow:"豬",body:"馬",wealth:"狗",chong:"猴",hai:"蛇",xing:"蛇・猴",xingbie:"蛇（無恩）、猴（無恩）"},
+{years:"40・52・64・76・88・100・112",branch:"木卯",animal:"兔",flow:"豬",body:"羊",wealth:"狗",chong:"雞",hai:"龍",xing:"鼠",xingbie:"鼠（無禮）"},
+{years:"41・53・65・77・89・101・113",branch:"土辰",animal:"龍",flow:"雞",body:"鼠",wealth:"猴",chong:"狗",hai:"兔",xing:"龍",xingbie:"龍（自刑）"},
+{years:"42・54・66・78・90・102・114",branch:"火巳",animal:"蛇",flow:"猴",body:"牛",wealth:"雞",chong:"豬",hai:"虎",xing:"猴",xingbie:"猴（無恩）、虎（無恩）"},
+{years:"43・55・67・79・91・103・115",branch:"火午",animal:"馬",flow:"狗",body:"虎",wealth:"羊",chong:"鼠",hai:"牛",xing:"馬",xingbie:"馬（自刑）"},
+{years:"44・56・68・80・92・104・116",branch:"土未",animal:"羊",flow:"豬",body:"兔",wealth:"馬",chong:"牛",hai:"鼠",xing:"狗",xingbie:"牛（恃勢）、狗（恃勢）"},
+{years:"45・57・69・81・93・105・117",branch:"金申",animal:"猴",flow:"蛇",body:"鼠",wealth:"龍",chong:"虎",hai:"豬",xing:"虎・蛇",xingbie:"虎（無恩）、蛇（無恩）"},
+{years:"46・58・70・82・94・106・118",branch:"金酉",animal:"雞",flow:"蛇",body:"牛",wealth:"龍",chong:"兔",hai:"狗",xing:"雞",xingbie:"雞（自刑）"},
+{years:"47・59・71・83・95・107・119",branch:"土戌",animal:"狗",flow:"馬",body:"虎",wealth:"兔",chong:"龍",hai:"雞",xing:"羊・牛",xingbie:"羊（恃勢）、牛（恃勢）"},
+{years:"48・60・72・84・96・108・120",branch:"水亥",animal:"豬",flow:"虎",body:"羊",wealth:"兔",chong:"蛇",hai:"猴",xing:"豬",xingbie:"豬（自刑）"}
+];
+function zodiacRelFor(sel){
+  for(var i=0;i<ZODIAC_REL.length;i++){if(ZODIAC_REL[i].animal===sel)return ZODIAC_REL[i];}
+  return null;
+}
+function relTableHtml(){
+  var open=!!state.relTableOpen;
+  var head='<section class="card" aria-label="生肖關係表"><div class="festhead"><h2>生肖關係表</h2>'+
+    '<button type="button" class="festtoggle" data-action="toggle-reltable" aria-expanded="'+open+'" aria-label="'+(open?"收合生肖關係表":"展開生肖關係表")+'">'+(open?"收合 ▴":"展開看表 ▾")+'</button></div>'+
+    '<p class="dim" style="margin:4px 0 0">五行相生：金→水→木→火→土（前一個幫後一個）；相剋：金→木→土→水→火（前一個管制後一個）</p>';
+  if(!open)return head+'</section>';
+  var th='style="border:1px solid var(--border);padding:6px 4px;background:var(--yi-bg);color:var(--yi-tx);white-space:nowrap"';
+  var td='style="border:1px solid var(--border);padding:6px 4px;text-align:center;white-space:nowrap"';
+  var rows=ZODIAC_REL.map(function(r){
+    return '<tr><td '+td+'>'+esc(r.years)+'</td><td '+td+'>'+esc(r.branch)+'</td><td '+td+'><b>'+esc(r.animal)+'</b></td>'+
+      '<td '+td+'>'+esc(r.flow)+'</td><td '+td+'>'+esc(r.body)+'</td><td '+td+'>'+esc(r.wealth)+'</td>'+
+      '<td '+td+'>'+esc(r.chong)+'</td><td '+td+'>'+esc(r.hai)+'</td><td '+td+'>'+esc(r.xing)+'</td>'+
+      '<td style="border:1px solid var(--border);padding:6px 4px;white-space:nowrap">'+esc(r.xingbie)+'</td></tr>';
+  }).join("");
+  return head+
+    '<p style="margin:10px 0 0;line-height:1.8">白話看這張表：<b>流年、身體、財運</b>三欄都是跟你相合的生肖，傳統認為遇到這些生肖的年份、或跟這些生肖的人合作，比較順、有人幫；<b>六沖</b>是正沖的生肖，那一年變動比較大，做事保守一點；<b>六害</b>是相處容易摩擦的生肖，多包容就好；<b>刑</b>是三刑那一組，湊齊才要留意，單看一個不算。</p>'+
+    '<div style="overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:10px"><table style="border-collapse:collapse;font-size:15px;min-width:640px" aria-label="十二生肖關係對照表">'+
+    '<tr><th '+th+'>農曆年次（民國）</th><th '+th+'>五行地支</th><th '+th+'>生肖</th><th '+th+'>流年</th><th '+th+'>身體</th><th '+th+'>財運</th><th '+th+'>六沖</th><th '+th+'>六害</th><th '+th+'>刑</th><th '+th+'>刑別</th></tr>'+
+    rows+'</table></div>'+
+    '<p class="small dim" style="margin:10px 0 0">依傳統三合、六合、六沖、六害、三刑對應整理（原表誤植已修正：猴刑別應為蛇、豬身體應為羊、無禮之刑傳統只有子卯、恃勢之刑用字），僅供參考。</p></section>';
+}
 function zodiacHtml(){
   var sel=state.zodiac,z=sel?ZODIAC_2027[sel]:null;
   var html=dimujingHtml()+'<section class="card" aria-label="生肖運勢"><h2 style="margin:0 0 4px">2027 年生肖運勢</h2>'+
@@ -9380,11 +9463,23 @@ function zodiacHtml(){
       '<p style="margin:8px 0 0">'+esc(z.yearSummary)+'</p>'+
       (z.outline?'<h3 class="sec">流年大綱</h3><p style="margin:0;line-height:1.7">'+esc(z.outline.stars)+'</p><ul class="zpoints">'+z.outline.points.map(function(pt){return '<li>'+esc(pt)+'</li>';}).join("")+'</ul>'+(z.outline.remedy?'<p class="zremedy"><b>化解建議：</b>'+esc(z.outline.remedy)+'</p>':''):'')+
       '<h3 class="sec">春牛圖解釋</h3><p style="margin:0;line-height:1.8">'+esc(CHUNNIU_2027[sel]||"")+'</p>'+
+      (function(){var h=liuHaiFor(sel);if(!h)return "";var other=h.a===sel?h.b:h.a;
+        return '<h3 class="sec">相害生肖</h3><p style="margin:0;line-height:1.8">屬'+sel+'與屬'+other+'相害，「'+esc(h.verse)+'」（'+esc(h.pair)+'）：'+esc(h.meaning)+'</p>';})()+
+      (function(){var xs=sanXingFor(sel);if(!xs.length)return "";
+        return '<h3 class="sec">地支三刑</h3>'+xs.map(function(x){
+          return '<p style="margin:0 0 6px;line-height:1.8">屬'+sel+'在「'+esc(x.name)+'」這一組（'+esc(x.pair)+'）：'+esc(x.meaning)+'</p>';
+        }).join("")+'<p class="small dim" style="margin:0">單一生肖不算成刑，要原命、大運、流年湊齊才論。</p>';})()+
+      (function(){var r=zodiacRelFor(sel);if(!r)return "";
+        return '<h3 class="sec">生肖關係</h3><p style="margin:0;line-height:1.9">'+
+        '跟屬'+sel+'相合、比較順的生肖：流年看屬'+esc(r.flow)+'、身體看屬'+esc(r.body)+'、財運看屬'+esc(r.wealth)+'，遇到這些年份或跟這些人合作，傳統認為有人幫、較順利。<br>'+
+        '六沖屬'+esc(r.chong)+'：正沖的年份變動較大，做事保守一點。<br>'+
+        '六害屬'+esc(r.hai)+'：相處容易摩擦，多包容就好。<br>'+
+        '刑別：'+esc(r.xingbie)+'，湊齊那一組才要留意，單看一個不算。</p>';})()+
       '<h3 class="sec">每月運勢</h3>'+
       z.months.map(function(m){return '<div class="zmonth"><b>'+m.month+'月</b><span class="lvl '+m.level+'">'+m.level+'</span><span>'+esc(m.summary)+'</span></div>';}).join("")+
       '<p class="small dim" style="margin:10px 0 0">依崇星堂黃正老師2027年農民曆生肖運勢摘要整理，僅供參考。</p></section>';
   }
-  return html+ageSectionHtml();
+  return html+liuHaiHtml()+sanXingHtml()+relTableHtml()+ageSectionHtml();
 }
 
 function commonFestivals(year){
@@ -10054,7 +10149,7 @@ function render(){
   document.getElementById("app").innerHTML=
     (state.notice?'<p class="notice" role="status">'+esc(state.notice)+'</p>':'')+body+
     favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+exportPreviewHtml()+
-    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；其他年份依開源農民曆與台灣通書嫁娶規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone18</span></footer>';
+    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；其他年份依開源農民曆與台灣通書嫁娶規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone19</span></footer>';
 }
 document.addEventListener("click",function(e){
   var btn=e.target.closest("[data-action]");
@@ -10121,6 +10216,9 @@ document.addEventListener("click",function(e){
   }
   else if(a==="toggle-fest"){state.festOpen=!state.festOpen;render();}
   else if(a==="toggle-dimujing"){state.dimujingOpen=!state.dimujingOpen;render();}
+  else if(a==="toggle-liuhai"){state.liuHaiOpen=!state.liuHaiOpen;render();}
+  else if(a==="toggle-sanxing"){state.sanXingOpen=!state.sanXingOpen;render();}
+  else if(a==="toggle-reltable"){state.relTableOpen=!state.relTableOpen;render();}
   else if(a==="toggle-car"){state.carOpen=!state.carOpen;render();}
   else if(a==="zodiac"){state.zodiac=val;render();}
   else if(a==="birth-year"){state.birthYear=val;state.birthMsg="";render();}
