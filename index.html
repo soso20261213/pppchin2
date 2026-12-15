@@ -9774,7 +9774,7 @@ var SCHED_KEY="rou-wan-ze-ri-schedule-v1";
 function loadSched(){
   try{var v=JSON.parse(localStorage.getItem(SCHED_KEY||"rou-wan-ze-ri-schedule-v1")||"{}");
     return {people:Array.isArray(v.people)?v.people.filter(function(x){return x&&x.id&&x.name;}).map(function(x){
-              var rp=parseInt(x.restPerWeek,10);if(isNaN(rp)||rp<0)rp=0;if(rp>7)rp=7;x.restPerWeek=rp;
+              var rp=parseInt(x.restPerWeek,10);x.restPerWeek=(rp===2?2:0);/* 休假方式只剩週休二日(2)與自行排休(0)，舊的每週休幾天轉自行排休，不能上班/只能上班勾選保留 */
               if(!Array.isArray(x.unavailable))x.unavailable=[];
               x.unavailable=x.unavailable.filter(function(d){return typeof d==="string";});
               if(!Array.isArray(x.onlyWork))x.onlyWork=[];
@@ -9842,7 +9842,7 @@ function shiftHours(start,end){
   if(d<=0)d+=1440;return d/60;
 }
 function fmtHours(h){return String(Math.round(Number(h)||0));}
-function restWeekdays(n){if(n===7)return [1,2,3,4,5];var order=[0,6,5,4,3,2,1];return order.slice(0,Math.max(0,Math.min(6,n||0)));}
+function restWeekdays(n){return n===2?[0,6]:[];}/* 週休二日六日休；自行排休不自動休，靠勾不能上班/只能上班 */
 function isUnavailable(person,date){return !!(person.unavailable&&person.unavailable.indexOf(date)>=0);}
 function isCompanyOff(date){return !!(state.sched.companyOff&&state.sched.companyOff.indexOf(date)>=0);}
 function companyOffOfMonth(y,m){return (state.sched.companyOff||[]).filter(function(d){var pp=parseYmd(d);return pp[0]===y&&pp[1]===m;}).sort();}
@@ -9894,12 +9894,14 @@ function materializeMonth(y,m){
   });
 }
 function autoSchedule(y,m){
-  var mk=schedMonthKey(y,m);state.sched.months[mk]={};
+  /* 自動排班避開國定假日/補假（autoShift）；手動修正保留，老闆手動叫員工國定假日上班不被重排覆蓋 */
+  var mk=schedMonthKey(y,m),old=state.sched.months[mk]||{};
+  state.sched.months[mk]={};
   state.sched.people.forEach(function(person){
     state.sched.months[mk][person.id]={};
     for(var d=1;d<=daysInMonth(y,m);d++){
-      var date=fmtYmd(y,m,d);
-      state.sched.months[mk][person.id][date]=autoShift(person,date);
+      var date=fmtYmd(y,m,d),cur=old[person.id]&&old[person.id][date];
+      state.sched.months[mk][person.id][date]=(cur&&cur.manual)?cur:autoShift(person,date);
     }
   });
   saveSched();
@@ -9915,7 +9917,7 @@ function schedStats(person,y,m){
   }
   return{workDays:workDays,hours:hours,holWork:holWork,holHours:holHours,weekendWork:weekendWork};
 }
-function restLabel(n){return n===7?"只上班六日（週一至週五休）":n===0?"週六日上班（國定假日休）":n===1?"每週休1天（週日）":n===2?"週休二日（週六日）":"每週休"+n+"天";}
+function restLabel(n){return n===2?"週休二日（六日休）":"自行排休（勾不能上班／只能上班的日子）";}
 /* 這位員工本月 0 天時講清楚被什麼擋住，不讓人猜 */
 function schedZeroReason(person,y,m){
   if(schedStats(person,y,m).workDays>0)return "";
@@ -9958,7 +9960,7 @@ function schedSheetHtml(){
   var hol=holidaysOfDate(e.date);
   return '<div class="favsheet-bg"><div class="favsheet" role="dialog" aria-label="修正班表">'+
     '<h2>'+esc(person.name)+'・'+esc(e.date)+'（週'+WEEK[weekdayOf(e.date)]+'）</h2>'+
-    (hol.length?'<p class="small" style="color:var(--accent);font-weight:700">這天是'+esc(hol.map(function(h){return h.name;}).join("、"))+'，上班要發二倍工資。</p>':'')+
+    (hol.length?'<p class="small" style="color:var(--accent);font-weight:700">這天是'+esc(hol.map(function(h){return h.name;}).join("、"))+'，自動排班不排工；老闆手動叫來上班可以，上班要發二倍工資，自動重排不會蓋掉。</p>':'')+
     (isCompanyOff(e.date)?'<p class="small" style="color:var(--accent);font-weight:700">這天是工作室休假日，自動排班全員休；改成上班前先確認。</p>':'')+
     (isUnavailable(person,e.date)?'<p class="small" style="color:var(--accent);font-weight:700">這天'+esc(person.name)+'說不行，自動排班會避開；改成上班前先跟員工確認。</p>':'')+
     '<label>這天</label><div class="optrow">'+
@@ -10368,18 +10370,18 @@ function scheduleHtml(){
       '<label>下班時間'+timeFieldHtml("下班時間",f.end,"person-end")+'</label></div>'+
       '<p class="small dim" style="margin:0">按上班時間用時鐘選，選完「時」直接跳下班，分要改再按；班表只顯示整點，細節看打卡。</p>'+
       '<p class="small" style="margin:2px 0;font-weight:700">國定假日與補假自動休假，不用設定，班表會直接寫假日名稱。</p>'+
-      '<label>休假方式<select id="schedRest">'+[0,1,2,3,4,5,6,7].map(function(n){
-        return '<option value="'+n+'"'+(f.restPerWeek===n?" selected":"")+'>'+restLabel(n)+'</option>';}).join("")+'</select></label>'+
+      '<label>休假方式<select id="schedRest">'+[2,0].map(function(n){
+        return '<option value="'+n+'"'+((f.restPerWeek===2?2:0)===n?" selected":"")+'>'+restLabel(n)+'</option>';}).join("")+'</select></label>'+
+      '<p class="small dim" style="margin:0">週休二日就是六日休；其他都選自行排休，再勾下面不能上班／只能上班的日子。</p>'+
       (f.id&&person&&schedStats(person,y,m).workDays===0?'<p class="small" style="margin:2px 0;color:var(--accent);font-weight:700">⚠ '+esc(person.name)+' '+m+' 月沒有排到班：'+esc(schedZeroReason(person,y,m))+'。檢查休假方式，或清除不能上班的日子。</p>'+
         (unList.length?'<div class="notebtns" style="margin:2px 0"><button type="button" data-action="sched-clear-unavail-month" data-value="'+esc(f.id)+'" style="font-size:17px;padding:10px 18px;font-weight:700">清除 '+m+' 月不能上班（'+unList.length+' 天）</button></div>':''):'')+
       colorPick+
-      (f.id?'<label>不能上班的日子（'+m+' 月）</label><div class="notebtns" style="margin:2px 0;align-items:center"><button type="button" data-action="sched-unavail" data-value="'+esc(f.id)+'" style="font-size:17px;padding:12px 18px;font-weight:700">不能上班的日子</button>'+
-        '<span class="small '+(unList.length?'':'dim')+'" style="'+(unList.length?'color:var(--accent);font-weight:700':'')+'">'+(unList.length?unList.map(function(d){return parseYmd(d)[2];}).join("、"):'本月尚未設定')+'</span></div>'
-        :'<p class="small dim" style="margin:0">不能上班的日子：新增後點這位員工進內頁設定。</p>')+
-      (f.id?'<label>只能上班的日子（'+m+' 月）</label><div class="notebtns" style="margin:2px 0;align-items:center"><button type="button" data-action="sched-onlywork" data-value="'+esc(f.id)+'" style="font-size:17px;padding:12px 18px;font-weight:700">只能上班的日子</button>'+
-        '<span class="small '+(onlyWorkOfMonth(person,y,m).length?'':'dim')+'" style="'+(onlyWorkOfMonth(person,y,m).length?'color:var(--yi-tx,#2e7d32);font-weight:700':'')+'">'+(onlyWorkOfMonth(person,y,m).length?onlyWorkOfMonth(person,y,m).map(function(d){return parseYmd(d)[2];}).join("、"):'本月尚未設定，照休假方式排')+'</span></div>'+
-        '<p class="small dim" style="margin:0">只上特定幾天的人用這個：直接勾能上的日子，沒勾的都不排。</p>'
-        :'<p class="small dim" style="margin:0">只能上班的日子：新增後點這位員工進內頁直接勾能上的日子。</p>')+
+      (f.id?'<label>上班日子（'+m+' 月）</label><div style="display:flex;gap:8px;margin:2px 0"><button type="button" data-action="sched-unavail" data-value="'+esc(f.id)+'" style="flex:1;font-size:17px;padding:12px 6px;font-weight:700">不能上班</button>'+
+        '<button type="button" data-action="sched-onlywork" data-value="'+esc(f.id)+'" style="flex:1;font-size:17px;padding:12px 6px;font-weight:700">只能上班</button></div>'+
+        '<p class="small" style="margin:2px 0">不能上班：<span class="'+(unList.length?'':'dim')+'" style="'+(unList.length?'color:var(--accent);font-weight:700':'')+'">'+(unList.length?unList.map(function(d){return parseYmd(d)[2];}).join("、"):'本月尚未設定')+'</span></p>'+
+        '<p class="small" style="margin:2px 0">只能上班：<span class="'+(onlyWorkOfMonth(person,y,m).length?'':'dim')+'" style="'+(onlyWorkOfMonth(person,y,m).length?'color:var(--yi-tx,#2e7d32);font-weight:700':'')+'">'+(onlyWorkOfMonth(person,y,m).length?onlyWorkOfMonth(person,y,m).map(function(d){return parseYmd(d)[2];}).join("、"):'本月尚未設定，照休假方式排')+'</span></p>'+
+        '<p class="small dim" style="margin:0">只上特定幾天的人用「只能上班」：直接勾能上的日子，沒勾的都不排。</p>'
+        :'<p class="small dim" style="margin:0">不能上班／只能上班的日子：新增後點這位員工進內頁設定。</p>')+
       '<div class="notebtns"><button type="button" class="savebtn" data-action="sched-save-person" style="font-size:18px;padding:12px 24px;background:var(--accent);color:var(--on-accent);border-color:var(--accent)">'+(f.id?"儲存修改":"新增員工")+'</button>'+
       '<button type="button" data-action="sched-cancel-edit">取消</button>'+
       (f.id?'<button type="button" data-action="sched-del-person" data-value="'+esc(f.id)+'">刪除員工</button>':'')+'</div>'+
@@ -10403,7 +10405,7 @@ function scheduleHtml(){
       return '<button type="button" class="personbtn" data-action="sched-edit-person" data-value="'+esc(person.id)+'" aria-label="'+esc(person.name)+'，點進員工設定">'+
       '<span class="pdot" style="background:'+personColor(person,idx).bg+'"></span><b>'+esc(person.name)+'</b><span>'+esc(hourLabel(person.start))+'-'+esc(hourLabel(person.end))+'</span>'+
       '<span class="go">設定 ›</span>'+
-      '<span class="meta">'+(!person.restPerWeek?"週六日上班・國定假日休":person.restPerWeek===7?"只上班六日・國定假日休":person.restPerWeek===2?"週休二日・國定假日休":restLabel(person.restPerWeek)+"・國定假日休")+
+      '<span class="meta">'+(person.restPerWeek===2?"週休二日（六日休）・國定假日休":"自行排休・國定假日休")+
       (function(){var wd1=schedStats(person,y,m).workDays;return wd1===0?'<br><span class="warn" style="color:var(--accent);font-weight:700">⚠ '+m+' 月上班 0 天，班表不會出現：'+esc(schedZeroReason(person,y,m))+'。點進設定檢查。</span>':'・'+m+' 月上班 '+wd1+' 天';})()+
       (function(){var ow=onlyWorkOfMonth(person,y,m);
         return ow.length?'<br><span style="color:var(--yi-tx,#2e7d32);font-weight:700">'+m+' 月只能上班：'+ow.map(function(d){return parseYmd(d)[2];}).join("、")+'</span>':"";})()+
@@ -10424,7 +10426,7 @@ function scheduleHtml(){
     '<button type="button" class="bigbtn" data-action="sched-print" style="margin:0;flex:1;min-width:0;padding:12px 4px;background:var(--gold)">匯出PDF</button>'+
     '<button type="button" class="bigbtn" data-action="sched-image" style="margin:0;flex:1;min-width:0;padding:12px 4px;background:var(--gold)">匯出圖片</button></div>'+
     schedCalHtml(y,m,dim,false)+
-    '<p class="small dim">每人固定代表色，色塊是姓名＋上班時間。點色塊修正那個人那天；點格子右下「＋」修正全員。紅底是國定假日或補假，紅框色塊是例假上班，要發二倍工資。國定假日與補假自動休假，格子會寫假日名稱。點格子左下「記事」加每日小記事，只有你看得到。收藏與排班記事雙向通行：收藏主旨（★）出現在那天的排班記事上，排班記事存檔同步回收藏主旨，不用記第二次；點那天「記事」可在排班這邊直接修改、刪除或新增收藏。匯出PDF（直式，手機直著看）或匯出圖片會先開啟預覽，下方按分享可傳給員工、也可下載；匯出是給員工看的版本（只有班表、工作室休假與代表色，沒有統計時數、沒有小記事），統計與記事只在這頁給你自己看。班表存在這台裝置。</p></section>';
+    '<p class="small dim">每人固定代表色，色塊是姓名＋上班時間。點色塊修正那個人那天；點格子右下「＋」修正全員。紅底是國定假日或補假，紅框色塊是例假上班，要發二倍工資。國定假日與補假自動排班會避開、不排工，格子會寫假日名稱；老闆想叫員工來上班，點格子手動改上班即可，自動重排不會蓋掉手動修正。點格子左下「記事」加每日小記事，只有你看得到。收藏與排班記事雙向通行：收藏主旨（★）出現在那天的排班記事上，排班記事存檔同步回收藏主旨，不用記第二次；點那天「記事」可在排班這邊直接修改、刪除或新增收藏。匯出PDF（直式，手機直著看）或匯出圖片會先開啟預覽，下方按分享可傳給員工、也可下載；匯出是給員工看的版本（只有班表、工作室休假與代表色，沒有統計時數、沒有小記事），統計與記事只在這頁給你自己看。班表存在這台裝置。</p></section>';
   var stats='<section class="card"><h2 style="margin-top:0">'+m+' 月統計</h2>'+
     state.sched.people.map(function(person,idx){
       var st=schedStats(person,y,m);
@@ -10447,7 +10449,7 @@ function render(){
   document.getElementById("app").innerHTML=
     (state.notice?'<p class="notice" role="status">'+esc(state.notice)+'</p>':'')+body+
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
-    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone28</span></footer>';
+    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone29</span></footer>';
 }
 document.addEventListener("click",function(e){
   var btn=e.target.closest("[data-action]");
@@ -10593,14 +10595,14 @@ document.addEventListener("click",function(e){
     state.schedForm={id:state.schedForm.id,name:pn?pn.value:state.schedForm.name,
       start:ps,end:pe,
       avoidHoliday:true,restPerWeek:0,open:true,color:state.schedForm.color};
-    state.notice="已選：週六日上班、國定假日休假。存檔後套用。";render();
+    state.notice="已選：自行排休、國定假日休假。存檔後套用。";render();
   }
   else if(a==="sched-preset-weekend-rest"){
     var pn2=document.getElementById("schedName"),ps2=state.schedForm.start,pe2=state.schedForm.end;
     state.schedForm={id:state.schedForm.id,name:pn2?pn2.value:state.schedForm.name,
       start:ps2,end:pe2,
       avoidHoliday:true,restPerWeek:2,open:true,color:state.schedForm.color};
-    state.notice="已選：週休二日、國定假日也休假。存檔後套用。";render();
+    state.notice="已選：週休二日（六日休）、國定假日也休假。存檔後套用。";render();
   }
   else if(a==="sched-cancel-edit"){state.schedForm={id:"",name:"",start:"08:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null};render();}
   else if(a==="sched-clear-unavail-month"){
