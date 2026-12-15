@@ -9066,7 +9066,7 @@ function loadNotes(){
 function saveNotes(){try{localStorage.setItem(NOTES_KEY,JSON.stringify(state.notes));}catch(e){}}
 var TODAY=todayStr();
 var state={
-  tab:"today",selected:TODAY,notice:"",bride:"",zodiac:"",birthYear:"",birthMsg:"",festOpen:false,dimujingOpen:false,carOpen:false,relExplainOpen:false,liuHaiOpen:false,relTableOpen:false,detailChunniuOpen:false,detailHaiOpen:false,detailRelOpen:false,schedHelpOpen:false,termExplain:"",
+  tab:"today",selected:TODAY,notice:"",bride:"",zodiac:"",birthYear:"",birthMsg:"",festOpen:false,dimujingOpen:false,carOpen:false,relExplainOpen:false,liuHaiOpen:false,relTableOpen:false,detailChunniuOpen:false,detailHaiOpen:false,detailRelOpen:false,schedHelpOpen:false,schedPeopleOpen:false,termExplain:"",
   favs:loadFavs(),notes:loadNotes(),noteDraft:"",editingNoteId:"",pendingFav:null,sched:loadSched(),schedView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),schedEdit:null,unavailEdit:null,onlyWorkEdit:null,timePick:null,schedForm:{id:"",name:"",start:"10:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null},
   exportPreview:null,calView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),
   finder:{activity:"嫁娶",start:TODAY,end:addDays(TODAY,180),avoid:[],holiday:"any",searched:false}
@@ -10400,10 +10400,12 @@ function scheduleHtml(){
     '<select id="schedMonth" data-change="sched-month" aria-label="選擇月份">'+[1,2,3,4,5,6,7,8,9,10,11,12].map(function(mm){return '<option value="'+mm+'"'+(mm===m?" selected":"")+'>'+mm+' 月</option>';}).join("")+'</select>'+
     '<button type="button" data-action="sched-next-month">下月 ›</button></div>'+
     '<p class="small dim" style="margin:8px 0 0">選好月份再排班，班表、工作室休假、不能上班、記事、統計、PDF與圖片都會跟著這個月。</p></section>';
-  /* 排班主頁：員工清單，旁邊「新增」按鈕；點員工進內頁 */
-  var list='<section class="card"><div class="cal-head"><h2 style="white-space:nowrap">員工</h2>'+
+  /* 排班主頁：先看班表，員工清單收合成按鈕，老闆想看再按；「新增」常駐好找 */
+  var peopleOpen=!!state.schedPeopleOpen;
+  var list='<section class="card"><div class="cal-head" style="gap:10px">'+
+    '<button type="button" data-action="toggle-sched-people" aria-expanded="'+peopleOpen+'" aria-label="'+(peopleOpen?"收合員工清單":"展開員工清單")+'" style="flex:1;min-width:0;text-align:left;font-size:21px;font-weight:800;padding:12px 16px;border:2px solid var(--border);border-radius:14px;background:var(--surface);color:inherit;cursor:pointer">員工（'+state.sched.people.length+'人）'+(peopleOpen?" ▴":" ▾")+(peopleOpen?"":'<span style="display:block;font-size:14px;font-weight:700;color:var(--dim);margin-top:2px">點我看員工、改設定</span>')+'</button>'+
     '<button type="button" class="bigbtn" data-action="sched-new-person" style="margin:0;padding:10px 22px;width:auto;flex-shrink:0">＋ 新增</button></div>'+
-    (state.sched.people.length?state.sched.people.map(function(person,idx){
+    (peopleOpen?(state.sched.people.length?state.sched.people.map(function(person,idx){
       return '<button type="button" class="personbtn" data-action="sched-edit-person" data-value="'+esc(person.id)+'" aria-label="'+esc(person.name)+'，點進員工設定">'+
       '<span class="pdot" style="background:'+personColor(person,idx).bg+'"></span><b>'+esc(person.name)+'</b><span>'+esc(hourLabel(person.start))+'-'+esc(hourLabel(person.end))+'</span>'+
       '<span class="go">設定 ›</span>'+
@@ -10414,7 +10416,7 @@ function scheduleHtml(){
       (function(){var un=(person.unavailable||[]).filter(function(d){var pp=parseYmd(d);return pp[0]===y&&pp[1]===m;}).sort();
         return un.length?'<br><span class="warn" style="color:var(--accent);font-weight:700">'+m+' 月不能上班：'+un.map(function(d){return parseYmd(d)[2];}).join("、")+'</span>':"";})()+'</span></button>';
     }).join(""):'<p class="small dim" style="margin:0">還沒有員工，按旁邊「＋ 新增」加新員工。</p>')+
-    '<p class="small dim" style="margin:10px 0 0">點員工名字進去設定（時間、休假方式、不能上班／只能上班的日子、代表色）。員工不設上限，10 人以上也排得下，班表與匯出預覽會自動加高、縮列距全部顯示。</p></section>';
+    '<p class="small dim" style="margin:10px 0 0">點員工名字進去設定（時間、休假方式、不能上班／只能上班的日子、代表色）。員工不設上限，10 人以上也排得下，班表與匯出預覽會自動加高、縮列距全部顯示。</p>':"")+'</section>';
   if(!state.sched.people.length)
     return monthPick+list+'<section class="card"><div class="cal-head"><button type="button" data-action="sched-prev-month">‹ 上月</button>'+
       '<h2>'+y+' 年 '+m+' 月班表</h2><button type="button" data-action="sched-next-month">下月 ›</button></div>'+companyRow+
@@ -10452,7 +10454,7 @@ function scheduleHtml(){
         var un=(person.unavailable||[]).filter(function(d){var pp=parseYmd(d);return pp[0]===y&&pp[1]===m;}).length;
         return un?'・不能上班 '+un+' 天':"";})()+'</div></div>';
     }).join("")+'</section>';
-  return monthPick+list+table+stats+printSheetHtml(y,m,dim);
+  return monthPick+table+list+stats+printSheetHtml(y,m,dim);
 }
 var TABS=[["today","今天"],["calendar","月曆"],["finder","找好日子"],["zodiac","生肖運勢"],["favorites","收藏"],["schedule","排班"]];
 function render(){
@@ -10463,13 +10465,13 @@ function render(){
   document.getElementById("app").innerHTML=
     (state.notice?'<p class="notice" role="status">'+esc(state.notice)+'</p>':'')+body+
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
-    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone32</span></footer>';
+    '<footer>2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。<span class="ver">standalone33</span></footer>';
 }
 document.addEventListener("click",function(e){
   var btn=e.target.closest("[data-action]");
   if(!btn)return;
   var a=btn.getAttribute("data-action"),date=btn.getAttribute("data-date"),val=btn.getAttribute("data-value");
-  if(a==="tab"){state.tab=val;state.notice="";render();}
+  if(a==="tab"){state.tab=val;state.notice="";if(val==="schedule"){state.schedPeopleOpen=false;}render();if(val==="schedule")window.scrollTo(0,0);}
   else if(a==="select"){state.selected=date;render();}
   else if(a==="pick"){state.selected=date;state.tab="today";state.notice="";render();window.scrollTo(0,0);}
   else if(a==="prev-day"){state.selected=addDays(state.selected,-1);render();}
@@ -10529,6 +10531,7 @@ document.addEventListener("click",function(e){
     state.notice="記事已刪除";saveNotes();render();
   }
   else if(a==="toggle-sched-help"){state.schedHelpOpen=!state.schedHelpOpen;render();}
+  else if(a==="toggle-sched-people"){state.schedPeopleOpen=!state.schedPeopleOpen;render();}
   else if(a==="toggle-fest"){state.festOpen=!state.festOpen;render();}
   else if(a==="toggle-dimujing"){state.dimujingOpen=!state.dimujingOpen;render();}
   else if(a==="toggle-liuhai"){state.liuHaiOpen=!state.liuHaiOpen;render();}
@@ -10580,6 +10583,7 @@ document.addEventListener("click",function(e){
       var wd0=schedStats(savedPerson,state.schedView.y,state.schedView.m).workDays;
       state.notice=(state.schedForm.id?"已修改 ":"已新增 ")+name+"，已排入 "+state.schedView.m+" 月班表（上班 "+wd0+" 天）。"+
         (wd0===0?"⚠ 這月上班 0 天："+schedZeroReason(savedPerson,state.schedView.y,state.schedView.m)+"。請點這位員工檢查休假方式與不能上班的日子。":"");
+      state.schedPeopleOpen=false;
     }
     state.schedForm={id:"",name:"",start:"10:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null};
     saveSched();render();
@@ -10619,7 +10623,7 @@ document.addEventListener("click",function(e){
       avoidHoliday:true,restPerWeek:2,open:true,color:state.schedForm.color};
     state.notice="已選：週休二日（六日休）、國定假日也休假。存檔後套用。";render();
   }
-  else if(a==="sched-cancel-edit"){state.schedForm={id:"",name:"",start:"10:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null};render();}
+  else if(a==="sched-cancel-edit"){state.schedPeopleOpen=true;state.schedForm={id:"",name:"",start:"10:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null};render();}
   else if(a==="sched-clear-unavail-month"){
     var cup=state.sched.people.filter(function(x){return x.id===val;})[0];
     if(cup){
@@ -10637,7 +10641,7 @@ document.addEventListener("click",function(e){
     state.sched.people=state.sched.people.filter(function(x){return x.id!==val;});
     Object.keys(state.sched.months).forEach(function(mk){delete state.sched.months[mk][val];});
     state.schedForm={id:"",name:"",start:"10:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null};
-    state.notice="已刪除 "+(dp?dp.name:"人員")+"。";saveSched();render();
+    state.notice="已刪除 "+(dp?dp.name:"人員")+"。";state.schedPeopleOpen=false;saveSched();render();
   }
   else if(a==="sched-prev-month"||a==="sched-next-month"){
     var mm=state.schedView.m+(a==="sched-prev-month"?-1:1),yy=state.schedView.y;
