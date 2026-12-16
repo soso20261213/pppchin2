@@ -38,6 +38,15 @@ main{max-width:680px;margin:0 auto;padding:16px 12px calc(32px + max(env(safe-ar
 .special .d{color:var(--dim)}
 .special .cd{display:block;font-size:18px;font-weight:700;color:var(--accent);margin-top:2px}
 .festmore{text-align:center;margin-top:8px}
+/* 節日倒數展開後：收合列固定在標題列下方，滑到哪都按得到，不用滑到最下面 */
+.festbar{position:sticky;top:calc(94px + env(safe-area-inset-top,0px));z-index:9;background:var(--bg);display:flex;align-items:center;gap:8px;padding:6px 2px;margin-bottom:8px}
+.festbar b{font-size:16px}
+/* 來源／說明文字預設收合：只留標題列，點展開才看 */
+.explainrow{display:flex;align-items:center;gap:8px;margin:8px 0 4px}
+.explainrow .lbl{font-size:14px;font-weight:700;color:var(--dim)}
+.sourcebtn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:6px 2px 2px;margin-top:6px;font-size:16px}
+.sourcebtn b{width:80px;flex-shrink:0}
+.sourcechev{margin-left:auto;flex-shrink:0;min-width:76px;text-align:center;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:15px;font-weight:700;color:var(--accent)}
 .special .kindtag{display:inline-block;font-size:12px;font-weight:700;line-height:1.4;border-radius:999px;padding:1px 8px;margin-bottom:4px}
 .special .kindtag.fav{background:var(--accent);color:var(--on-accent)}
 .special .kindtag.school{border:1px solid var(--gold);color:var(--gold)}
@@ -9068,7 +9077,7 @@ function loadNotes(){
 function saveNotes(){try{localStorage.setItem(NOTES_KEY,JSON.stringify(state.notes));}catch(e){}}
 var TODAY=todayStr();
 var state={
-  tab:"today",selected:TODAY,notice:"",bride:"",zodiac:"",birthYear:"",birthMsg:"",festOpen:false,dimujingOpen:false,carOpen:false,relExplainOpen:false,liuHaiOpen:false,relTableOpen:false,detailChunniuOpen:false,detailHaiOpen:false,detailRelOpen:false,schedHelpOpen:false,schedPeopleOpen:false,schedCompanyOpen:false,sourceOpen:false,termExplain:"",
+  tab:"today",selected:TODAY,notice:"",bride:"",zodiac:"",birthYear:"",birthMsg:"",festOpen:false,dimujingOpen:false,carOpen:false,relExplainOpen:false,liuHaiOpen:false,relTableOpen:false,detailChunniuOpen:false,detailHaiOpen:false,detailRelOpen:false,schedHelpOpen:false,schedPeopleOpen:false,schedCompanyOpen:false,sourceOpen:false,marrySourceOpen:false,calNoteOpen:false,finderSourceOpen:false,zodiacNoteOpen:false,zodiacDetailSourceOpen:false,homeFavNoteOpen:false,favNoteOpen:false,notesNoteOpen:false,schedMonthNoteOpen:false,schedFormNoteOpen:false,termExplain:"",
   favs:loadFavs(),notes:loadNotes(),noteDraft:"",editingNoteId:"",pendingFav:null,sched:loadSched(),schedView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),schedEdit:null,unavailEdit:null,onlyWorkEdit:null,timePick:null,schedForm:{id:"",name:"",start:"10:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null},
   exportPreview:null,calView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),
   finder:{activity:"嫁娶",start:TODAY,end:addDays(TODAY,180),avoid:[],holiday:"any",searched:false}
@@ -9205,9 +9214,9 @@ function marrySection(info){
     '<div><dt>楊公忌</dt><dd>'+(info.isYangGongJi?"是（避嫁娶）":(info.isLeapMonth?"否（閏月不列楊公忌）":"否"))+'</dd></div>'+
     '<div><dt>女命利月</dt><dd>'+(liYue?"女方屬"+state.bride+"，農曆"+(info.isLeapMonth?"閏":"")+LUNAR_MONTH[info.lunarMonthNum]+"為"+liYue:"選女方生肖可看大利月／小利月")+'</dd></div>'+
     '<div><dt>通書忌日</dt><dd>'+(info.marryBad.length?info.marryBad.join("、")+"（避嫁娶）":"無（非月厭、厭對、四離四絕、氣往亡）")+'</dd></div>'+
-    '<div><dt>嫁娶吉時</dt><dd>'+esc(info.marryLuckyHours)+' 時<span class="dim">（時宜嫁娶的時辰，嫁娶以此為吉時，例如辰時 7–9 點時宜嫁娶就算嫁娶吉時；黃道吉時 '+esc(info.luckyHours)+' 時是另一套，兩者都合最穩）</span></dd></div>'+
-    '<div><dt>來源</dt><dd>'+(info.tongsuMarry!==null?"定洋堂通書版校正（2027年132天、2028年117天）":"通書規則推算")+'</dd></div>'+
-    '</dl><p class="small dim" style="margin:8px 0 0">2027、2028年嫁娶依<a href="https://www.myorz.com/got-engaged-and-marry-lucky-day/" target="_blank" rel="noopener">定洋堂通書版結婚好日子</a>校正；其他宜事項2027年依崇星堂黃正版，嫁娶與崇星堂不同時以通書版為準。其他年份依通書忌日規則推算（未含日食月食、真滅沒）。女方生肖不預設，選了可看大利月／小利月。重要日子請以通書為準。</p></div>';
+    '<div><dt>嫁娶吉時</dt><dd>'+esc(info.marryLuckyHours)+' 時<span class="dim">（時宜嫁娶）</span></dd></div>'+
+    '</dl><button type="button" class="sourcebtn" data-action="toggle-marry-source" aria-expanded="'+(!!state.marrySourceOpen)+'" aria-label="'+(state.marrySourceOpen?"收合嫁娶來源說明":"展開嫁娶來源說明")+'"><b>來源</b><span>'+(info.tongsuMarry!==null?"定洋堂通書版校正（2027年132天、2028年117天）":"通書規則推算")+'</span><span class="sourcechev">'+(state.marrySourceOpen?"收合 ▴":"展開 ▾")+'</span></button>'+
+    (state.marrySourceOpen?'<p class="small dim" style="margin:8px 0 0">2027、2028年嫁娶依<a href="https://www.myorz.com/got-engaged-and-marry-lucky-day/" target="_blank" rel="noopener">定洋堂通書版結婚好日子</a>校正；其他宜事項2027年依崇星堂黃正版，嫁娶與崇星堂不同時以通書版為準。其他年份依通書忌日規則推算（未含日食月食、真滅沒）。女方生肖不預設，選了可看大利月／小利月。嫁娶吉時看時宜嫁娶的時辰（例如辰時 7–9 點時宜嫁娶就算嫁娶吉時），黃道吉時是另一套，兩者都合最穩。重要日子請以通書為準。</p>':"")+'</div>';
 }
 function dayDetail(date){
   var info=dayInfo(date);
@@ -9242,7 +9251,7 @@ function homeFavsHtml(){
     var p=parseYmd(fav.date);
     return '<div class="festrow favline"><button type="button" class="main" data-action="pick" data-date="'+fav.date+'" aria-label="看收藏 '+prettyDate(fav.date)+' 詳情"><span class="favstar">★</span> <b class="favtitle">'+(favTitle(fav)?esc(favTitle(fav)):"收藏的日子")+'</b> <span class="favdate">'+p[0]+"/"+p[1]+"/"+p[2]+" 週"+WEEK[weekdayOf(fav.date)]+'</span> <span class="cd">'+countdownText(fav.date)+'</span></button>'+favToSchedBtn(fav)+'</div>';
   }).join("");
-  return '<section class="card" aria-label="收藏的日子倒數"><h2 style="margin:0 0 4px">收藏的日子</h2><p class="small dim" style="margin:0 0 6px">照日期排序，越近的在越上面。收藏與排班記事雙向通行：主旨會出現在排班那天，排班寫的記事也會同步回收藏，按右邊按鈕去排班看，不用記第二次。</p>'+rows+'</section>';
+  return '<section class="card" aria-label="收藏的日子倒數"><h2 style="margin:0 0 4px">收藏的日子</h2>'+noteToggle("toggle-home-fav-note",state.homeFavNoteOpen,"說明",'<p class="small dim" style="margin:8px 0 6px">照日期排序，越近的在越上面。收藏與排班記事雙向通行：主旨會出現在排班那天，排班寫的記事也會同步回收藏，按右邊按鈕去排班看，不用記第二次。</p>')+rows+'</section>';
 }
 function notesHtml(){
   var editing=state.editingNoteId!=="";
@@ -9253,7 +9262,7 @@ function notesHtml(){
       '<button type="button" class="delbtn" data-action="delete-note" data-value="'+esc(n.id)+'">刪除</button></div></div>';
   }).join(""):'<p class="dim" style="margin:8px 0 0">還沒有記事，在上面寫下來按「新增記事」就會存在這台裝置裡。</p>';
   return '<section class="card" aria-label="記事欄"><h2 style="margin:0 0 4px">記事欄</h2>'+
-    '<p class="dim" style="margin:0 0 10px">記錄想記的事，存在這台裝置的瀏覽器裡，每台裝置各自的。</p>'+
+    noteToggle("toggle-notes-note",state.notesNoteOpen,"說明",'<p class="dim" style="margin:8px 0 10px">記錄想記的事，存在這台裝置的瀏覽器裡，每台裝置各自的。</p>')+
     '<textarea id="noteInput" aria-label="記事內容" rows="3" maxlength="1000" placeholder="寫點什麼…">'+esc(state.noteDraft)+'</textarea>'+
     '<div class="notebtns"><button type="button" class="goldbtn" data-action="save-home-note">'+(editing?"儲存修改":"新增記事")+'</button>'+
     (editing?'<button type="button" data-action="cancel-edit-note">取消編輯</button>':"")+'</div>'+list+'</section>';
@@ -9298,7 +9307,7 @@ function calendarHtml(){
     weekRowHtml()+
     '<div class="calgrid">'+grid+'</div>'+
     '<div class="month-hol"><h3>本月國定假日／補假</h3>'+holList+'</div>'+
-    '<p class="small dim" style="margin:8px 0 0">紅字是例假日（週六、週日）與國定假日／補假（「補國慶」＝補國慶日的假，點日期看全名）。★ 已收藏　金框是今天。「寒假／暑假／開學」是國中小寒暑假（依教育部原則推算，實際以教育局／學校公告為準）。2027年全年宜事項依崇星堂黃正版。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示，未來年度依補假規則推算，正式放假以人事行政總處公布為準。</p></section>'+
+    noteToggle("toggle-cal-note",state.calNoteOpen,"月曆說明",'<p class="small dim" style="margin:8px 0 0">紅字是例假日（週六、週日）與國定假日／補假（「補國慶」＝補國慶日的假，點日期看全名）。★ 已收藏　金框是今天。「寒假／暑假／開學」是國中小寒暑假（依教育部原則推算，實際以教育局／學校公告為準）。2027年全年宜事項依崇星堂黃正版。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示，未來年度依補假規則推算，正式放假以人事行政總處公布為準。</p>')+'</section>'+
     dayDetail(state.selected);
 }
 function marryTags(info){
@@ -9363,9 +9372,9 @@ function finderHtml(){
     ACTIVITIES.map(function(a){return opt("activity",a[1],a[0],f.activity===a[1]);}).join("")+'</div>'+
     (f.activity==="嫁娶"
       ?'<div class="marry"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">'+brideSelect()+'<span class="small dim">不預設，每次自己選</span></div>'+
-       '<p style="margin:6px 0 0">嫁娶照通書版找：2027、2028年依定洋堂通書版清單（2027年132天、2028年117天，已避嫁娶周堂、日食月食、四離四絕、氣往亡、月厭厭對、真滅沒）；其他年份依周堂吉位、避月忌、楊公忌、月厭、厭對、四離四絕、氣往亡推算。嫁娶吉時看時宜嫁娶的時辰。'+
+       noteToggle("toggle-finder-source",state.finderSourceOpen,"資料來源",'<p style="margin:8px 0 0">嫁娶照通書版找：2027、2028年依定洋堂通書版清單（2027年132天、2028年117天，已避嫁娶周堂、日食月食、四離四絕、氣往亡、月厭厭對、真滅沒）；其他年份依周堂吉位、避月忌、楊公忌、月厭、厭對、四離四絕、氣往亡推算。嫁娶吉時看時宜嫁娶的時辰。'+
        (state.bride?"並依女方屬"+state.bride+"的大利月、小利月優先排序。":"選女方生肖可看大利月、小利月並優先排序。")+
-       '</p></div>'
+       '</p>')+'</div>'
       :"")+
     '<h2>日期範圍</h2><div class="daterow">'+
     '<label class="inline">從 <input type="date" aria-label="開始日期" data-change="start" value="'+f.start+'"></label>'+
@@ -9381,9 +9390,9 @@ function finderHtml(){
 }
 function favoritesHtml(){
   if(!state.favs.length)
-    return '<section aria-label="收藏的好日子"><p class="empty">還沒有收藏的日子。在「今天」「月曆」或「找好日子」點 ☆ 收藏，就會出現在這裡。收藏存在這台裝置的瀏覽器裡，每台裝置各自的。</p></section>';
+    return '<section aria-label="收藏的好日子"><p class="empty">還沒有收藏。在「今天」「月曆」或「找好日子」點 ☆ 收藏，存在這台裝置。</p></section>';
   return '<section aria-label="收藏的好日子" style="display:flex;flex-direction:column;gap:8px">'+
-    '<p class="dim" style="margin:0">收藏與排班記事雙向通行：收藏主旨會出現在排班那天，排班寫的記事存檔也會同步回來當主旨，不用記第二次。</p>'+
+    noteToggle("toggle-fav-note",state.favNoteOpen,"說明",'<p class="dim" style="margin:8px 0 0">收藏與排班記事雙向通行：收藏主旨會出現在排班那天，排班寫的記事存檔也會同步回來當主旨，不用記第二次。</p>')+
     sortedFavs().map(function(fav){
       var info=dayInfo(fav.date);
       return '<div class="favrow"><button type="button" class="main" data-action="pick" data-date="'+fav.date+'" aria-label="看 '+prettyDate(fav.date)+' 詳情">'+
@@ -9573,13 +9582,13 @@ function relMergedHtml(){
 function zodiacHtml(){
   var sel=state.zodiac,z=sel?ZODIAC_2027[sel]:null;
   var html=dimujingHtml()+'<section class="card" aria-label="生肖運勢"><h2 style="margin:0 0 4px">2027 年生肖運勢</h2>'+
-    '<p class="dim" style="margin:0 0 12px">點你的生肖，看你 2027 年整年和每個月的運勢好不好、要注意什麼。「流年」就是今年的運勢，「吉」是比較順、「兇」是要多小心。資料依崇星堂黃正老師 2027 年農民曆整理。</p><div class="zgrid">'+
+    noteToggle("toggle-zodiac-note",state.zodiacNoteOpen,"說明",'<p class="dim" style="margin:8px 0 0">點你的生肖，看你 2027 年整年和每個月的運勢好不好、要注意什麼。「流年」就是今年的運勢，「吉」是比較順、「兇」是要多小心。資料依崇星堂黃正老師 2027 年農民曆整理。</p>')+'<div class="zgrid" style="margin-top:12px">'+
     ZODIAC.map(function(s){return '<button type="button" class="zbtn" data-action="zodiac" data-value="'+s+'" aria-pressed="'+(sel===s)+'" aria-label="看屬'+s+'運勢">屬'+s+'</button>';}).join("")+'</div></section>';
   if(z){
     html+='<section class="card" aria-label="屬'+sel+'運勢詳情"><h2 style="margin:0">屬'+sel+'・2027 流年</h2>'+
       '<p style="margin:8px 0 0"><span class="tag li">'+linkTerms(z.yearLevel)+'</span></p>'+
       '<p style="margin:8px 0 0">'+linkTerms(z.yearSummary)+'</p>'+
-      (z.outline?'<h3 class="sec">今年重點（流年大綱）</h3><p class="dim" style="margin:0 0 6px;line-height:1.7">下面先列今年幫你的好運（吉星）和要小心的事情（兇星），名字看不懂沒關係，看後面的白話重點就好。</p><p style="margin:0;line-height:1.7">'+linkTerms(z.outline.stars)+'</p><ul class="zpoints">'+z.outline.points.map(function(pt){return '<li>'+linkTerms(pt)+'</li>';}).join("")+'</ul>'+(z.outline.remedy?'<p class="zremedy"><b>化解建議：</b>'+linkTerms(z.outline.remedy)+'</p>':''):'')+
+      (z.outline?'<h3 class="sec">今年重點（流年大綱）</h3><p class="dim" style="margin:0 0 6px;line-height:1.7">吉星是好運、兇星是要小心，看白話重點就好。</p><p style="margin:0;line-height:1.7">'+linkTerms(z.outline.stars)+'</p><ul class="zpoints">'+z.outline.points.map(function(pt){return '<li>'+linkTerms(pt)+'</li>';}).join("")+'</ul>'+(z.outline.remedy?'<p class="zremedy"><b>化解建議：</b>'+linkTerms(z.outline.remedy)+'</p>':''):'')+
       explainSection("春牛圖解釋","toggle-detail-chunniu",!!state.detailChunniuOpen,'<p style="margin:8px 0 0;line-height:1.8">先講白話：春牛圖是農民曆裡的一張圖，上面寫每個生肖今年要注意什麼。「太歲」可以想成今年值班的神明，2027 年是羊年；「犯太歲」就是你的生肖跟羊年比較衝，傳統認為那一年比較容易有變動，所以很多人會去廟裡「安太歲」，就是拜拜求平安。下面這段就是春牛圖對屬'+sel+'的提醒：</p><p style="margin:8px 0 0;line-height:1.8">'+linkTerms(CHUNNIU_2027[sel]||"")+'</p><p class="small dim" style="margin:8px 0 0">看不懂的詞在這裡：「吉星」是好運和貴人幫忙；「兇星」是要小心的事情；「口舌」是吵架和是非；「官非」是官司或跟公家機關的糾紛；「血光」是受傷見血；「破財」是花冤枉錢或錢財損失。看到這些詞不用怕，就是提醒你那方面多小心一點。</p>')+
       (function(){var h=liuHaiFor(sel);if(!h)return "";var other=h.a===sel?h.b:h.a;
         return explainSection(termLink("相害")+"生肖（相處易摩擦）","toggle-detail-hai",!!state.detailHaiOpen,'<p style="margin:8px 0 0;line-height:1.8">傳統說法認為下面這對生肖個性比較不合，相處容易摩擦，多包容就好，不用避開對方。屬'+sel+'與屬'+other+'相害，「'+esc(h.verse)+'」（'+esc(h.pair)+'）：'+esc(h.meaning)+'</p>');})()+
@@ -9596,7 +9605,7 @@ function zodiacHtml(){
         }).join(""));})()+
       '<h3 class="sec">每月運勢</h3><p class="dim" style="margin:0 0 4px">「吉」是那個月比較順，「平」是普通，「兇」是那個月多小心一點。</p>'+
       z.months.map(function(m){return '<div class="zmonth"><b>'+m.month+'月</b><span class="lvl '+m.level+'">'+m.level+'</span><span>'+linkTerms(m.summary)+'</span></div>';}).join("")+
-      '<p class="small dim" style="margin:10px 0 0">依崇星堂黃正老師2027年農民曆生肖運勢摘要整理，僅供參考。</p></section>';
+      noteToggle("toggle-zodiac-detail-source",state.zodiacDetailSourceOpen,"資料來源",'<p class="small dim" style="margin:8px 0 0">依崇星堂黃正老師2027年農民曆生肖運勢摘要整理，僅供參考。</p>')+'</section>';
   }
   return html+liuHaiHtml()+relMergedHtml()+ageSectionHtml();
 }
@@ -9658,6 +9667,15 @@ function upcomingFestivals(){
     return order[a.kind]-order[b.kind];
   });
 }
+/* 來源／說明文字預設收合（2026-12-16 使用者：「資料來源都收合」「下面說明也不用,收起來」）：
+   只留標題列，點「展開 ▾」才看整段，再點「收合 ▴」收回；切分頁／離開 APP 自動收合 */
+function noteToggle(action,open,label,body){
+  return '<div class="explainrow"><span class="lbl">'+label+'</span>'+
+    '<button type="button" class="festtoggle" data-action="'+action+'" aria-expanded="'+!!open+'" aria-label="'+(open?"收合":"展開")+label+'">'+(open?"收合 ▴":"展開 ▾")+'</button></div>'+(open?body:"");
+}
+/* 節日倒數：收合時顯示前 3 張＋「展開更多」；展開後收合列放最上方並固定（sticky），
+   滑到哪都按得到收合，不用滑到最下面（2026-12-16 使用者：「我都要滑到很下面才能按到收合很麻煩」）；
+   切分頁／離開 APP／點節日卡片看詳情時自動收合 */
 function festivalsHtml(){
   var list=upcomingFestivals();
   function card(f){
@@ -9669,8 +9687,10 @@ function festivalsHtml(){
   if(!list.length)return "";
   var open=!!state.festOpen;
   var shown=open?list:list.slice(0,3);
-  var toggle=list.length>3?'<div class="festmore"><button type="button" class="festtoggle" data-action="toggle-fest" aria-expanded="'+open+'" aria-label="'+(open?"收合節日倒數":"展開更多節日倒數")+'">'+(open?"收合 ▴":"展開更多 ▾")+'</button></div>':"";
-  return '<section aria-label="節日倒數"><div class="specials">'+shown.map(card).join("")+'</div>'+toggle+'</section>';
+  var toggle=list.length>3?(open
+    ?'<div class="festbar"><b>節日倒數（全部 '+list.length+' 個）</b><button type="button" class="festtoggle" data-action="toggle-fest" aria-expanded="true" aria-label="收合節日倒數">收合 ▴</button></div>'
+    :'<div class="festmore"><button type="button" class="festtoggle" data-action="toggle-fest" aria-expanded="false" aria-label="展開更多節日倒數">展開更多 ▾</button></div>'):"";
+  return '<section aria-label="節日倒數">'+(open?toggle:"")+'<div class="specials">'+shown.map(card).join("")+'</div>'+(open?"":toggle)+'</section>';
 }
 function carHtml(){
   var open=!!state.carOpen;
@@ -9733,7 +9753,7 @@ function ageSectionHtml(){
   if(y>=from&&y<=AGE_BASE_YEAR){
     var info=yearGanzhiZodiac(y);
     html+='<p class="ageresult">西元 '+y+' 年（民國 '+info.roc+' 年）'+info.gzWx+'年<br>屬'+info.zodiac+'・'+AGE_BASE_YEAR+' 年 '+info.age+' 歲</p>'+
-      '<p class="small dim" style="margin:8px 0 0;line-height:1.8">提醒：生肖以農曆年為準；若是國曆 1、2 月出生、還沒過農曆新年，生肖算前一年。</p>'+
+      '<p class="small dim" style="margin:8px 0 0;line-height:1.8">提醒：生肖以農曆年為準，年初出生未過農曆新年算前一年。</p>'+
       '<p style="margin:8px 0 0;line-height:1.8;font-size:18px">你的關係是「'+termLink(info.rel,null,"rel-"+info.rel)+'」：'+REL_SELF[info.rel]+'</p>'+
       '<p style="margin:8px 0 0"><button type="button" class="opt" data-action="zodiac" data-value="'+info.zodiac+'">看屬'+info.zodiac+'運勢</button></p>';
   }
@@ -9751,7 +9771,7 @@ function ageSectionHtml(){
       '<li>'+termLink("比和","比和（綠字）","rel-比和")+'：兩個字同一種性質。白話就是同類、合得來，平穩和氣。</li>'+
       '</ul></div>';
   }
-  html+='<p class="small dim" style="margin:12px 0 0">找你出生那一列，最右邊的關係字（生我、我生、我剋、剋我、比和）點一下，就有白話解釋。</p>'+
+  html+='<p class="small dim" style="margin:12px 0 0">點最右邊的關係字，有白話解釋。</p>'+
     '<div class="agetable" aria-label="百年歲數生肖對照表">'+
     '<div class="agehead" aria-hidden="true"><span>民國</span><span>屬</span><span>出生年的兩個字</span><span>歲數</span><span>兩個字關係</span></div>';
   for(var yy=AGE_BASE_YEAR;yy>=from;yy--){
@@ -9989,7 +10009,7 @@ function unavailSheetHtml(){
   var list=e.dates.slice().sort().map(function(d){var pp=parseYmd(d);return pp[1]+"/"+pp[2]+"（週"+WEEK[weekdayOf(d)]+"）";}).join("、");
   return '<div class="favsheet-bg"><div class="favsheet" role="dialog" aria-modal="true" aria-label="不能上班的日子">'+
     '<h2>'+esc(person.name)+'・'+y+' 年 '+m+' 月不能上班的日子</h2>'+
-    '<p class="dim" style="margin:4px 0 10px;font-size:17px">點日期選起來，自動排班會避開這些天（排休）。手動修正過的格子不會被改掉，之後仍可手動改回上班。</p>'+
+    '<p class="dim" style="margin:4px 0 10px;font-size:17px">點日期選起來，自動排班會避開（排休）；手動修正不會被改掉。</p>'+
     weekRowHtml()+
     '<div class="calgrid">'+grid+'</div>'+
     '<p style="margin:10px 0 0;font-size:17px">'+(list?'已選：<b>'+esc(list)+'</b>':'還沒有選不能上班的日子。')+'</p>'+
@@ -10017,7 +10037,7 @@ function onlyWorkSheetHtml(){
   var list=e.dates.slice().sort().map(function(d){return parseYmd(d)[2];}).join("、");
   return '<div class="favsheet-bg"><div class="favsheet" role="dialog" aria-modal="true" aria-label="只能上班的日子">'+
     '<h2>'+esc(person.name)+'・'+y+' 年 '+m+' 月只能上班的日子</h2>'+
-    '<p class="dim" style="margin:4px 0 10px;font-size:17px">直接點能上班的日子，班表只排勾起來的日子，沒勾的都不排（這個月不看休假方式與不能上班）。工作室休假與國定假日勾了也休。清除後回到原本休假方式。</p>'+
+    '<p class="dim" style="margin:4px 0 10px;font-size:17px">直接點能上班的日子，沒勾的不排；工作室休假與國定假日勾了也休。</p>'+
     weekRowHtml()+
     '<div class="calgrid">'+grid+'</div>'+
     '<p style="margin:10px 0 0;font-size:17px">'+(list?'已選上班：<b>'+esc(list)+'</b>（'+e.dates.length+' 天）':'還沒有選，儲存後照原本休假方式排。')+'</p>'+
@@ -10122,7 +10142,7 @@ function schedDaySheetHtml(){
     (isCompanyOff(date)?'<p class="small" style="color:var(--accent);font-weight:700">這天是工作室休假日，全員休。</p>':'')+
     '<p class="dim" style="margin:4px 0 8px;font-size:17px">點人員修正這天上班／休假／時間。</p>'+rows+
     schedFavManageHtml(date)+
-    '<label>這天的小記事（只有你看得到，匯出PDF/圖片不會出現；存檔會同步到收藏主旨，雙向通行）</label>'+
+    '<label>這天的小記事（只有你看得到）</label>'+
     '<textarea id="schedDayNote" rows="2" placeholder="例：下午送貨、記得叫貨" style="width:100%;font-size:17px;padding:10px;border-radius:10px;box-sizing:border-box">'+esc(state.schedNoteDraft!==null&&state.schedNoteDraft!==undefined?state.schedNoteDraft:dayNoteOf(date))+'</textarea>'+
     '<div class="btns"><button type="button" class="primary" data-action="sched-note-save" data-date="'+date+'">儲存記事</button>'+
     '<button type="button" class="ghost" data-action="sched-note-to-fav" data-date="'+date+'">轉到收藏</button>'+
@@ -10154,7 +10174,7 @@ function companyOffSheetHtml(){
   var list=e.dates.slice().sort().map(function(d){var pp=parseYmd(d);return pp[1]+"/"+pp[2]+"（週"+WEEK[weekdayOf(d)]+"）";}).join("、");
   return '<div class="favsheet-bg"><div class="favsheet" role="dialog" aria-modal="true" aria-label="工作室本月休假日">'+
     '<h2>工作室 '+y+' 年 '+m+' 月休假日</h2>'+
-    '<p class="dim" style="margin:4px 0 10px;font-size:17px">點日期選起來，自動排班全員避開這些天（全員休）。手動修正過的格子不會被改掉，之後仍可手動改回上班。跨月各自保存。</p>'+
+    '<p class="dim" style="margin:4px 0 10px;font-size:17px">點日期選起來，自動排班全員避開；手動修正不會被改掉。</p>'+
     weekRowHtml()+
     '<div class="calgrid">'+grid+'</div>'+
     '<p style="margin:10px 0 0;font-size:17px">'+(list?'已選：<b>'+esc(list)+'</b>':'還沒有選工作室休假日。')+'</p>'+
@@ -10349,7 +10369,7 @@ function companySectionHtml(y,m){
   var companyRow='<div class="companyrow"><b>工作室本月休假日：</b><span>'+esc(companyOffLabel(y,m))+'</span>'+
     '<button type="button" class="delbtn" data-action="company-off" style="margin-left:auto">設定</button></div>';
   return '<div><button type="button" data-action="toggle-sched-company" aria-expanded="'+companyOpen+'" aria-label="'+(companyOpen?"收合工作室休假日設定":"展開工作室休假日設定")+'" style="width:100%;text-align:left;font-size:21px;font-weight:800;padding:12px 16px;border:2px solid var(--border);border-radius:14px;background:var(--surface);color:inherit;cursor:pointer">工作室本月休假日'+(companyOpen?' ▴<span style="font-size:14px;font-weight:700;color:var(--dim);white-space:nowrap"> 點我收合</span>':" ▾")+(companyOpen?"":'<span style="display:block;font-size:14px;font-weight:700;color:var(--dim);margin-top:2px">'+y+'年'+m+'月：'+esc(companyOffLabel(y,m))+'・點我設定</span>')+'</button>'+
-    (companyOpen?'<div style="margin-top:10px">'+companyRow+'</div><p class="small dim" style="margin:0">這是目前選的月份（'+y+' 年 '+m+' 月）；要改其他月份，用上方「選擇月份」。工作室休假日自動排班全員避開；老闆手動叫員工來上班可以，自動重排不會蓋掉。</p>':"")+'</div>';
+    (companyOpen?'<div style="margin-top:10px">'+companyRow+'</div><p class="small dim" style="margin:0">自動排班全員避開；手動叫上班可以，自動重排不會蓋掉。</p>':"")+'</div>';
 }
 function peopleListHtml(y,m){
   var peopleOpen=!!state.schedPeopleOpen;
@@ -10367,7 +10387,7 @@ function peopleListHtml(y,m){
       (function(){var un=(person.unavailable||[]).filter(function(d){var pp=parseYmd(d);return pp[0]===y&&pp[1]===m;}).sort();
         return un.length?'<br><span class="warn" style="color:var(--accent);font-weight:700">'+m+' 月不能上班：'+un.map(function(d){return parseYmd(d)[2];}).join("、")+'</span>':"";})()+'</span></button>';
     }).join(""):'<p class="small dim" style="margin:0">還沒有員工，按旁邊「＋ 新增」加新員工。</p>')+
-    '<p class="small dim" style="margin:10px 0 0">點員工名字進去修正本月設定（時間、休假方式、不能上班／只能上班的日子、代表色）。員工不設上限，10 人以上也排得下，班表與匯出預覽會自動加高、縮列距全部顯示。</p>':"")+'</div>';
+    '<p class="small dim" style="margin:10px 0 0">點員工名字進去修正本月設定。員工不設上限，10 人以上也排得下。</p>':"")+'</div>';
 }
 function schedSettingsHtml(){
   if(!state.schedView||!state.schedView.y||!state.schedView.m){var tp=parseYmd(TODAY);state.schedView={y:tp[0],m:tp[1]};}
@@ -10387,12 +10407,12 @@ function scheduleHtml(){
       (f.id?'':'<p class="small dim" style="margin:0">不挑就自動分配一色。</p>');
     return '<section class="card"><button type="button" class="delbtn" data-action="sched-cancel-edit">‹ 返回員工清單</button>'+
       '<h2 style="margin:10px 0 4px">'+(f.id?esc(person?person.name:f.name)+'・修正本月設定':'新增員工')+'</h2>'+
-      '<p class="small dim" style="margin:0 0 12px">在這裡修正本月設定：這位員工的上班時間、休假方式等，存檔後立刻排入本月班表。</p>'+
+      '<p class="small dim" style="margin:0 0 12px">存檔後立刻排入本月班表。</p>'+
       '<div class="schedform">'+
       '<label>姓名<input type="text" id="schedName" placeholder="例：蔡" value="'+esc(f.name)+'"></label>'+
       '<div class="schedrow"><label>上班時間'+timeFieldHtml("上班時間",f.start,"person-start")+'</label>'+
       '<label>下班時間'+timeFieldHtml("下班時間",f.end,"person-end")+'</label></div>'+
-      '<p class="small dim" style="margin:0">按上班時間用時鐘選，選完「時」直接跳下班，分要改再按；班表只顯示整點，細節看打卡。</p>'+
+      '<p class="small dim" style="margin:0">選完上班「時」直接跳下班；班表只顯示整點。</p>'+
       '<p class="small" style="margin:2px 0;font-weight:700">國定假日與補假自動休假，不用設定，班表會直接寫假日名稱。</p>'+
       '<label>休假方式<select id="schedRest">'+[2,0].map(function(n){
         return '<option value="'+n+'"'+((f.restPerWeek===2?2:0)===n?" selected":"")+'>'+restLabel(n)+'</option>';}).join("")+'</select></label>'+
@@ -10409,7 +10429,7 @@ function scheduleHtml(){
       '<div class="notebtns"><button type="button" class="savebtn" data-action="sched-save-person" style="font-size:18px;padding:12px 24px;background:var(--accent);color:var(--on-accent);border-color:var(--accent)">'+(f.id?"儲存修改":"新增員工")+'</button>'+
       '<button type="button" data-action="sched-cancel-edit">取消</button>'+
       (f.id?'<button type="button" data-action="sched-del-person" data-value="'+esc(f.id)+'">刪除員工</button>':'')+'</div>'+
-      '<p class="small dim" style="margin:10px 0 0">員工固定模式會一直延用：姓名、時間、代表色、休假方式存好後，換月份自動排班直接套用，不用每月重輸入。只有「不能上班／只能上班的日子」和「工作室本月休假日」是每月輸入。</p>'+
+      noteToggle("toggle-sched-form-note",state.schedFormNoteOpen,"說明",'<p class="small dim" style="margin:8px 0 0">員工固定模式會一直延用：姓名、時間、代表色、休假方式存好後，換月份自動排班直接套用，不用每月重輸入。只有「不能上班／只能上班的日子」和「工作室本月休假日」是每月輸入。</p>')+
       '</div></section>';
   }
   var nowY=parseYmd(TODAY)[0],years=[];
@@ -10423,7 +10443,7 @@ function scheduleHtml(){
     '<select id="schedYear" data-change="sched-year" aria-label="選擇年份">'+years.map(function(yy){return '<option value="'+yy+'"'+(yy===y?" selected":"")+'>'+yy+' 年</option>';}).join("")+'</select>'+
     '<select id="schedMonth" data-change="sched-month" aria-label="選擇月份">'+[1,2,3,4,5,6,7,8,9,10,11,12].map(function(mm){return '<option value="'+mm+'"'+(mm===m?" selected":"")+'>'+mm+' 月</option>';}).join("")+'</select>'+
     '<button type="button" data-action="sched-next-month">下月 ›</button></div>'+
-    '<p class="small dim" style="margin:8px 0 0">選好月份再排班，班表、工作室休假、不能上班、記事、統計、PDF與圖片都會跟著這個月。</p></section>';
+    noteToggle("toggle-sched-month-note",state.schedMonthNoteOpen,"說明",'<p class="small dim" style="margin:8px 0 0">選好月份再排班，班表、工作室休假、不能上班、記事、統計、PDF與圖片都會跟著這個月。</p>')+'</section>';
   /* 工作室休假日與員工設定是排班項目，放在排班頁上方同一張卡（工作室上、員工下），
      都自己收合；不在「今天」頁 */
   if(!state.sched.people.length)
@@ -10476,7 +10496,7 @@ function render(){
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
     '<footer><button type="button" class="festtoggle" style="margin:0" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">'+(state.sourceOpen?"收合資料來源 ▴":"資料來源 ▾")+'</button>'+
     (state.sourceOpen?'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>':"")+
-    '<span class="ver">standalone39</span></footer>';
+    '<span class="ver">standalone40</span></footer>';
 }
 /* 捲回最上面：網頁預覽是內層容器在捲，window.scrollTo 捲不到，
    要連標題一起 scrollIntoView，存檔後才看得到排班頁上方的設定卡 */
@@ -10487,10 +10507,11 @@ function scrollPageTop(){
     while(el){if(el.scrollHeight>el.clientHeight)el.scrollTop=0;el=el.parentElement;}}
   go();requestAnimationFrame(go);
 }
-/* 習慣性收合：只要離開 APP（切到背景／關閉頁面）就自動收起工作室、員工設定與排班教學／說明 */
+/* 習慣性收合：只要離開 APP（切到背景／關閉頁面）就自動收起工作室、員工設定、排班教學／說明、
+   節日倒數與所有來源／說明（預設收合，點標題才展開），重新進來都是收合狀態 */
 function collapseSchedSettings(){
-  if(!state.schedPeopleOpen&&!state.schedCompanyOpen&&!state.schedHelpOpen&&!state.sourceOpen)return;
-  state.schedPeopleOpen=false;state.schedCompanyOpen=false;state.schedHelpOpen=false;state.sourceOpen=false;
+  if(!state.schedPeopleOpen&&!state.schedCompanyOpen&&!state.schedHelpOpen&&!state.sourceOpen&&!state.festOpen&&!state.marrySourceOpen&&!state.calNoteOpen&&!state.finderSourceOpen&&!state.zodiacNoteOpen&&!state.zodiacDetailSourceOpen&&!state.homeFavNoteOpen&&!state.favNoteOpen&&!state.notesNoteOpen&&!state.schedMonthNoteOpen&&!state.schedFormNoteOpen)return;
+  state.schedPeopleOpen=false;state.schedCompanyOpen=false;state.schedHelpOpen=false;state.sourceOpen=false;state.festOpen=false;state.marrySourceOpen=false;state.calNoteOpen=false;state.finderSourceOpen=false;state.zodiacNoteOpen=false;state.zodiacDetailSourceOpen=false;state.homeFavNoteOpen=false;state.favNoteOpen=false;state.notesNoteOpen=false;state.schedMonthNoteOpen=false;state.schedFormNoteOpen=false;
   if(!(state.schedForm&&state.schedForm.open)){
     var ni=document.getElementById("noteInput");if(ni)state.noteDraft=ni.value;
     render();
@@ -10502,12 +10523,12 @@ document.addEventListener("click",function(e){
   var btn=e.target.closest("[data-action]");
   if(!btn)return;
   var a=btn.getAttribute("data-action"),date=btn.getAttribute("data-date"),val=btn.getAttribute("data-value");
-  if(a==="tab"){state.tab=val;state.notice="";state.schedPeopleOpen=false;state.schedCompanyOpen=false;state.schedHelpOpen=false;state.sourceOpen=false;render();if(val==="schedule")scrollPageTop();}
-  else if(a==="select"){state.selected=date;render();}
-  else if(a==="pick"){state.selected=date;state.tab="today";state.notice="";render();scrollPageTop();}
-  else if(a==="prev-day"){state.selected=addDays(state.selected,-1);render();}
-  else if(a==="next-day"){state.selected=addDays(state.selected,1);render();}
-  else if(a==="go-today"){state.selected=TODAY;render();}
+  if(a==="tab"){state.tab=val;state.notice="";state.schedPeopleOpen=false;state.schedCompanyOpen=false;state.schedHelpOpen=false;state.sourceOpen=false;state.festOpen=false;state.marrySourceOpen=false;state.calNoteOpen=false;state.finderSourceOpen=false;state.zodiacNoteOpen=false;state.zodiacDetailSourceOpen=false;state.homeFavNoteOpen=false;state.favNoteOpen=false;state.notesNoteOpen=false;state.schedMonthNoteOpen=false;state.schedFormNoteOpen=false;render();if(val==="schedule")scrollPageTop();}
+  else if(a==="select"){state.selected=date;state.marrySourceOpen=false;render();}
+  else if(a==="pick"){state.selected=date;state.tab="today";state.notice="";state.festOpen=false;state.marrySourceOpen=false;render();scrollPageTop();}
+  else if(a==="prev-day"){state.selected=addDays(state.selected,-1);state.marrySourceOpen=false;render();}
+  else if(a==="next-day"){state.selected=addDays(state.selected,1);state.marrySourceOpen=false;render();}
+  else if(a==="go-today"){state.selected=TODAY;state.marrySourceOpen=false;render();}
   else if(a==="prev-month"||a==="next-month"){
     var dt=new Date(Date.UTC(state.calView.y,state.calView.m-1+(a==="next-month"?1:-1),1));
     state.calView={y:dt.getUTCFullYear(),m:dt.getUTCMonth()+1};render();
@@ -10563,9 +10584,19 @@ document.addEventListener("click",function(e){
   }
   else if(a==="toggle-sched-help"){state.schedHelpOpen=!state.schedHelpOpen;render();}
   else if(a==="toggle-source"){state.sourceOpen=!state.sourceOpen;render();}
+  else if(a==="toggle-marry-source"){state.marrySourceOpen=!state.marrySourceOpen;render();}
+  else if(a==="toggle-cal-note"){state.calNoteOpen=!state.calNoteOpen;render();}
+  else if(a==="toggle-finder-source"){state.finderSourceOpen=!state.finderSourceOpen;render();}
+  else if(a==="toggle-zodiac-note"){state.zodiacNoteOpen=!state.zodiacNoteOpen;render();}
+  else if(a==="toggle-zodiac-detail-source"){state.zodiacDetailSourceOpen=!state.zodiacDetailSourceOpen;render();}
+  else if(a==="toggle-home-fav-note"){state.homeFavNoteOpen=!state.homeFavNoteOpen;render();}
+  else if(a==="toggle-fav-note"){state.favNoteOpen=!state.favNoteOpen;render();}
+  else if(a==="toggle-notes-note"){state.notesNoteOpen=!state.notesNoteOpen;render();}
+  else if(a==="toggle-sched-month-note"){state.schedMonthNoteOpen=!state.schedMonthNoteOpen;render();}
+  else if(a==="toggle-sched-form-note"){state.schedFormNoteOpen=!state.schedFormNoteOpen;render();}
   else if(a==="toggle-sched-people"){state.schedPeopleOpen=!state.schedPeopleOpen;render();}
   else if(a==="toggle-sched-company"){state.schedCompanyOpen=!state.schedCompanyOpen;render();}
-  else if(a==="toggle-fest"){state.festOpen=!state.festOpen;render();}
+  else if(a==="toggle-fest"){var festWasOpen=state.festOpen;state.festOpen=!state.festOpen;render();if(festWasOpen)scrollPageTop();}
   else if(a==="toggle-dimujing"){state.dimujingOpen=!state.dimujingOpen;render();}
   else if(a==="toggle-liuhai"){state.liuHaiOpen=!state.liuHaiOpen;render();}
   else if(a==="toggle-reltable"){state.relTableOpen=!state.relTableOpen;render();}
@@ -10575,7 +10606,7 @@ document.addEventListener("click",function(e){
   else if(a==="term-explain"){state.termExplain=val;render();}
   else if(a==="term-close"){state.termExplain="";render();}
   else if(a==="toggle-car"){state.carOpen=!state.carOpen;render();}
-  else if(a==="zodiac"){state.zodiac=val;state.detailChunniuOpen=false;state.detailHaiOpen=false;state.detailRelOpen=false;render();}
+  else if(a==="zodiac"){state.zodiac=val;state.detailChunniuOpen=false;state.detailHaiOpen=false;state.detailRelOpen=false;state.zodiacDetailSourceOpen=false;render();}
   else if(a==="birth-year"){state.birthYear=val;state.birthMsg="";render();}
   else if(a==="toggle-rel-explain"){state.relExplainOpen=!state.relExplainOpen;render();}
   else if(a==="birth-lookup"){
@@ -10903,7 +10934,7 @@ document.addEventListener("click",function(e){
     }
     render();
   }
-  else if(a==="activity"){state.finder.activity=val;state.finder.searched=false;render();}
+  else if(a==="activity"){state.finder.activity=val;state.finder.searched=false;state.finderSourceOpen=false;render();}
   else if(a==="avoid"){
     var i=state.finder.avoid.indexOf(val);
     if(i>=0)state.finder.avoid.splice(i,1);else state.finder.avoid.push(val);
