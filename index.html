@@ -10361,20 +10361,20 @@ function companySectionHtml(y,m){
 function peopleListHtml(y,m){
   var peopleOpen=!!state.schedPeopleOpen;
   return '<div style="margin-top:10px"><div class="cal-head" style="gap:10px">'+
-    '<button type="button" data-action="toggle-sched-people" aria-expanded="'+peopleOpen+'" aria-label="'+(peopleOpen?"收合員工清單":"展開員工清單")+'" style="flex:1;min-width:0;text-align:left;font-size:21px;font-weight:800;padding:12px 16px;border:2px solid var(--border);border-radius:14px;background:var(--surface);color:inherit;cursor:pointer">員工（'+state.sched.people.length+'人）'+(peopleOpen?' ▴<span style="font-size:14px;font-weight:700;color:var(--dim);white-space:nowrap"> 點我收合</span>':" ▾")+(peopleOpen?"":'<span style="display:block;font-size:14px;font-weight:700;color:var(--dim);margin-top:2px">點我看員工、改本月設定</span>')+'</button>'+
+    '<button type="button" data-action="toggle-sched-people" aria-expanded="'+peopleOpen+'" aria-label="'+(peopleOpen?"收合員工清單":"展開員工清單")+'" style="flex:1;min-width:0;text-align:left;font-size:21px;font-weight:800;padding:12px 16px;border:2px solid var(--border);border-radius:14px;background:var(--surface);color:inherit;cursor:pointer">員工（'+state.sched.people.length+'人）'+(peopleOpen?' ▴<span style="font-size:14px;font-weight:700;color:var(--dim);white-space:nowrap"> 點我收合</span>':" ▾")+(peopleOpen?"":'<span style="display:block;font-size:14px;font-weight:700;color:var(--dim);margin-top:2px">點我看員工、改設定</span>')+'</button>'+
     '<button type="button" class="bigbtn" data-action="sched-new-person" style="margin:0;padding:10px 22px;width:auto;flex-shrink:0">＋ 新增</button></div>'+
     (peopleOpen?(state.sched.people.length?state.sched.people.map(function(person,idx){
-      return '<button type="button" class="personbtn" data-action="sched-edit-person" data-value="'+esc(person.id)+'" aria-label="'+esc(person.name)+'，點進員工設定">'+
+      return '<button type="button" class="personbtn" data-action="sched-edit-person" data-value="'+esc(person.id)+'" aria-label="'+esc(person.name)+'，點進修正本月設定">'+
       '<span class="pdot" style="background:'+personColor(person,idx).bg+'"></span><b>'+esc(person.name)+'</b><span>'+esc(hourLabel(person.start))+'-'+esc(hourLabel(person.end))+'</span>'+
-      '<span class="go">設定 ›</span>'+
+      '<span class="go">修正本月設定 ›</span>'+
       '<span class="meta">'+(person.restPerWeek===2?"週休二日（六日休）・國定假日休":"自行排休・國定假日休")+
-      (function(){var wd1=schedStats(person,y,m).workDays;return wd1===0?'<br><span class="warn" style="color:var(--accent);font-weight:700">⚠ '+m+' 月上班 0 天，班表不會出現：'+esc(schedZeroReason(person,y,m))+'。點進設定檢查。</span>':'・'+m+' 月上班 '+wd1+' 天';})()+
+      (function(){var wd1=schedStats(person,y,m).workDays;return wd1===0?'<br><span class="warn" style="color:var(--accent);font-weight:700">⚠ '+m+' 月上班 0 天，班表不會出現：'+esc(schedZeroReason(person,y,m))+'。點進修正本月設定檢查。</span>':'・'+m+' 月上班 '+wd1+' 天';})()+
       (function(){var ow=onlyWorkOfMonth(person,y,m);
         return ow.length?'<br><span style="color:var(--yi-tx,#2e7d32);font-weight:700">'+m+' 月只能上班：'+ow.map(function(d){return parseYmd(d)[2];}).join("、")+'</span>':"";})()+
       (function(){var un=(person.unavailable||[]).filter(function(d){var pp=parseYmd(d);return pp[0]===y&&pp[1]===m;}).sort();
         return un.length?'<br><span class="warn" style="color:var(--accent);font-weight:700">'+m+' 月不能上班：'+un.map(function(d){return parseYmd(d)[2];}).join("、")+'</span>':"";})()+'</span></button>';
     }).join(""):'<p class="small dim" style="margin:0">還沒有員工，按旁邊「＋ 新增」加新員工。</p>')+
-    '<p class="small dim" style="margin:10px 0 0">點員工名字進去設定（時間、休假方式、不能上班／只能上班的日子、代表色）。員工不設上限，10 人以上也排得下，班表與匯出預覽會自動加高、縮列距全部顯示。</p>':"")+'</div>';
+    '<p class="small dim" style="margin:10px 0 0">點員工名字進去修正本月設定（時間、休假方式、不能上班／只能上班的日子、代表色）。員工不設上限，10 人以上也排得下，班表與匯出預覽會自動加高、縮列距全部顯示。</p>':"")+'</div>';
 }
 function schedSettingsHtml(){
   if(!state.schedView||!state.schedView.y||!state.schedView.m){var tp=parseYmd(TODAY);state.schedView={y:tp[0],m:tp[1]};}
@@ -10393,8 +10393,8 @@ function scheduleHtml(){
       }).join("")+'</div>'+
       (f.id?'':'<p class="small dim" style="margin:0">不挑就自動分配一色。</p>');
     return '<section class="card"><button type="button" class="delbtn" data-action="sched-cancel-edit">‹ 返回員工清單</button>'+
-      '<h2 style="margin:10px 0 4px">'+(f.id?esc(person?person.name:f.name)+'・員工設定':'新增員工')+'</h2>'+
-      '<p class="small dim" style="margin:0 0 12px">在這裡設定這位員工的上班時間、休假方式等，存檔後立刻排入本月班表。</p>'+
+      '<h2 style="margin:10px 0 4px">'+(f.id?esc(person?person.name:f.name)+'・修正本月設定':'新增員工')+'</h2>'+
+      '<p class="small dim" style="margin:0 0 12px">在這裡修正本月設定：這位員工的上班時間、休假方式等，存檔後立刻排入本月班表。</p>'+
       '<div class="schedform">'+
       '<label>姓名<input type="text" id="schedName" placeholder="例：蔡" value="'+esc(f.name)+'"></label>'+
       '<div class="schedrow"><label>上班時間'+timeFieldHtml("上班時間",f.start,"person-start")+'</label>'+
@@ -10412,7 +10412,7 @@ function scheduleHtml(){
         '<p class="small" style="margin:2px 0">不能上班：<span class="'+(unList.length?'':'dim')+'" style="'+(unList.length?'color:var(--accent);font-weight:700':'')+'">'+(unList.length?unList.map(function(d){return parseYmd(d)[2];}).join("、"):'本月尚未設定')+'</span></p>'+
         '<p class="small" style="margin:2px 0">只能上班：<span class="'+(onlyWorkOfMonth(person,y,m).length?'':'dim')+'" style="'+(onlyWorkOfMonth(person,y,m).length?'color:var(--yi-tx,#2e7d32);font-weight:700':'')+'">'+(onlyWorkOfMonth(person,y,m).length?onlyWorkOfMonth(person,y,m).map(function(d){return parseYmd(d)[2];}).join("、"):'本月尚未設定，照休假方式排')+'</span></p>'+
         '<p class="small dim" style="margin:0">只上特定幾天的人用「只能上班」：直接勾能上的日子，沒勾的都不排。</p>'
-        :'<p class="small dim" style="margin:0">不能上班／只能上班的日子：新增後點這位員工進內頁設定。</p>')+
+        :'<p class="small dim" style="margin:0">不能上班／只能上班的日子：新增後點這位員工進內頁修正本月設定。</p>')+
       '<div class="notebtns"><button type="button" class="savebtn" data-action="sched-save-person" style="font-size:18px;padding:12px 24px;background:var(--accent);color:var(--on-accent);border-color:var(--accent)">'+(f.id?"儲存修改":"新增員工")+'</button>'+
       '<button type="button" data-action="sched-cancel-edit">取消</button>'+
       (f.id?'<button type="button" data-action="sched-del-person" data-value="'+esc(f.id)+'">刪除員工</button>':'')+'</div>'+
@@ -10481,7 +10481,7 @@ function render(){
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
     '<footer><button type="button" class="festtoggle" style="margin:0" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">'+(state.sourceOpen?"收合資料來源 ▴":"資料來源 ▾")+'</button>'+
     (state.sourceOpen?'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>':"")+
-    '<span class="ver">standalone34</span></footer>';
+    '<span class="ver">standalone35</span></footer>';
 }
 /* 捲回最上面：網頁預覽是內層容器在捲，window.scrollTo 捲不到，
    要連標題一起 scrollIntoView，存檔後才看得到排班頁上方的設定卡 */
@@ -10840,7 +10840,7 @@ document.addEventListener("click",function(e){
     var zeroNames=state.sched.people.filter(function(person){return schedStats(person,state.schedView.y,state.schedView.m).workDays===0;})
       .map(function(person){return person.name+"（"+schedZeroReason(person,state.schedView.y,state.schedView.m)+"）";});
     state.notice="已自動排好 "+state.schedView.y+" 年 "+state.schedView.m+" 月班表，可點格子手動修正。"+
-      (zeroNames.length?"⚠ 沒有排到班："+zeroNames.join("；")+"。點員工名字進設定檢查。":"");
+      (zeroNames.length?"⚠ 沒有排到班："+zeroNames.join("；")+"。點員工名字進修正本月設定檢查。":"");
     state.schedPeopleOpen=false;state.schedCompanyOpen=false;state.schedHelpOpen=false;render();
   }
   else if(a==="sched-cell"){
