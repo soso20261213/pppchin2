@@ -262,7 +262,7 @@ footer .ver{display:block;margin-top:6px;font-size:12px}
 /* 人多時自動縮列距：同日 6 人以上、9 人以上各縮一級，格子照樣長高，10 人以上全部顯示不截斷 */
 .schedcal.dense .chip{font-size:11.5px;min-height:19px;margin-top:1px;padding:0 1px}
 .schedcal.dense2 .chip{font-size:11px;min-height:17px;margin-top:1px;padding:0 1px;line-height:1.45}
-.schedcal .daynote{display:block;font-size:11px;line-height:1.35;letter-spacing:-.5px;text-align:center;color:var(--yi-tx);background:var(--yi-bg);border:1px dashed var(--gold);border-radius:5px;padding:2px 1px;margin-top:3px;word-break:break-all}
+.schedcal .daynote{display:block;font-size:11px;line-height:1.35;letter-spacing:-.5px;text-align:left;color:var(--yi-tx);background:var(--yi-bg);border:1px dashed var(--gold);border-radius:5px;padding:2px 1px;margin-top:3px;word-break:break-all}
 .schedcal .favnote{color:var(--accent);font-weight:700;border-style:solid}
 .fav-to-sched{width:100%;margin-top:10px;border:1px solid var(--gold);background:var(--yi-bg);color:var(--accent);border-radius:10px;padding:12px;font-size:18px;font-weight:700;min-height:48px}
 .schedcal .notebtn{position:absolute;left:1px;bottom:0;min-height:20px;font-size:11px;line-height:1;color:var(--dim);border-radius:6px;padding:2px 4px}
@@ -10759,7 +10759,7 @@ function render(){
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
     '<footer><button type="button" class="festtoggle" style="margin:0" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">'+(state.sourceOpen?"收合資料來源 ▴":"資料來源 ▾")+'</button>'+
     (state.sourceOpen?'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱，2025、2026、2028、2029、2030 年依公開資料與地支關係整理）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>':"")+
-    '<span class="ver">standalone55</span></footer>';
+    '<span class="ver">standalone56</span></footer>';
 }
 /* 捲回最上面：網頁預覽是內層容器在捲，window.scrollTo 捲不到，
    要連標題一起 scrollIntoView，存檔後才看得到排班頁上方的設定卡 */
