@@ -156,6 +156,9 @@ label.inline{display:inline-flex;align-items:center;gap:6px}
 .optrow{display:flex;flex-wrap:wrap;gap:6px}
 .opt{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:16px}
 .opt[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:700;border-color:var(--accent)}
+.yearrow{flex-wrap:nowrap}.yearrow .opt{flex:1 1 auto;min-width:0;padding:6px 4px;font-size:15px;white-space:nowrap;text-align:center}
+.yearnav{flex-wrap:nowrap}.yearnav .opt{flex:1 1 auto;min-width:0;padding:6px 4px;font-size:15px;white-space:nowrap;text-align:center}.yearnav b{white-space:nowrap;font-size:15px}
+.opt:disabled{opacity:.45}
 .daterow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .bigbtn{margin-top:20px;width:100%;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:18px;border-radius:12px;padding:12px}
 .result{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px}
@@ -163,7 +166,7 @@ label.inline{display:inline-flex;align-items:center;gap:6px}
 .result .main b{font-size:18px;display:block}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .tag{background:var(--yi-bg);color:var(--yi-tx);border-radius:999px;padding:2px 8px;font-size:14px}
-.tag.li{background:var(--accent);color:var(--on-accent);font-weight:700}
+.tag.li{background:var(--accent);color:var(--on-accent);font-weight:700}.tag.li .termlink{color:var(--on-accent)}
 .tag.chongbad{background:#000;color:#fff;font-weight:700}
 .tag.corr{background:var(--gold);color:#fff;font-weight:700}
 .tag.hol{background:var(--accent);color:var(--on-accent);font-weight:700}
@@ -193,7 +196,7 @@ textarea{width:100%;box-sizing:border-box;border:2px solid var(--input-border);b
 .notecard{border-top:1px solid var(--border);padding:12px 2px 4px;margin-top:12px}
 .notecard p{margin:0;font-size:18px;line-height:1.7;word-break:break-word}
 .empty{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;color:var(--dim);margin:0}
-.zgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.zbtn{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:14px 2px;font-size:20px;font-weight:700}.zbtn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.zpoints{margin:8px 0 0;padding-left:22px;line-height:1.75}.zpoints li{margin:4px 0}.zremedy{background:var(--hol-bg);border-radius:10px;padding:10px 12px;margin:10px 0 0;line-height:1.7}.festrow{display:flex;gap:8px;align-items:baseline;width:100%;text-align:left;background:var(--surface);border:0;border-top:1px solid var(--border);padding:10px 2px;font-size:18px}.festrow:first-of-type{border-top:0}.festrow .cd{margin-left:auto;font-weight:700;color:var(--accent);white-space:nowrap}.festhead{display:flex;align-items:center;gap:8px}.festhead h2{margin:0}.festtoggle{margin-left:auto;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 16px;font-size:16px;font-weight:700;color:var(--accent)}.carrow{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;padding:8px 0;border-top:1px solid var(--border)}.carrow .cd{margin-left:auto;font-weight:700;color:var(--accent)}.zmonth{display:flex;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid var(--border)}.zmonth b{width:52px;flex-shrink:0}.lvl{flex-shrink:0;border-radius:999px;padding:2px 12px;font-weight:700}.lvl.吉{background:var(--yi-bg);color:var(--yi-tx)}.lvl.平{background:var(--bg);color:var(--dim);border:1px solid var(--border)}.lvl.兇{background:var(--ji-bg);color:var(--ji-tx)}.ageform{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ageform input{flex:1;min-width:160px;font-size:20px;padding:12px;border:2px solid var(--accent);background:var(--yi-bg);border-radius:10px;color:var(--text);min-height:52px}.ageform input::placeholder{color:var(--yi-tx)}.ageform input:focus{outline:3px solid var(--gold);outline-offset:1px;background:var(--surface)}.ageform button{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:10px;padding:10px 20px;font-size:18px;font-weight:700}.ageresult{font-size:22px;font-weight:700;margin:12px 0 0;line-height:1.6}.agerowmain{grid-column:1/5;display:grid;grid-template-columns:48px 34px 1fr 56px;gap:5px;align-items:center;width:100%;text-align:left;padding:9px 0;background:none;border:0;font:inherit;color:inherit}.relcell{display:flex;align-items:center}.relcell .termlink{font-size:15px;white-space:nowrap;padding:6px 1px}.agerow[aria-pressed="true"] .termlink{color:var(--on-accent)}.ageexplainbtn{border:1px solid var(--accent);color:var(--accent);background:var(--surface);border-radius:999px;padding:5px 14px;font-size:16px;font-weight:700}.termlink{color:var(--accent);text-decoration:underline;text-underline-offset:3px;font:inherit;font-weight:700;padding:2px 1px;min-height:0;background:none;border:none}.relexplain{background:var(--hol-bg);border-radius:10px;padding:12px 14px;margin:12px 0 0;line-height:1.8;font-size:17px}.relexplain p{margin:0 0 8px}.relexplain p:last-child{margin:0}.relexplain ul{margin:0;padding-left:22px}.relexplain li{margin:3px 0}.rel-生我{color:#c62828}.rel-我生{color:#1565c0}.rel-我剋{color:#6a1b9a}.rel-剋我{color:#bf5b00}.rel-比和{color:#2e7d32}@media (prefers-color-scheme:dark){.rel-生我{color:#ef9a9a}.rel-我生{color:#90caf9}.rel-我剋{color:#ce93d8}.rel-剋我{color:#ffcc80}.rel-比和{color:#a5d6a7}}.agetable{max-height:460px;overflow-y:auto;border:1px solid var(--border);border-radius:12px;margin-top:12px}.agehead,.agerow{display:grid;grid-template-columns:48px 34px 1fr 56px 58px;gap:5px;align-items:center;width:100%;text-align:left;padding:9px 8px;font-size:16px}.agerow{padding-top:0;padding-bottom:0}.agehead{position:sticky;top:0;background:var(--yi-bg);color:var(--yi-tx);font-weight:700;font-size:15px;z-index:1}.agerow{background:var(--surface);border:0;border-top:1px solid var(--border)}.agerow[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:700}.agerow[aria-pressed="true"] .rel{color:var(--on-accent)}.agerow .roc{font-weight:700;font-size:18px}.agerow .gz{letter-spacing:.08em;white-space:nowrap}.agerow .age{font-weight:700;white-space:nowrap}.agerow .rel{font-weight:700;font-size:15px;white-space:nowrap}.dimujing .poem{font-size:20px;line-height:1.9;margin:10px 0 0}.dimujing .poem b{color:var(--accent)}.dimujing ul{margin:8px 0 0;padding-left:22px;line-height:1.8;font-size:18px}.dimujing li{margin:4px 0}
+.zodiac-detail{scroll-margin-top:calc(104px + env(safe-area-inset-top,0px))}.zgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.zbtn{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:14px 2px;font-size:20px;font-weight:700}.zbtn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.zpoints{margin:8px 0 0;padding-left:22px;line-height:1.75}.zpoints li{margin:4px 0}.zremedy{background:var(--hol-bg);border-radius:10px;padding:10px 12px;margin:10px 0 0;line-height:1.7}.festrow{display:flex;gap:8px;align-items:baseline;width:100%;text-align:left;background:var(--surface);border:0;border-top:1px solid var(--border);padding:10px 2px;font-size:18px}.festrow:first-of-type{border-top:0}.festrow .cd{margin-left:auto;font-weight:700;color:var(--accent);white-space:nowrap}.festhead{display:flex;align-items:center;gap:8px}.festhead h2{margin:0}.festtoggle{margin-left:auto;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 16px;font-size:16px;font-weight:700;color:var(--accent)}.carrow{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;padding:8px 0;border-top:1px solid var(--border)}.carrow .cd{margin-left:auto;font-weight:700;color:var(--accent)}.zmonth{display:flex;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid var(--border)}.zmonth b{width:52px;flex-shrink:0}.lvl{flex-shrink:0;border-radius:999px;padding:2px 12px;font-weight:700}.lvl.吉{background:var(--yi-bg);color:var(--yi-tx)}.lvl.平{background:var(--bg);color:var(--dim);border:1px solid var(--border)}.lvl.兇,.lvl.凶{background:var(--ji-bg);color:var(--ji-tx)}.ageform{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ageform input{flex:1;min-width:160px;font-size:20px;padding:12px;border:2px solid var(--accent);background:var(--yi-bg);border-radius:10px;color:var(--text);min-height:52px}.ageform input::placeholder{color:var(--yi-tx)}.ageform input:focus{outline:3px solid var(--gold);outline-offset:1px;background:var(--surface)}.ageform button{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:10px;padding:10px 20px;font-size:18px;font-weight:700}.ageresult{font-size:22px;font-weight:700;margin:12px 0 0;line-height:1.6}.agerowmain{grid-column:1/5;display:grid;grid-template-columns:48px 34px 1fr 56px;gap:5px;align-items:center;width:100%;text-align:left;padding:9px 0;background:none;border:0;font:inherit;color:inherit}.relcell{display:flex;align-items:center}.relcell .termlink{font-size:15px;white-space:nowrap;padding:6px 1px}.agerow[aria-pressed="true"] .termlink{color:var(--on-accent)}.ageexplainbtn{border:1px solid var(--accent);color:var(--accent);background:var(--surface);border-radius:999px;padding:5px 14px;font-size:16px;font-weight:700}.termlink{color:var(--accent);text-decoration:underline;text-underline-offset:3px;font:inherit;font-weight:700;padding:2px 1px;min-height:0;background:none;border:none}.relexplain{background:var(--hol-bg);border-radius:10px;padding:12px 14px;margin:12px 0 0;line-height:1.8;font-size:17px}.relexplain p{margin:0 0 8px}.relexplain p:last-child{margin:0}.relexplain ul{margin:0;padding-left:22px}.relexplain li{margin:3px 0}.rel-生我{color:#c62828}.rel-我生{color:#1565c0}.rel-我剋{color:#6a1b9a}.rel-剋我{color:#bf5b00}.rel-比和{color:#2e7d32}@media (prefers-color-scheme:dark){.rel-生我{color:#ef9a9a}.rel-我生{color:#90caf9}.rel-我剋{color:#ce93d8}.rel-剋我{color:#ffcc80}.rel-比和{color:#a5d6a7}}.agetable{max-height:460px;overflow-y:auto;border:1px solid var(--border);border-radius:12px;margin-top:12px}.agehead,.agerow{display:grid;grid-template-columns:48px 34px 1fr 56px 58px;gap:5px;align-items:center;width:100%;text-align:left;padding:9px 8px;font-size:16px}.agerow{padding-top:0;padding-bottom:0}.agehead{position:sticky;top:0;background:var(--yi-bg);color:var(--yi-tx);font-weight:700;font-size:15px;z-index:1}.agerow{background:var(--surface);border:0;border-top:1px solid var(--border)}.agerow[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:700}.agerow[aria-pressed="true"] .rel{color:var(--on-accent)}.agerow .roc{font-weight:700;font-size:18px}.agerow .gz{letter-spacing:.08em;white-space:nowrap}.agerow .age{font-weight:700;white-space:nowrap}.agerow .rel{font-weight:700;font-size:15px;white-space:nowrap}.dimujing .poem{font-size:20px;line-height:1.9;margin:10px 0 0}.dimujing .poem b{color:var(--accent)}.dimujing ul{margin:8px 0 0;padding-left:22px;line-height:1.8;font-size:18px}.dimujing li{margin:4px 0}
 .schedform{display:flex;flex-direction:column;gap:10px}
 .schedform label{font-size:17px;font-weight:700}
 .schedform input[type="text"],.schedform input[type="time"],.schedform input[type="number"],.schedform select{width:100%;font-size:19px;padding:10px;border:2px solid var(--input-border);background:var(--input-bg);border-radius:10px;min-height:48px}
@@ -303,6 +306,8 @@ footer .ver{display:block;margin-top:6px;font-size:12px}
   .time b{font-size:20px}
   .time span{font-size:14px}
   .opt{font-size:19px;padding:9px 16px}
+  .yearrow .opt{font-size:19px;padding:9px 16px}
+  .yearnav .opt{font-size:19px;padding:9px 16px}.yearnav b{font-size:19px}
   .bigbtn{font-size:22px;padding:16px}
   .result{padding:18px}
   .result .main b{font-size:22px}
@@ -319,6 +324,7 @@ footer .ver{display:block;margin-top:6px;font-size:12px}
   .favsheet{max-width:760px;border-radius:20px;margin-bottom:24px}
   .exportpreview{max-width:760px}
   .festbar{top:calc(138px + env(safe-area-inset-top,0px))}
+  .zodiac-detail{scroll-margin-top:calc(148px + env(safe-area-inset-top,0px))}
   footer{font-size:16px}
 }
 @page{size:A4 portrait;margin:8mm}
@@ -9156,7 +9162,7 @@ function loadNotes(){
 function saveNotes(){try{localStorage.setItem(NOTES_KEY,JSON.stringify(state.notes));}catch(e){}}
 var TODAY=todayStr();
 var state={
-  tab:"today",selected:TODAY,notice:"",bride:"",groom:"",zodiac:"",birthYear:"",birthMsg:"",festOpen:false,dimujingOpen:false,carOpen:false,ageOpen:false,relExplainOpen:false,liuHaiOpen:false,relTableOpen:false,detailChunniuOpen:false,detailHaiOpen:false,detailRelOpen:false,schedHelpOpen:false,schedPeopleOpen:false,schedCompanyOpen:false,sourceOpen:false,marrySourceOpen:false,calNoteOpen:false,finderSourceOpen:false,zodiacNoteOpen:false,zodiacDetailSourceOpen:false,homeFavNoteOpen:false,favNoteOpen:false,favYiJiOpen:{},notesNoteOpen:false,schedMonthNoteOpen:false,schedFormNoteOpen:false,termExplain:"",
+  tab:"today",selected:TODAY,notice:"",bride:"",groom:"",zodiac:"",zodiacYear:2027,birthYear:"",birthMsg:"",festOpen:false,dimujingOpen:false,carOpen:false,ageOpen:false,relExplainOpen:false,liuHaiOpen:false,relTableOpen:false,detailChunniuOpen:false,detailHaiOpen:false,detailRelOpen:false,schedHelpOpen:false,schedPeopleOpen:false,schedCompanyOpen:false,sourceOpen:false,marrySourceOpen:false,calNoteOpen:false,finderSourceOpen:false,zodiacNoteOpen:false,zodiacDetailSourceOpen:false,homeFavNoteOpen:false,favNoteOpen:false,favYiJiOpen:{},notesNoteOpen:false,schedMonthNoteOpen:false,schedFormNoteOpen:false,termExplain:"",
   favs:loadFavs(),notes:loadNotes(),noteDraft:"",editingNoteId:"",pendingFav:null,sched:loadSched(),schedView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),schedEdit:null,unavailEdit:null,onlyWorkEdit:null,timePick:null,schedForm:{id:"",name:"",start:"10:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null},
   exportPreview:null,calView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),
   finder:{activity:"嫁娶",start:TODAY,end:addDays(TODAY,180),avoid:[],holiday:"any",searched:false}
@@ -9673,17 +9679,113 @@ function relMergedHtml(){
     SANXING.map(function(x){return '<li><b>'+termLink(x.name.replace("之刑",""),x.name)+'（'+esc(x.pair)+'）</b>：'+linkTerms(x.meaning)+'</li>';}).join("")+
     '<li>順便解釋兩個詞：「相生」就是互相幫忙，像水澆樹木、樹木長大；「相剋」就是互相管制，像水澆熄火。古人就是用這種幫忙和管制的關係，來排生肖合不合。傳統說法，僅供參考，不用自己嚇自己。</li></ol></section>';
 }
+/* 2025-2028 生肖運勢（2026-12-17 使用者：「按屬狗運勢沒有連結到,你可以直接連結最新的運勢,但若可以2025-2028都進去是更好」）
+   2027 依崇星堂黃正版（ZODIAC_2027）；2025、2026、2028 依公開農民曆／命理資料的犯太歲關係與十二生肖重點摘要改寫，
+   每月提醒依生肖與農曆月份地支的合、沖、刑、害、破關係推算，來源層級在畫面資料來源註明，不冒充通書原文。 */
+var ZODIAC_YEARS={
+2025:{label:"乙巳蛇年",animal:"蛇",source:"2025 年依公開資料整理：犯太歲為蛇（值）、豬（沖）、虎（刑、害）、猴（刑、破）；十二生肖重點參考商周、女人我最大湯鎮瑋、蘇民峰等公開說法摘要改寫，每月提醒依生肖與農曆月份地支關係推算，僅供參考。",data:{
+"鼠":{level:"吉星拱照・好壞參半",summary:"貴人助力、專業有突破，逢凶化吉；但工作壓力與額外開銷增加。",points:["整體：吉星拱照，運勢平穩偏順，貴人相助，專業領域容易有突破。","事業財運：工作機會多，但責任與壓力也大；額外開銷增加，錢財要先規劃。","感情家庭：感情中游，穩定伴侶較和諧；單身多暗戀機會，不宜急進。","注意事項：忙碌中顧好作息，財務糾紛與借貸要避開。"],remedy:"保持靈活、低調守分，錢財看緊；多行善積德，貴人運更穩。"},
+"牛":{level:"靠自己・遠方貴人",summary:"缺乏大吉星，升遷感情須主動；遠方貴人有助，留意情緒與健康。",points:["整體：運勢靠自己打拚，太歲遙合，遠方貴人與外地合作有幫助。","事業財運：升遷與機會要主動爭取，與外地合作較有利；財運平穩守成。","感情家庭：桃花多異地緣分，維持不易；容易感到孤獨，家人多溝通。","注意事項：情緒健康要留意，適時抒發壓力，防亞健康狀態。"],remedy:"主動出擊但不躁進，多接觸外地貴人；顧好情緒與作息。"},
+"虎":{level:"刑太歲＋害太歲・安太歲",summary:"雙重犯太歲，易遇小人是非、職場不公，忌盲目投資與借貸作保。",points:["整體：刑、害太歲雙重，運勢容易突然被破壞，人際是最大罩門。","事業財運：職場易有不公與小人，事業發展不順；忌盲目投資、借貸與作保。","感情家庭：家庭關係易不睦，容易被朋友誤解或出賣，說話留三分。","注意事項：情緒壓力大，防口舌是非與親友牽累破財。"],remedy:"宜安太歲；拒絕借貸作保，低調行事、忍讓謙和，重要合作白紙黑字。"},
+"兔":{level:"機運增強・好運豐收",summary:"職場易獲升職機會，財富增長加快，感情和諧、健康狀態佳。",points:["整體：機運增強，運勢上揚，做事較順。","事業財運：升職加薪機會多，財運增長，適合積極爭取。","感情家庭：感情和諧，人際順暢，家庭氣氛佳。","注意事項：順境中仍防得意忘形，錢財與健康保持節制。"],remedy:"把握機會積極進取，同時守分守財，不驕不躁。"},
+"龍":{level:"運勢旺盛・天喜照耀",summary:"受人賞識、人際極佳，易有加薪與穩定正緣，喜事可期。",points:["整體：天喜星照耀，運勢旺盛，人緣與貴人運佳。","事業財運：受上司賞識，加薪升遷機會多，財運順。","感情家庭：正緣穩定，喜事臨門，家庭和樂。","注意事項：防桃花與應酬過多，感情錢財界線分明。"],remedy:"善用人緣與貴人，喜事可辦；守財守分，防樂極生悲。"},
+"蛇":{level:"值太歲（本命年）・安太歲",summary:"本命年運勢不穩定、計畫易受阻，宜靜不宜動，防健康與財務耗損。",points:["整體：值太歲本命年，運勢低迷停滯，忙碌但回報不成正比，小人多。","事業財運：事業遇瓶頸，財務耗損，忌衝動決策與大變動。","感情家庭：情緒起伏大，人際易有糾紛，家人多包容。","注意事項：健康亮紅燈風險，防受騙損失，作息規律。"],remedy:"宜安太歲；韜光養晦、保守行事，一喜擋三災，重大決定多想兩天。"},
+"馬":{level:"貴人運旺盛",summary:"各方助力多，思維創意迸發，投資與感情皆有良好牽線。",points:["整體：運勢如虹，貴人、人緣、人氣同步升級。","事業財運：事業有突破，投資有牽線，但仍要評估風險。","感情家庭：桃花人緣旺，感情機會多，防霧水桃花。","注意事項：拿出自信也要誠心聽別人意見，防得意忘形。"],remedy:"誠心待人、樂於助人，氣場更旺；感情界線分明。"},
+"羊":{level:"運勢平穩中庸",summary:"無大起大落，下半年逐漸走高；健康防舊疾，忌探病問喪。",points:["整體：平穩中庸，靠自身力量，遠方貴人有助。","事業財運：穩步前進，下半年運勢走高，財運漸佳。","感情家庭：感情平穩，家庭和氣，少管閒事。","注意事項：舊疾易復發，忌探病問喪，顧好身體。"],remedy:"穩紮穩打、學會取捨，下半年把握機會；定期檢查身體。"},
+"猴":{level:"刑太歲＋破太歲・安太歲",summary:"是非糾紛多，易有官司合約問題；女性貴人有助，簽約特別謹慎。",points:["整體：刑、破太歲，運勢波折起伏，簡單事易被小人複雜化。","事業財運：防派系鬥爭、投資失利，合約文件反覆核對。","感情家庭：防背叛與三角關係，情緒管理重要。","注意事項：健康防跌倒意外，官司是非要避開。"],remedy:"宜安太歲；謹慎投資、少插手閒事，多尋求女性貴人協助。"},
+"雞":{level:"三合太歲・先凶後吉",summary:"上半年較弱、下半年大逆轉，地位提升、合作順利，穩步上揚。",points:["整體：三合太歲，上半年缺乏自信較弱，下半年漸入佳境。","事業財運：權力地位提升，合作順利，事業飛躍但防小人。","感情家庭：人際逐漸順暢，感情穩定成長。","注意事項：防拖延與討好別人失去自我，勇敢面對新挑戰。"],remedy:"上半年沉潛蓄力，下半年積極進取；防小人、守財。"},
+"狗":{level:"紅鸞高照・桃花財運旺",summary:"年度運勢強，桃花人緣極旺，財運與幸福感雙收穫。",points:["整體：紅鸞星動，運勢旺盛，幸福感強。","事業財運：財運佳，工作順遂，貴人相助。","感情家庭：桃花極旺，脫單機會高，家庭和樂。","注意事項：防飄飄然得意忘形，感情錢財保持清醒。"],remedy:"把握桃花與財運，待人真誠；守財守分，防樂極生悲。"},
+"豬":{level:"沖太歲・安太歲",summary:"變動劇烈，突發變故多，易面臨工作轉換或感情變化，注意交通財務。",points:["整體：沖太歲，運勢差、變化大，主動求變比被動好。","事業財運：工作財運不佳，嚴控支出，防破財耗損。","感情家庭：感情易有變化，家人相處多忍讓。","注意事項：交通安全與血光意外要特別小心。"],remedy:"宜安太歲；主動調整求變，減少高風險活動，錢財看緊。"}
+}},
+2026:{label:"丙午馬年",animal:"馬",source:"2026 年依公開資料整理：犯太歲為馬（值、刑）、鼠（沖）、牛（害）、兔（破），雞有偏沖說法；十二生肖重點參考 TVBS、食尚玩家等公開說法摘要改寫，每月提醒依生肖與農曆月份地支關係推算，僅供參考。",data:{
+"鼠":{level:"沖太歲・安太歲",summary:"正沖太歲變動大，破財詐騙與口舌風險升高，衝動決策要避開。",points:["整體：沖太歲，位置與方向易變，動盪之年宜守不宜攻。","事業財運：破財風險高，防詐騙與衝動投資，合約看清楚。","感情家庭：口舌是非多，家人溝通多忍讓。","注意事項：心血管、情緒與眼疾留意，防血光意外。"],remedy:"宜安太歲、點光明燈；放慢腳步、降低風險，重大決定多想兩天。"},
+"牛":{level:"害太歲・安太歲",summary:"小人暗箭、人際緊張，合作合約易生變；但火生土，貴人與壓力並存。",points:["整體：害太歲，隱性摩擦多，細節耗神。","事業財運：貴人伴隨壓力，事業有機會，但合作合約易生變數。","感情家庭：人際關係緊張，防誤會與暗中損耗。","注意事項：腸胃與情緒健康留意，防破財。"],remedy:"宜安太歲；合作白紙黑字，重要事當面講清楚，守財。"},
+"虎":{level:"半合太歲・助力之年",summary:"寅午半合勢能足，推進力強；自力更生耕耘才收穫，收益與風險並存。",points:["整體：合太歲，摩擦少、助力易顯現，勢頭起於開端。","事業財運：推進力強，但要自己拚，收益與風險並存，防破財。","感情家庭：人際順暢，感情穩定，家人支持。","注意事項：火旺之年防急躁衝動，顧好身體。"],remedy:"把握助力積極耕耘，不躁進；守財防風險。"},
+"兔":{level:"破太歲・安太歲",summary:"計畫易斷、節奏被打散，投資理財易破財，擔保與金錢糾紛要避開。",points:["整體：破太歲，計畫中途易被打斷，細節出岔。","事業財運：金錢糾紛風險高，忌擔保與盲目投資。","感情家庭：人際合作易破裂，感情需謹慎，防爛桃花。","注意事項：重要計畫預留備案，文件合約核對清楚。"],remedy:"宜安太歲；錢財看緊、不作保，計畫留彈性。"},
+"龍":{level:"吉星高照・正偏財佳",summary:"正偏財旺、貴人鋪路，運勢偏穩；情緒壓力與破財風險要留意。",points:["整體：無沖無合，濕土調火，基調偏穩，能緩燥氣。","事業財運：正偏財佳，貴人相助，事業財運順。","感情家庭：人際平穩，家庭和氣。","注意事項：情緒壓力明顯，防破財與急躁。"],remedy:"善用貴人與財運，守財守分；情緒管理、作息規律。"},
+"蛇":{level:"穩步上升・運勢回暖",summary:"貴人與機會之年，事業運回暖；巳午同氣火更旺，宜降溫控節奏。",points:["整體：平中帶旺，運勢回暖，貴人機會多。","事業財運：事業運突出，財運漸佳，適合推進計畫。","感情家庭：感情穩定，人際順暢。","注意事項：火氣旺防急躁上火，留餘量、顧健康。"],remedy:"把握機會穩步上升，控節奏、降火氣，不貪不躁。"},
+"馬":{level:"值太歲＋刑太歲（本命年）・安太歲",summary:"本命年起伏最大，火氣疊加內耗大，防交通意外、健康與情緒波動。",points:["整體：值兼刑太歲，大起大落，內在消耗大，宜守不宜攻。","事業財運：變動多，破財風險高，重大決定保守。","感情家庭：情緒波動影響家人相處，多忍讓溝通。","注意事項：交通意外與健康警訊特別留意。"],remedy:"宜安太歲；放慢腳步、行善積德，行車小心，忌衝動。"},
+"羊":{level:"六合太歲・歲月靜好",summary:"午未六合，人緣和順、協作順暢；人際旺但財需守。",points:["整體：合太歲，人緣是最實在的資源，運勢平順。","事業財運：協作順暢，事業有助力；財運要守，防破財。","感情家庭：感情人際佳，家庭和樂。","注意事項：防應酬開銷與人情牽制，錢財界線分明。"],remedy:"善用人緣協作，守財守分，喜事可辦。"},
+"猴":{level:"乘勢而上・靈活應變",summary:"機遇之年靈活應變；金受火克承壓，情緒與破耗要留意。",points:["整體：無沖合基調平，承壓之年耐性吃緊，靈活者勝。","事業財運：乘勢而上，機會在變動中；防破耗破財。","感情家庭：人際需耐心，防誤會摩擦。","注意事項：情緒壓力大，顧好作息健康。"],remedy:"靈活應變、守財防耗，情緒管理，重要事留備案。"},
+"雞":{level:"偏沖說法・考驗重重",summary:"口舌是非增加，職場壓力大，文件合約防疏漏；桃花曝光也高。",points:["整體：有偏沖、刑害說法，考驗較多，宜低調謹慎。","事業財運：職場壓力大，文件合約反覆核對，防破財。","感情家庭：桃花旺但壓力大，感情界線分明。","注意事項：口舌是非與情緒壓力留意。"],remedy:"謹言慎行、合約看清楚；可安太歲求心安，守財守分。"},
+"狗":{level:"三合助力・平穩安定",summary:"午戌半合收束整合，善後得力，運勢平穩；是非風險仍要留意。",points:["整體：合太歲，摩擦少，整合收尾能力強。","事業財運：事業平穩，財運佳，適合收尾與整合。","感情家庭：家庭和樂，人際順暢。","注意事項：是非與風險並存，少管閒事防口舌。"],remedy:"把握三合助力整合收尾，守財防是非。"},
+"豬":{level:"吉星庇佑・順風順水",summary:"暗中相助、運勢順，桃花暗動；防爛桃花與人情牽制。",points:["整體：基調平偏順，暗合相助，順風順水。","事業財運：吉星庇佑，事業財運順，貴人暗助。","感情家庭：桃花暗動，感情機會多，防爛桃花。","注意事項：防暗中牽制與應酬開銷，界線分明。"],remedy:"順勢而為、守財守分，感情清醒不貪。"}
+}},
+2028:{label:"戊申猴年",animal:"猴",source:"2028 年依公開資料整理：犯太歲為猴（值）、虎（沖、刑）、蛇（刑、破，兼六合）、豬（害）；十二生肖重點依地支關係與公開流年說法摘要改寫，每月提醒依生肖與農曆月份地支關係推算，僅供參考。",data:{
+"鼠":{level:"三合太歲",summary:"申子半合水局，團隊合力、實質進展，適合拆分長期計畫推進。",points:["整體：三合太歲，聚攏合力，運勢順暢。","事業財運：團隊合作有利，長期計畫拆成節點推進，財運漸佳。","感情家庭：人際和諧，家人支持。","注意事項：分工與退出條件提前寫清楚，防顧慮偏多。"],remedy:"借力合作、守財守分，把握三合助力。"},
+"牛":{level:"平太歲・天喜照臨",summary:"無明顯刑沖，鞏固既有節奏；天喜主喜慶，暗耗要留意。",points:["整體：平穩踏實，適合收尾去年未完之事。","事業財運：鞏固既有節奏，財運平穩，不必為變而變。","感情家庭：喜慶可期，家庭和樂。","注意事項：防暗中耗損與固執，錢財看緊。"],remedy:"穩紮穩打、收尾鞏固，行善積德。"},
+"虎":{level:"沖太歲＋刑太歲・安太歲",summary:"沖刑並見，環境崗位易變動，防官非合約糾紛與交通意外。",points:["整體：沖刑太歲，變動激烈，宜動不宜僵守，但要防恩反成怨。","事業財運：崗位環境易變，合約糾紛與破財風險高。","感情家庭：理念對撞易吵架，溝通留二次確認。","注意事項：交通意外與官非特別留意，忌衝動拍板。"],remedy:"宜安太歲；變動拆成小步驟，重要溝通留文字，行車小心。"},
+"兔":{level:"平太歲・暗合貴人",summary:"無明顯刑沖，暗處得貴人相助，適合鞏固節奏、收尾舊事。",points:["整體：平穩溫和，暗合貴人相助。","事業財運：鞏固既有節奏，財運平穩，收尾有利。","感情家庭：感情溫和，防過度退讓委屈自己。","注意事項：重要事不要只靠暗助，白紙黑字寫清楚。"],remedy:"穩步收尾、善用貴人，守財守分。"},
+"龍":{level:"三合太歲",summary:"申子辰三合，長遠呼應、團隊合力，適合長線布局。",points:["整體：三合太歲，運勢順暢，長遠呼應。","事業財運：團隊合作與長線布局有利，財運漸佳。","感情家庭：人際和諧，家庭支持。","注意事項：三支齊才成局，合作條件寫清楚防落空。"],remedy:"長線布局、合作共贏，守財不躁進。"},
+"蛇":{level:"六合兼刑破・安太歲",summary:"六合有機緣依傍，但刑破同臨，人情牽制與細節摩擦要防。",points:["整體：合而不化伴刑破，吉凶參半，協作有機緣。","事業財運：適合談合作辦手續，但計畫易臨門受阻，防財物受損。","感情家庭：人情牽制多，感情界線與開銷設上限。","注意事項：細節摩擦與合約糾紛留意。"],remedy:"宜安太歲；合作推進但邊界清楚，人情開銷設上限。"},
+"馬":{level:"平太歲・關心長輩",summary:"無明顯刑沖，運勢平穩；家中長輩健康多照看。",points:["整體：平穩踏實，照步調前進。","事業財運：事業財運平穩，守成為上。","感情家庭：多關心長輩健康，家人相處和氣。","注意事項：防孤單情緒與急躁，顧好作息。"],remedy:"穩步前進、孝親顧家，定期檢查身體。"},
+"羊":{level:"平太歲・紅鸞照臨",summary:"紅鸞主婚嫁喜慶，運勢平穩；防劫煞孤辰的暗耗與孤單。",points:["整體：平穩偏喜，婚嫁喜慶可期。","事業財運：財運平穩，守財防暗耗。","感情家庭：感情機會佳，家庭和樂。","注意事項：防孤單情緒與錢財被劫耗，看緊財物。"],remedy:"喜事可辦、守財守分，多與家人朋友往來。"},
+"猴":{level:"值太歲（本命年）・安太歲",summary:"本命年壓力大、思緒易混亂，宜整理節奏，少做臨時大決定。",points:["整體：值太歲，職責加碼、自我審視，浮躁要戒。","事業財運：專注打磨核心能力，財務保守，合約核對。","感情家庭：情緒壓力影響相處，多溝通忍讓。","注意事項：健康檢查與家庭安排先做好，防意外。"],remedy:"宜安太歲；把本命年當整理年，低調守分、行善積德。"},
+"雞":{level:"平太歲・同氣相求",summary:"申酉戌同氣，執行力增強，社交活躍，運勢平穩偏順。",points:["整體：平穩順暢，執行力強。","事業財運：做事有效率，財運平穩漸佳。","感情家庭：社交活躍，人際順暢。","注意事項：防口舌與過勞，顧好健康。"],remedy:"把握執行力推進計畫，守財防口舌。"},
+"狗":{level:"平太歲・同氣整合",summary:"同氣相求、執行整合力強，運勢平穩，適合收尾整合。",points:["整體：平穩安定，整合善後得力。","事業財運：事業財運平穩，收尾整合有利。","感情家庭：家庭和樂，人際順暢。","注意事項：少管閒事防口舌，顧好身體。"],remedy:"整合收尾、守財守分，行善積德。"},
+"豬":{level:"害太歲・安太歲",summary:"申亥相害，易有誤會傳話與隱性損耗，權責透明最重要。",points:["整體：害太歲，暗中阻隔、預期落差，宜謹慎。","事業財運：防小人嫉妒背後中傷，契約多核對，防破財。","感情家庭：傳話誤會易消耗感情，重要事當面說。","注意事項：不替人做沒把握的承諾，防親友牽連。"],remedy:"宜安太歲；重要事項留文字、權責分明，廣結善緣。"}
+}}
+};
+var MONTH_BRANCHES=["寅","卯","辰","巳","午","未","申","酉","戌","亥","子","丑"];
+function monthFortune(sel){
+  var ai=ZODIAC.indexOf(sel);
+  var sanhe=[[0,4,8],[1,5,9],[2,6,10],[3,7,11]];
+  var hai=[[0,7],[1,6],[2,5],[3,4],[8,11],[9,10]];
+  var po=[[0,9],[1,4],[2,11],[3,6],[5,8],[7,10]];
+  var xing=[[2,5,8],[0,3],[1,7,10]];
+  function inPair(list,a,b){return list.some(function(p){return (p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a);});}
+  function inGroup(list,a,b){return list.some(function(g){return g.indexOf(a)>=0&&g.indexOf(b)>=0;});}
+  return MONTH_BRANCHES.map(function(br,i){
+    var bi=ZODIAC.indexOf(ZODIAC[["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"].indexOf(br)]);
+    var level="平",summary="平穩照步調，顧好作息與錢財";
+    if(bi===ai){level="平";summary="本命月，低調守分、顧好健康"; }
+    else if(Math.abs(ai-bi)===6){level="凶";summary="與月令相沖，變動多，行車簽約保守";}
+    else if((ai+bi===1||ai+bi===13)&&(inGroup(xing,ai,bi)||inPair(po,ai,bi))){level="平";summary="與月令合中帶刑破，有助力但細節摩擦，重要事講清楚";}
+    else if(ai+bi===1||ai+bi===13||inGroup(sanhe,ai,bi)){level="吉";summary="與月令相合，貴人人際順，適合推進計畫";}
+    else if(inPair(hai,ai,bi)){level="凶";summary="易有誤會摩擦，重要事講清楚";}
+    else if(inGroup(xing,ai,bi)){level="凶";summary="易是非鑽牛角尖，退一步海闊天空";}
+    else if(inPair(po,ai,bi)){level="凶";summary="計畫易被打斷，預留備案防破財";}
+    return {month:i+1,level:level,summary:summary};
+  });
+}
+function zodiacDataFor(year,sel){
+  if(!sel)return null;
+  if(year===2027)return ZODIAC_2027[sel]||null;
+  var y=ZODIAC_YEARS[year];
+  return y?y.data[sel]||null:null;
+}
+function scrollToZodiacDetail(){
+  function go(){var el=document.getElementById("zodiac-detail");if(el)el.scrollIntoView({block:"start"});}
+  requestAnimationFrame(go);setTimeout(go,60);
+}
 function zodiacHtml(){
-  var sel=state.zodiac,z=sel?ZODIAC_2027[sel]:null;
-  var html='<section class="card zodiac-main" aria-label="生肖運勢"><h2 style="margin:0 0 4px">2027 年生肖運勢</h2>'+
-    noteToggle("toggle-zodiac-note",state.zodiacNoteOpen,"說明",'<p class="dim" style="margin:8px 0 0">點你的生肖，看你 2027 年整年和每個月的運勢好不好、要注意什麼。「流年」就是今年的運勢，「吉」是比較順、「兇」是要多小心。資料依崇星堂黃正老師 2027 年農民曆整理。</p>')+'<div class="zgrid" style="margin-top:12px">'+
-    ZODIAC.map(function(s){return '<button type="button" class="zbtn" data-action="zodiac" data-value="'+s+'" aria-pressed="'+(sel===s)+'" aria-label="看屬'+s+'運勢">屬'+s+'</button>';}).join("")+'</div></section>';
+  var year=state.zodiacYear||2027,sel=state.zodiac,z=zodiacDataFor(year,sel);
+  var meta=year===2027?{label:"丁未羊年",animal:"羊",source:"依崇星堂黃正老師2027年農民曆生肖運勢摘要整理，僅供參考。"}:ZODIAC_YEARS[year];
+  var html='<section class="card zodiac-main" aria-label="生肖運勢"><h2 style="margin:0 0 4px">'+year+' 年生肖運勢</h2>'+
+    '<div class="optrow yearrow" style="margin:10px 0" role="group" aria-label="選擇運勢年份">'+[2025,2026,2027,2028].map(function(y){return '<button type="button" class="opt" data-action="zodiac-year" data-value="'+y+'" aria-pressed="'+(year===y)+'" aria-label="看'+y+'年生肖運勢">'+y+' 年'+(y===2027?"（最新）":"")+'</button>';}).join("")+'</div>'+
+    noteToggle("toggle-zodiac-note",state.zodiacNoteOpen,"說明",'<p class="dim" style="margin:8px 0 0">先選年份，再點你的生肖，看整年和每個月的運勢好不好、要注意什麼。「流年」就是那一年的運勢，「吉」是比較順、「凶」是要多小心。2027 年是最新一版，依崇星堂黃正老師農民曆整理；2025、2026、2028 年依公開資料與地支關係整理。</p>')+'<div class="zgrid" style="margin-top:12px">'+
+    ZODIAC.map(function(s2){return '<button type="button" class="zbtn" data-action="zodiac" data-value="'+s2+'" aria-pressed="'+(sel===s2)+'" aria-label="看屬'+s2+year+'年運勢">屬'+s2+'</button>';}).join("")+'</div></section>';
   if(z){
-    html+='<section class="card zodiac-detail" aria-label="屬'+sel+'運勢詳情"><h2 style="margin:0">屬'+sel+'・2027 流年</h2>'+
-      '<p style="margin:8px 0 0"><span class="tag li">'+linkTerms(z.yearLevel)+'</span></p>'+
-      '<p style="margin:8px 0 0">'+linkTerms(z.yearSummary)+'</p>'+
-      (z.outline?'<h3 class="sec">今年重點（流年大綱）</h3><p class="dim" style="margin:0 0 6px;line-height:1.7">吉星是好運、兇星是要小心，看白話重點就好。</p><ol class="numlist"><li>'+linkTerms(z.outline.stars)+'</li>'+z.outline.points.map(function(pt){return '<li>'+linkTerms(pt)+'</li>';}).join("")+'</ol>'+(z.outline.remedy?'<div class="remedy-box"><b>'+(z.outline.points.length+2)+'. 化解建議：</b>'+linkTerms(z.outline.remedy)+'</div>':''):'')+
-      explainSection("整年運勢","toggle-detail-chunniu",!!state.detailChunniuOpen,'<ol class="numlist"><li>先講白話：春牛圖是農民曆裡的一張圖，上面寫每個生肖今年要注意什麼。「太歲」可以想成今年值班的神明，2027 年是羊年；「犯太歲」就是你的生肖跟羊年比較衝，傳統認為那一年比較容易有變動，所以很多人會去廟裡「安太歲」，就是拜拜求平安。</li><li><b>整年運勢對屬'+sel+'的提醒：</b>'+linkTerms(CHUNNIU_2027[sel]||"")+'</li><li class="small dim">看不懂的詞在這裡：「吉星」是好運和貴人幫忙；「兇星」是要小心的事情；「口舌」是吵架和是非；「官非」是官司或跟公家機關的糾紛；「血光」是受傷見血；「破財」是花冤枉錢或錢財損失。看到這些詞不用怕，就是提醒你那方面多小心一點。</li></ol>')+
+    var months=z.months||monthFortune(sel);
+    var outlineHtml="";
+    if(z.outline){
+      outlineHtml='<h3 class="sec">今年重點（流年大綱）</h3><p class="dim" style="margin:0 0 6px;line-height:1.7">吉星是好運、兇星是要小心，看白話重點就好。</p><ol class="numlist"><li>'+linkTerms(z.outline.stars)+'</li>'+z.outline.points.map(function(pt){return '<li>'+linkTerms(pt)+'</li>';}).join("")+'</ol>'+(z.outline.remedy?'<div class="remedy-box"><b>'+(z.outline.points.length+2)+'. 化解建議：</b>'+linkTerms(z.outline.remedy)+'</div>':'');
+    }else if(z.points){
+      outlineHtml='<h3 class="sec">今年重點（流年大綱）</h3><ol class="numlist">'+z.points.map(function(pt){return '<li>'+linkTerms(pt)+'</li>';}).join("")+'</ol>'+(z.remedy?'<div class="remedy-box"><b>'+(z.points.length+1)+'. 化解建議：</b>'+linkTerms(z.remedy)+'</div>':'');
+    }
+    var wholeYear=year===2027
+      ? '<ol class="numlist"><li>先講白話：春牛圖是農民曆裡的一張圖，上面寫每個生肖今年要注意什麼。「太歲」可以想成今年值班的神明，2027 年是羊年；「犯太歲」就是你的生肖跟羊年比較衝，傳統認為那一年比較容易有變動，所以很多人會去廟裡「安太歲」，就是拜拜求平安。</li><li><b>整年運勢對屬'+sel+'的提醒：</b>'+linkTerms(CHUNNIU_2027[sel]||"")+'</li><li class="small dim">看不懂的詞在這裡：「吉星」是好運和貴人幫忙；「兇星」是要小心的事情；「口舌」是吵架和是非；「官非」是官司或跟公家機關的糾紛；「血光」是受傷見血；「破財」是花冤枉錢或錢財損失。看到這些詞不用怕，就是提醒你那方面多小心一點。</li></ol>'
+      : '<ol class="numlist"><li>先講白話：'+year+' 年是'+meta.label+'，「太歲」可以想成那一年值班的神明，屬'+meta.animal+'。你的生肖跟太歲合不合，就影響那一年順不順的說法；比較衝的叫「犯太歲」，傳統認為那一年變動較多，很多人會去廟裡「安太歲」求平安。</li><li><b>整年運勢對屬'+sel+'的提醒：</b>'+linkTerms(z.summary||"")+'</li><li class="small dim">看不懂的詞在這裡：「吉星」是好運和貴人幫忙；「兇星」是要小心的事情；「口舌」是吵架和是非；「官非」是官司或跟公家機關的糾紛；「血光」是受傷見血；「破財」是花冤枉錢或錢財損失。看到這些詞不用怕，就是提醒你那方面多小心一點。</li></ol>';
+    var yearNav='<div class="optrow yearnav" style="margin:10px 0 2px;align-items:center" role="group" aria-label="換年份看屬'+sel+'運勢">'+
+      (year>2025?'<button type="button" class="opt" data-action="zodiac-year" data-value="'+(year-1)+'" aria-label="看屬'+sel+(year-1)+'年運勢">‹ 上一年</button>':'<span class="dim" style="padding:6px 12px">‹ 上一年</span>')+
+      '<b>'+year+' 年'+(year===2027?"（最新）":"")+'</b>'+
+      (year<2028?'<button type="button" class="opt" data-action="zodiac-year" data-value="'+(year+1)+'" aria-label="看屬'+sel+(year+1)+'年運勢">下一年 ›</button>':'<span class="dim" style="padding:6px 12px">下一年 ›</span>')+'</div>';
+    html+='<section class="card zodiac-detail" id="zodiac-detail" aria-label="屬'+sel+year+'年運勢詳情"><h2 style="margin:0">屬'+sel+'・'+year+' 流年</h2>'+
+      yearNav+
+      '<p style="margin:8px 0 0"><span class="tag li">'+linkTerms(z.yearLevel||z.level||"")+'</span></p>'+
+      '<p style="margin:8px 0 0">'+linkTerms(z.yearSummary||z.summary||"")+'</p>'+
+      outlineHtml+
+      explainSection("整年運勢","toggle-detail-chunniu",!!state.detailChunniuOpen,wholeYear)+
       (function(){var h=liuHaiFor(sel);if(!h)return "";var other=h.a===sel?h.b:h.a;
         return explainSection(termLink("相害")+"生肖（相處易摩擦）","toggle-detail-hai",!!state.detailHaiOpen,'<ol class="numlist"><li>傳統說法認為下面這對生肖個性比較不合，相處容易摩擦，多包容就好，不用避開對方。</li><li><b>屬'+sel+'與屬'+other+'相害：</b>「'+esc(h.verse)+'」（'+esc(h.pair)+'）：'+esc(h.meaning)+'</li></ol>');})()+
       (function(){var r=zodiacRelFor(sel);if(!r)return "";var xs=sanXingFor(sel);
@@ -9698,9 +9800,9 @@ function zodiacHtml(){
         xs.map(function(x){
           return '<li>屬'+sel+'在「'+termLink(x.name.replace("之刑",""),x.name)+'」這一組（'+esc(x.pair)+'）：'+linkTerms(x.meaning)+'</li>';
         }).join("")+'</ol>');})()+
-      '<h3 class="sec bigtitle">每月運勢</h3><p class="dim" style="margin:0 0 4px">「吉」是那個月比較順，「平」是普通，「兇」是那個月多小心一點。</p>'+
-      z.months.map(function(m){return '<div class="zmonth"><b>'+m.month+'月</b><span class="lvl '+m.level+'">'+m.level+'</span><span>'+linkTerms(m.summary)+'</span></div>';}).join("")+
-      noteToggle("toggle-zodiac-detail-source",state.zodiacDetailSourceOpen,"資料來源",'<p class="small dim" style="margin:8px 0 0">依崇星堂黃正老師2027年農民曆生肖運勢摘要整理，僅供參考。</p>')+'</section>';
+      '<h3 class="sec bigtitle">每月運勢</h3><p class="dim" style="margin:0 0 4px">「吉」是那個月比較順，「平」是普通，「凶」是那個月多小心一點。'+(year===2027?"":"每月提醒依生肖與農曆月份地支關係推算。")+'</p>'+
+      months.map(function(m){return '<div class="zmonth"><b>'+m.month+'月</b><span class="lvl '+m.level+'">'+m.level+'</span><span>'+linkTerms(m.summary)+'</span></div>';}).join("")+
+      noteToggle("toggle-zodiac-detail-source",state.zodiacDetailSourceOpen,"資料來源",'<p class="small dim" style="margin:8px 0 0">'+esc(meta.source)+'</p>')+'</section>';
   }
   return html+relMergedHtml()+liuHaiHtml()+ageSectionHtml()+dimujingHtml();
 }
@@ -9867,7 +9969,7 @@ function ageSectionHtml(){
     html+='<p class="ageresult">西元 '+y+' 年（民國 '+info.roc+' 年・日本'+japanEra(y)+'）'+info.gzWx+'年<br>屬'+info.zodiac+'・'+AGE_BASE_YEAR+' 年 '+info.age+' 歲</p>'+
       '<p class="small dim" style="margin:8px 0 0;line-height:1.8">提醒：生肖以農曆年為準，年初出生未過農曆新年算前一年。</p>'+
       '<p style="margin:8px 0 0;line-height:1.8;font-size:18px">你的關係是「'+termLink(info.rel,null,"rel-"+info.rel)+'」：'+REL_SELF[info.rel]+'</p>'+
-      '<p style="margin:8px 0 0"><button type="button" class="opt" data-action="zodiac" data-value="'+info.zodiac+'">看屬'+info.zodiac+'運勢</button></p>';
+      '<p style="margin:8px 0 0"><button type="button" class="opt" data-action="zodiac-jump" data-value="'+info.zodiac+'">看屬'+info.zodiac+'當年運勢（'+Math.min(2028,Math.max(2025,AGE_BASE_YEAR))+'）</button></p>';
   }
   if(state.relExplainOpen){
     html+='<div class="relexplain" aria-label="五行生剋解釋"><ol class="numlist">'+
@@ -10597,8 +10699,8 @@ function render(){
     (state.notice?'<p class="notice" role="status">'+esc(state.notice)+'</p>':'')+body+
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
     '<footer><button type="button" class="festtoggle" style="margin:0" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">'+(state.sourceOpen?"收合資料來源 ▴":"資料來源 ▾")+'</button>'+
-    (state.sourceOpen?'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>':"")+
-    '<span class="ver">standalone47</span></footer>';
+    (state.sourceOpen?'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱，2025、2026、2028 年依公開資料與地支關係整理）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>':"")+
+    '<span class="ver">standalone48</span></footer>';
 }
 /* 捲回最上面：網頁預覽是內層容器在捲，window.scrollTo 捲不到，
    要連標題一起 scrollIntoView，存檔後才看得到排班頁上方的設定卡 */
@@ -10709,7 +10811,9 @@ document.addEventListener("click",function(e){
   else if(a==="term-explain"){state.termExplain=val;render();}
   else if(a==="term-close"){state.termExplain="";render();}
   else if(a==="toggle-car"){state.carOpen=!state.carOpen;render();}
-  else if(a==="zodiac"){state.zodiac=val;state.detailChunniuOpen=false;state.detailHaiOpen=false;state.detailRelOpen=false;state.zodiacDetailSourceOpen=false;render();}
+  else if(a==="zodiac"){state.zodiac=val;state.detailChunniuOpen=false;state.detailHaiOpen=false;state.detailRelOpen=false;state.zodiacDetailSourceOpen=false;render();scrollToZodiacDetail();}
+  else if(a==="zodiac-year"){state.zodiacYear=parseInt(val,10)||2027;state.detailChunniuOpen=false;state.detailHaiOpen=false;state.detailRelOpen=false;state.zodiacDetailSourceOpen=false;render();if(state.zodiac)scrollToZodiacDetail();}
+  else if(a==="zodiac-jump"){state.zodiac=val;state.zodiacYear=Math.min(2028,Math.max(2025,AGE_BASE_YEAR));state.tab="zodiac";state.ageOpen=false;state.relExplainOpen=false;state.detailChunniuOpen=false;state.detailHaiOpen=false;state.detailRelOpen=false;state.zodiacDetailSourceOpen=false;render();scrollToZodiacDetail();}
   else if(a==="birth-year"){state.birthYear=val;state.birthMsg="";render();}
   else if(a==="toggle-age"){state.ageOpen=!state.ageOpen;if(!state.ageOpen)state.relExplainOpen=false;render();}
   else if(a==="toggle-rel-explain"){state.relExplainOpen=!state.relExplainOpen;render();}
