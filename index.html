@@ -27,8 +27,8 @@ nav button{flex:1;border-radius:999px;padding:8px 0;font-size:14px;color:var(--d
 nav button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:700}
 main{max-width:680px;margin:0 auto;padding:16px 12px calc(32px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:flex;flex-direction:column;gap:16px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px}
-.schedbanner{height:clamp(88px,22vw,220px);background:linear-gradient(180deg,var(--surface),#f0f7f0 18%,#f0f7f0 82%,var(--bg));border:1px solid var(--border);border-radius:12px;overflow:hidden}
-.schedbanner img{display:block;height:100%;width:auto;max-width:100%;margin:0 auto;object-fit:contain;object-position:center}
+.schedbanner{height:auto;background:none;border:none;border-radius:0;overflow:visible}
+.schedbanner img{display:block;width:100%;height:auto;max-width:100%;margin:0}
 .notice{border:1px solid var(--gold);background:var(--surface);border-radius:10px;padding:8px 12px;margin:0}
 .specials{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .special{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 4px;text-align:center}
@@ -354,9 +354,11 @@ footer .ver{display:block;margin-top:6px;font-size:12px}
 }
 
 /* 新版功能保留（樣式其餘換回修改前）：排班橫幅漸層圖、收藏主旨放大與宜忌收合、逐條編號 */
-.schedbanner{position:relative;height:clamp(88px,22vw,220px);background:linear-gradient(180deg,#f9e9d2 0%,#f7ead0 55%,#f3e3c2 100%);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+/* 2026-12-17 使用者：「你改了嗎,你也可以拿掉橫幅框架」：橫幅框架全拿掉（無邊框、無漸層底、無圓角、無固定高度），上下空帶全刪，圖片依本身比例整寬顯示，狗狗甜點完整不裁 */
+.schedbanner{position:relative;height:auto;background:none;border:none;border-radius:0;overflow:visible;display:block}
 .schedbanner::after{content:none}
-.schedbanner img{position:relative;z-index:1;display:block;height:100%;width:100%;max-width:100%;margin:auto;object-fit:contain;object-position:center center}
+.schedbanner img{position:relative;z-index:1;display:block;width:100%;height:auto;max-width:100%;margin:0}
+@media (max-width:899px){.schedbanner{height:auto}.schedbanner img{height:auto}}
 .favrow .main b .favtitle{font-size:23px}
 .favyiji{margin-top:8px;line-height:1.7}.favyiji .yilabel{color:#b42318;font-weight:700}.favyiji .jilabel{color:#1e6b2e;font-weight:700}@media (prefers-color-scheme:dark){.favyiji .yilabel{color:#ff9d94}.favyiji .jilabel{color:#8fd694}}
 .numlist{margin:6px 0 0;padding-left:24px;line-height:1.8;list-style:decimal}.numlist li{margin:4px 0}.numlist.compact{margin-top:4px;line-height:1.72}.dimujing .numlist{font-size:18px}
@@ -10590,7 +10592,7 @@ function render(){
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
     '<footer><button type="button" class="festtoggle" style="margin:0" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">'+(state.sourceOpen?"收合資料來源 ▴":"資料來源 ▾")+'</button>'+
     (state.sourceOpen?'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>':"")+
-    '<span class="ver">standalone44</span></footer>';
+    '<span class="ver">standalone45</span></footer>';
 }
 /* 捲回最上面：網頁預覽是內層容器在捲，window.scrollTo 捲不到，
    要連標題一起 scrollIntoView，存檔後才看得到排班頁上方的設定卡 */
