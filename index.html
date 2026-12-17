@@ -95,7 +95,7 @@ h3.yi{color:#b42318}h3.ji{color:#1e6b2e}
 .chip.yi{background:#fbe0dc;color:#b42318;font-weight:700;border:1px solid #b42318}
 .chip.ji{background:#dff0e2;color:#1e6b2e;font-weight:700;border:1px solid #1e6b2e}
 @media (prefers-color-scheme:dark){h3.yi{color:#ff9d94}h3.ji{color:#8fd694}.chip.yi{background:#3d1a16;color:#ff9d94;border-color:#ff9d94}.chip.ji{background:#1d3a24;color:#8fd694;border-color:#8fd694}}
-.chips button.chip{border:0;font:inherit;cursor:pointer;min-height:32px;text-decoration:underline dotted;text-underline-offset:3px}
+.chips button.chip{border:0;font:inherit;cursor:pointer;min-height:32px;text-decoration:none}
 .chips button.chip.yi{border:1px solid #b42318}.chips button.chip.ji{border:1px solid #1e6b2e}
 @media (prefers-color-scheme:dark){.chips button.chip.yi{border-color:#ff9d94}.chips button.chip.ji{border-color:#8fd694}}
 dl.rows{margin:16px 0 0;border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:6px}
@@ -10567,7 +10567,7 @@ function render(){
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
     '<footer><button type="button" class="festtoggle" style="margin:0" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">'+(state.sourceOpen?"收合資料來源 ▴":"資料來源 ▾")+'</button>'+
     (state.sourceOpen?'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>':"")+
-    '<span class="ver">standalone42</span></footer>';
+    '<span class="ver">standalone43</span></footer>';
 }
 /* 捲回最上面：網頁預覽是內層容器在捲，window.scrollTo 捲不到，
    要連標題一起 scrollIntoView，存檔後才看得到排班頁上方的設定卡 */
