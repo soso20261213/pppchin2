@@ -156,7 +156,7 @@ label.inline{display:inline-flex;align-items:center;gap:6px}
 .optrow{display:flex;flex-wrap:wrap;gap:6px}
 .opt{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:16px}
 .opt[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:700;border-color:var(--accent)}
-.yearrow{flex-wrap:nowrap}.yearrow .opt{flex:1 1 auto;min-width:0;padding:6px 4px;font-size:15px;white-space:nowrap;text-align:center}
+.yearrow{flex-wrap:wrap}.yearrow .opt{flex:1 1 28%;min-width:0;padding:6px 4px;font-size:15px;white-space:nowrap;text-align:center}
 .yearnav{flex-wrap:nowrap}.yearnav .opt{flex:1 1 auto;min-width:0;padding:6px 4px;font-size:15px;white-space:nowrap;text-align:center}.yearnav b{white-space:nowrap;font-size:15px}
 .opt:disabled{opacity:.45}
 .daterow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -9162,7 +9162,7 @@ function loadNotes(){
 function saveNotes(){try{localStorage.setItem(NOTES_KEY,JSON.stringify(state.notes));}catch(e){}}
 var TODAY=todayStr();
 var state={
-  tab:"today",selected:TODAY,notice:"",bride:"",groom:"",zodiac:"",zodiacYear:2027,birthYear:"",birthMsg:"",festOpen:false,dimujingOpen:false,carOpen:false,ageOpen:false,relExplainOpen:false,liuHaiOpen:false,relTableOpen:false,detailChunniuOpen:false,detailHaiOpen:false,detailRelOpen:false,schedHelpOpen:false,schedPeopleOpen:false,schedCompanyOpen:false,sourceOpen:false,marrySourceOpen:false,calNoteOpen:false,finderSourceOpen:false,zodiacNoteOpen:false,zodiacDetailSourceOpen:false,homeFavNoteOpen:false,favNoteOpen:false,favYiJiOpen:{},notesNoteOpen:false,schedMonthNoteOpen:false,schedFormNoteOpen:false,termExplain:"",
+  tab:"today",selected:TODAY,notice:"",bride:"",groom:"",zodiac:"",zodiacYear:Math.min(2030,Math.max(2025,parseYmd(TODAY)[0])),birthYear:"",birthMsg:"",festOpen:false,dimujingOpen:false,carOpen:false,ageOpen:false,relExplainOpen:false,liuHaiOpen:false,relTableOpen:false,detailChunniuOpen:false,detailHaiOpen:false,detailRelOpen:false,schedHelpOpen:false,schedPeopleOpen:false,schedCompanyOpen:false,sourceOpen:false,marrySourceOpen:false,calNoteOpen:false,finderSourceOpen:false,zodiacNoteOpen:false,zodiacDetailSourceOpen:false,homeFavNoteOpen:false,favNoteOpen:false,favYiJiOpen:{},notesNoteOpen:false,schedMonthNoteOpen:false,schedFormNoteOpen:false,termExplain:"",
   favs:loadFavs(),notes:loadNotes(),noteDraft:"",editingNoteId:"",pendingFav:null,sched:loadSched(),schedView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),schedEdit:null,unavailEdit:null,onlyWorkEdit:null,timePick:null,schedForm:{id:"",name:"",start:"10:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null},
   exportPreview:null,calView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),
   finder:{activity:"嫁娶",start:TODAY,end:addDays(TODAY,180),avoid:[],holiday:"any",searched:false}
@@ -9679,8 +9679,8 @@ function relMergedHtml(){
     SANXING.map(function(x){return '<li><b>'+termLink(x.name.replace("之刑",""),x.name)+'（'+esc(x.pair)+'）</b>：'+linkTerms(x.meaning)+'</li>';}).join("")+
     '<li>順便解釋兩個詞：「相生」就是互相幫忙，像水澆樹木、樹木長大；「相剋」就是互相管制，像水澆熄火。古人就是用這種幫忙和管制的關係，來排生肖合不合。傳統說法，僅供參考，不用自己嚇自己。</li></ol></section>';
 }
-/* 2025-2028 生肖運勢（2026-12-17 使用者：「按屬狗運勢沒有連結到,你可以直接連結最新的運勢,但若可以2025-2028都進去是更好」）
-   2027 依崇星堂黃正版（ZODIAC_2027）；2025、2026、2028 依公開農民曆／命理資料的犯太歲關係與十二生肖重點摘要改寫，
+/* 2025-2030 生肖運勢（前一後四：當年2026往前2025，往後2027、2028、2029、2030）（2026-12-17 使用者：「按屬狗運勢沒有連結到,你可以直接連結最新的運勢,但若可以2025-2028都進去是更好」）
+   2027 依崇星堂黃正版（ZODIAC_2027）；2025、2026、2028、2029、2030 依公開農民曆／命理資料的犯太歲關係與十二生肖重點摘要改寫，
    每月提醒依生肖與農曆月份地支的合、沖、刑、害、破關係推算，來源層級在畫面資料來源註明，不冒充通書原文。 */
 var ZODIAC_YEARS={
 2025:{label:"乙巳蛇年",animal:"蛇",source:"2025 年依公開資料整理：犯太歲為蛇（值）、豬（沖）、虎（刑、害）、猴（刑、破）；十二生肖重點參考商周、女人我最大湯鎮瑋、蘇民峰等公開說法摘要改寫，每月提醒依生肖與農曆月份地支關係推算，僅供參考。",data:{
@@ -9724,6 +9724,34 @@ var ZODIAC_YEARS={
 "雞":{level:"平太歲・同氣相求",summary:"申酉戌同氣，執行力增強，社交活躍，運勢平穩偏順。",points:["整體：平穩順暢，執行力強。","事業財運：做事有效率，財運平穩漸佳。","感情家庭：社交活躍，人際順暢。","注意事項：防口舌與過勞，顧好健康。"],remedy:"把握執行力推進計畫，守財防口舌。"},
 "狗":{level:"平太歲・同氣整合",summary:"同氣相求、執行整合力強，運勢平穩，適合收尾整合。",points:["整體：平穩安定，整合善後得力。","事業財運：事業財運平穩，收尾整合有利。","感情家庭：家庭和樂，人際順暢。","注意事項：少管閒事防口舌，顧好身體。"],remedy:"整合收尾、守財守分，行善積德。"},
 "豬":{level:"害太歲・安太歲",summary:"申亥相害，易有誤會傳話與隱性損耗，權責透明最重要。",points:["整體：害太歲，暗中阻隔、預期落差，宜謹慎。","事業財運：防小人嫉妒背後中傷，契約多核對，防破財。","感情家庭：傳話誤會易消耗感情，重要事當面說。","注意事項：不替人做沒把握的承諾，防親友牽連。"],remedy:"宜安太歲；重要事項留文字、權責分明，廣結善緣。"}
+}},
+2029:{label:"己酉雞年",animal:"雞",source:"2029 年依公開資料整理：犯太歲為雞（值、自刑）、兔（沖）、狗（害）、鼠（破）；十二生肖重點依地支關係與公開流年說法摘要改寫，每月提醒依生肖與農曆月份地支關係推算，僅供參考。",data:{
+"鼠":{level:"破太歲・安太歲",summary:"子酉相破，計畫易突發受阻、人際裂痕，防無端破財。",points:["整體：破太歲，好事多磨，計畫易被打斷，預留備案。","事業財運：防破財漏財，投資理財謹慎，合約核對清楚。","感情家庭：人際易生裂痕，重要事當面講清楚。","注意事項：防小人與金錢糾紛，不作保不借貸。"],remedy:"宜安太歲；守財看緊，計畫留彈性，重要合作白紙黑字。"},
+"牛":{level:"三合太歲・貴人助力",summary:"巳酉丑三合，團隊合力、貴人相助，適合長線布局推進。",points:["整體：三合太歲，運勢順暢，合作助力明顯。","事業財運：長線布局與合作有利，財運漸佳，忌投機。","感情家庭：人際和諧，家人支持。","注意事項：合作條件寫清楚，防顧慮偏多。"],remedy:"借力合作、守財守分，把握三合助力。"},
+"虎":{level:"平太歲・承壓求進",summary:"無明顯刑沖，金克木承壓，耐性吃緊，靈活應變、顧好健康。",points:["整體：基調平中承壓，壓力大但能磨練，宜穩不宜躁。","事業財運：事業要自己拚，財運守成為上，防破財。","感情家庭：人際需耐心，防誤會摩擦。","注意事項：情緒壓力與肝膽健康留意，作息規律。"],remedy:"靈活應變、守財防耗，情緒管理，重要事留備案。"},
+"兔":{level:"沖太歲・安太歲",summary:"卯酉相沖，變動最直接，防搬遷轉職感情波動與交通意外。",points:["整體：沖太歲，環境崗位易變動，宜動中求穩。","事業財運：工作財運波動大，嚴控支出，防破財。","感情家庭：感情易有變化，家人相處多忍讓。","注意事項：交通安全與血光意外特別小心。"],remedy:"宜安太歲；變動拆小步驟，行車小心，錢財看緊。"},
+"龍":{level:"六合太歲・貴人喜事",summary:"辰酉六合，貴人與機緣依傍，人緣財運佳，喜事可期。",points:["整體：六合太歲，運勢偏順，貴人相助。","事業財運：適合談合作辦手續，財運佳，防人情開銷。","感情家庭：感情人緣佳，家庭和樂。","注意事項：防應酬牽制，錢財界線分明。"],remedy:"善用貴人人緣，喜事可辦，守財守分。"},
+"蛇":{level:"三合太歲・機遇之年",summary:"巳酉丑三合，團隊合力、機遇多，適合推進計畫守財。",points:["整體：三合太歲，運勢順暢，合作助力明顯。","事業財運：機遇在合作中，財運漸佳，忌投機貪心。","感情家庭：人際和諧，家人支持。","注意事項：分工退出條件寫清楚，防落空。"],remedy:"借力合作、長線布局，守財不躁進。"},
+"馬":{level:"平太歲・穩步前進",summary:"無明顯刑沖，運勢平穩，行動力佳，防急躁與口舌。",points:["整體：平穩踏實，照步調推進。","事業財運：事業財運平穩，守成為上。","感情家庭：感情溫和，家庭和氣。","注意事項：防口舌是非與過勞，顧好健康。"],remedy:"穩步前進、守財守分，謹言慎行。"},
+"羊":{level:"平太歲・紅鸞照臨",summary:"無明顯刑沖，運勢平穩，婚嫁喜慶可期，防暗耗孤單。",points:["整體：平穩偏喜，喜事可期。","事業財運：財運平穩，守財防暗耗。","感情家庭：感情機會佳，家庭和樂。","注意事項：防孤單情緒與錢財耗損，看緊財物。"],remedy:"喜事可辦、守財守分，多與家人朋友往來。"},
+"猴":{level:"平太歲・同氣相求",summary:"申酉同氣，執行力增強，社交活躍，運勢平穩偏順。",points:["整體：平穩順暢，執行整合力強。","事業財運：做事有效率，財運平穩漸佳。","感情家庭：社交活躍，人際順暢。","注意事項：防口舌與過勞，顧好健康。"],remedy:"把握執行力推進計畫，守財防口舌。"},
+"雞":{level:"值太歲＋自刑（本命年）・安太歲",summary:"本命年兼自刑，易鑽牛角尖、情緒化決定，宜修心保守。",points:["整體：值太歲本命年，思緒起伏大，易焦慮自我否定。","事業財運：壓力大，財務保守，合約文件反覆核對，防官非。","感情家庭：情緒影響相處，多溝通忍讓，防衝動傷人。","注意事項：健康檢查先做好，防疏忽意外。"],remedy:"宜安太歲；把本命年當整理年，低調守分、行善積德。"},
+"狗":{level:"害太歲・安太歲",summary:"酉戌相害，易犯小人、遭背叛指點，權責透明最重要。",points:["整體：害太歲，暗中阻隔、預期落差，宜謹慎低調。","事業財運：防小人嫉妒背後中傷，契約多核對，防破財。","感情家庭：傳話誤會易消耗感情，重要事當面說。","注意事項：不替人做沒把握的承諾，防親友牽連。"],remedy:"宜安太歲；重要事項留文字、權責分明，廣結善緣。"},
+"豬":{level:"平太歲・順風順水",summary:"無明顯刑沖，運勢平穩偏順，暗中助力，防爛桃花。",points:["整體：基調平偏順，順風順水。","事業財運：事業財運平穩漸佳，貴人暗助。","感情家庭：桃花機會多，防爛桃花，家庭和氣。","注意事項：防應酬開銷與人情牽制，界線分明。"],remedy:"順勢而為、守財守分，感情清醒不貪。"}
+}},
+2030:{label:"庚戌狗年",animal:"狗",source:"2030 年依公開資料與地支關係整理：犯太歲為狗（值）、龍（沖）、雞（害）、羊（破兼刑）、牛（刑）；十二生肖重點依地支關係與公開流年說法摘要改寫，每月提醒依生肖與農曆月份地支關係推算，僅供參考，不冒充通書原文。",data:{
+"鼠":{level:"平太歲・守財穩進",summary:"無明顯刑沖，土旺剋水壓力稍大，守財穩進、顧好身體為上。",points:["整體：運勢平穩偏忙，責任變多，照步調做就好。","事業財運：財運守成為上，忌投機與作保借貸，錢財看緊。","感情家庭：相處平和，多陪家人、少把工作情緒帶回家。","注意事項：防過勞與泌尿、腎臟方面小毛病，作息規律。"],remedy:"守財守分、量力而為，重要決定多想兩天。"},
+"牛":{level:"刑太歲・安太歲",summary:"丑未戌三刑之一，是非糾纏、文書合約易失誤，宜忍讓低調。",points:["整體：刑太歲，是非與情緒困擾較多，宜低調忍讓。","事業財運：文書合約反覆核對，防官非糾紛與破財，投資保守。","感情家庭：家人相處易固執摩擦，多包容少硬碰硬。","注意事項：身心壓力大，顧好腸胃與情緒，防金屬受傷。"],remedy:"宜安太歲；忍讓謙和，重要文件核對清楚，行善積德。"},
+"虎":{level:"三合太歲・貴人助力",summary:"寅午戌三合，貴人與合作助力明顯，適合推進計畫，守財不貪。",points:["整體：三合太歲，運勢偏順，做事有人幫襯。","事業財運：合作與名利機會多，適合開拓；財運佳但忌貪心投機。","感情家庭：人際和諧，家人支持，感情穩定成長。","注意事項：機會多也要量力，防應酬開銷與過勞。"],remedy:"善用貴人與合作，守財守分，不貪不躁。"},
+"兔":{level:"六合太歲・貴人喜事",summary:"卯戌六合，貴人與喜事可期，人緣財運佳，防應酬開銷。",points:["整體：六合太歲，運勢偏順，貴人相助、喜事臨門。","事業財運：事業有助力，財運佳，適合談合作辦手續。","感情家庭：感情人緣佳，家庭和樂，婚嫁喜慶可期。","注意事項：防人情牽制與應酬開銷，錢財界線分明。"],remedy:"善用貴人與人緣，喜事可辦，守財守分。"},
+"龍":{level:"沖太歲・安太歲",summary:"辰戌相沖，變動最直接，防搬遷轉職、感情波動與交通意外。",points:["整體：沖太歲，環境崗位易變動，宜動中求穩。","事業財運：工作財運波動大，嚴控支出，防破財與合約糾紛。","感情家庭：感情易有變化，家人相處多忍讓，少意氣之爭。","注意事項：交通安全與血光意外特別小心，顧好腸胃皮膚。"],remedy:"宜安太歲；變動拆小步驟，行車小心，錢財看緊。"},
+"蛇":{level:"平太歲・穩步前進",summary:"無明顯刑沖，運勢平穩，靠專業與耐心累積，防暗中耗損。",points:["整體：平穩踏實，適合鞏固節奏、打磨專業。","事業財運：財運平穩，守成為上，不必為變而變。","感情家庭：感情溫和，家庭和氣。","注意事項：防暗耗破財與固執，錢財看緊，顧好心血管。"],remedy:"穩紮穩打、守財守分，定期檢查身體。"},
+"馬":{level:"三合太歲・機遇之年",summary:"寅午戌三合，團隊合力、機遇多，行動力強者勝，守財防耗。",points:["整體：三合太歲，運勢順暢，合作助力明顯。","事業財運：機遇在合作中，財運漸佳；防破耗與投機。","感情家庭：人際和諧，桃花人緣旺，家人支持。","注意事項：防急躁衝動與過勞，分工條件寫清楚。"],remedy:"借力合作、守財守分，把握三合助力。"},
+"羊":{level:"破太歲兼刑太歲・安太歲",summary:"未戌相破又在丑未戌三刑內，合作人際易生裂痕，防破財與文書失誤。",points:["整體：破兼刑，好事多磨、是非糾纏，宜沉潛蓄力、低調忍讓。","事業財運：合作關係易破裂，投資理財極謹慎，防漏財破財。","感情家庭：人際易失和，與人相處多忍讓，少意氣之爭。","注意事項：合約文書反覆核對，防小人詐騙與官非。"],remedy:"宜安太歲；守財不貿然投資，重要合作白紙黑字。"},
+"猴":{level:"平太歲・同氣相求",summary:"無明顯刑沖，執行力增強，社交活躍，運勢平穩偏順。",points:["整體：平穩順暢，執行整合力強。","事業財運：做事有效率，財運平穩漸佳，忌投機。","感情家庭：社交活躍，人際順暢，家人和氣。","注意事項：防口舌與過勞，顧好呼吸道與健康。"],remedy:"把握執行力推進計畫，守財防口舌。"},
+"雞":{level:"害太歲・安太歲",summary:"酉戌相害，易犯小人、遭背叛指點，權責透明最重要。",points:["整體：害太歲，暗中阻隔、預期落差，宜謹慎低調。","事業財運：防小人嫉妒背後中傷，契約多核對，防破財。","感情家庭：傳話誤會易消耗感情，重要事當面說。","注意事項：不替人做沒把握的承諾，防親友牽連。"],remedy:"宜安太歲；重要事項留文字、權責分明，廣結善緣。"},
+"狗":{level:"值太歲（本命年）・安太歲",summary:"本命年諸事易生波折、易鑽牛角尖，宜修心保守。",points:["整體：值太歲本命年，心神不寧、情緒起伏，計畫易受阻。","事業財運：事業壓力大，財務耗損，忌衝動決策與大變動。","感情家庭：易自尋煩惱影響家人相處，多溝通忍讓。","注意事項：健康防腸胃與金屬受傷，防桃花陷阱與受騙。"],remedy:"宜安太歲；韜光養晦、一喜擋三災，重大決定多想兩天。"},
+"豬":{level:"平太歲・順風順水",summary:"無明顯刑沖，運勢平穩偏順，暗中助力，防爛桃花。",points:["整體：基調平偏順，順風順水。","事業財運：事業財運平穩漸佳，貴人暗助，守財防耗。","感情家庭：桃花機會多，防爛桃花，家庭和氣。","注意事項：防應酬開銷與人情牽制，界線分明。"],remedy:"順勢而為、守財守分，感情清醒不貪。"}
 }}
 };
 var MONTH_BRANCHES=["寅","卯","辰","巳","午","未","申","酉","戌","亥","子","丑"];
@@ -9759,11 +9787,11 @@ function scrollToZodiacDetail(){
   requestAnimationFrame(go);setTimeout(go,60);
 }
 function zodiacHtml(){
-  var year=state.zodiacYear||2027,sel=state.zodiac,z=zodiacDataFor(year,sel);
+  var year=state.zodiacYear||Math.min(2030,Math.max(2025,AGE_BASE_YEAR)),sel=state.zodiac,z=zodiacDataFor(year,sel);
   var meta=year===2027?{label:"丁未羊年",animal:"羊",source:"依崇星堂黃正老師2027年農民曆生肖運勢摘要整理，僅供參考。"}:ZODIAC_YEARS[year];
   var html='<section class="card zodiac-main" aria-label="生肖運勢"><h2 style="margin:0 0 4px">'+year+' 年生肖運勢</h2>'+
-    '<div class="optrow yearrow" style="margin:10px 0" role="group" aria-label="選擇運勢年份">'+[2025,2026,2027,2028].map(function(y){return '<button type="button" class="opt" data-action="zodiac-year" data-value="'+y+'" aria-pressed="'+(year===y)+'" aria-label="看'+y+'年生肖運勢">'+y+' 年'+(y===2027?"（最新）":"")+'</button>';}).join("")+'</div>'+
-    noteToggle("toggle-zodiac-note",state.zodiacNoteOpen,"說明",'<p class="dim" style="margin:8px 0 0">先選年份，再點你的生肖，看整年和每個月的運勢好不好、要注意什麼。「流年」就是那一年的運勢，「吉」是比較順、「凶」是要多小心。2027 年是最新一版，依崇星堂黃正老師農民曆整理；2025、2026、2028 年依公開資料與地支關係整理。</p>')+'<div class="zgrid" style="margin-top:12px">'+
+    '<div class="optrow yearrow" style="margin:10px 0" role="group" aria-label="選擇運勢年份">'+[2025,2026,2027,2028,2029,2030].map(function(y){return '<button type="button" class="opt" data-action="zodiac-year" data-value="'+y+'" aria-pressed="'+(year===y)+'" aria-label="看'+y+'年生肖運勢">'+y+' 年'+(y===AGE_BASE_YEAR?"（當年）":"")+'</button>';}).join("")+'</div>'+
+    noteToggle("toggle-zodiac-note",state.zodiacNoteOpen,"說明",'<p class="dim" style="margin:8px 0 0">先選年份，再點你的生肖，看整年和每個月的運勢好不好、要注意什麼。「流年」就是那一年的運勢，「吉」是比較順、「凶」是要多小心。當年是 '+AGE_BASE_YEAR+' 年，先看當年運勢，也可以上下年再選；2027 年依崇星堂黃正老師農民曆整理，2025、2026、2028、2029、2030 年依公開資料與地支關係整理。</p>')+'<div class="zgrid" style="margin-top:12px">'+
     ZODIAC.map(function(s2){return '<button type="button" class="zbtn" data-action="zodiac" data-value="'+s2+'" aria-pressed="'+(sel===s2)+'" aria-label="看屬'+s2+year+'年運勢">屬'+s2+'</button>';}).join("")+'</div></section>';
   if(z){
     var months=z.months||monthFortune(sel);
@@ -9778,10 +9806,12 @@ function zodiacHtml(){
       : '<ol class="numlist"><li>先講白話：'+year+' 年是'+meta.label+'，「太歲」可以想成那一年值班的神明，屬'+meta.animal+'。你的生肖跟太歲合不合，就影響那一年順不順的說法；比較衝的叫「犯太歲」，傳統認為那一年變動較多，很多人會去廟裡「安太歲」求平安。</li><li><b>整年運勢對屬'+sel+'的提醒：</b>'+linkTerms(z.summary||"")+'</li><li class="small dim">看不懂的詞在這裡：「吉星」是好運和貴人幫忙；「兇星」是要小心的事情；「口舌」是吵架和是非；「官非」是官司或跟公家機關的糾紛；「血光」是受傷見血；「破財」是花冤枉錢或錢財損失。看到這些詞不用怕，就是提醒你那方面多小心一點。</li></ol>';
     var yearNav='<div class="optrow yearnav" style="margin:10px 0 2px;align-items:center" role="group" aria-label="換年份看屬'+sel+'運勢">'+
       (year>2025?'<button type="button" class="opt" data-action="zodiac-year" data-value="'+(year-1)+'" aria-label="看屬'+sel+(year-1)+'年運勢">‹ 上一年</button>':'<span class="dim" style="padding:6px 12px">‹ 上一年</span>')+
-      '<b>'+year+' 年'+(year===2027?"（最新）":"")+'</b>'+
-      (year<2028?'<button type="button" class="opt" data-action="zodiac-year" data-value="'+(year+1)+'" aria-label="看屬'+sel+(year+1)+'年運勢">下一年 ›</button>':'<span class="dim" style="padding:6px 12px">下一年 ›</span>')+'</div>';
+      '<b>'+year+' 年'+(year===AGE_BASE_YEAR?"（當年）":"")+'</b>'+
+      (year<2030?'<button type="button" class="opt" data-action="zodiac-year" data-value="'+(year+1)+'" aria-label="看屬'+sel+(year+1)+'年運勢">下一年 ›</button>':'<span class="dim" style="padding:6px 12px">下一年 ›</span>')+'</div>';
+    function zodiacSwitchHtml(label){return '<div style="margin:10px 0 2px"><span class="dim" style="font-size:15px">'+label+'：</span><div class="zgrid" style="grid-template-columns:repeat(6,1fr);gap:6px;margin-top:6px" role="group" aria-label="'+label+'">'+ZODIAC.map(function(s2){return '<button type="button" class="zbtn" style="padding:8px 2px;font-size:16px" data-action="zodiac" data-value="'+s2+'" aria-pressed="'+(sel===s2)+'" aria-label="'+label+'，屬'+s2+'">屬'+s2+'</button>';}).join("")+'</div></div>';}
+    var zodiacSwitch=zodiacSwitchHtml("換生肖看"+year+"年運勢");
     html+='<section class="card zodiac-detail" id="zodiac-detail" aria-label="屬'+sel+year+'年運勢詳情"><h2 style="margin:0">屬'+sel+'・'+year+' 流年</h2>'+
-      yearNav+
+      yearNav+zodiacSwitch+
       '<p style="margin:8px 0 0"><span class="tag li">'+linkTerms(z.yearLevel||z.level||"")+'</span></p>'+
       '<p style="margin:8px 0 0">'+linkTerms(z.yearSummary||z.summary||"")+'</p>'+
       outlineHtml+
@@ -9802,6 +9832,7 @@ function zodiacHtml(){
         }).join("")+'</ol>');})()+
       '<h3 class="sec bigtitle">每月運勢</h3><p class="dim" style="margin:0 0 4px">「吉」是那個月比較順，「平」是普通，「凶」是那個月多小心一點。'+(year===2027?"":"每月提醒依生肖與農曆月份地支關係推算。")+'</p>'+
       months.map(function(m){return '<div class="zmonth"><b>'+m.month+'月</b><span class="lvl '+m.level+'">'+m.level+'</span><span>'+linkTerms(m.summary)+'</span></div>';}).join("")+
+      zodiacSwitchHtml("看完換別的生肖看"+year+"年運勢")+
       noteToggle("toggle-zodiac-detail-source",state.zodiacDetailSourceOpen,"資料來源",'<p class="small dim" style="margin:8px 0 0">'+esc(meta.source)+'</p>')+'</section>';
   }
   return html+relMergedHtml()+liuHaiHtml()+ageSectionHtml()+dimujingHtml();
@@ -9911,7 +9942,7 @@ function carHtml(){
 var GAN_LIST="甲乙丙丁戊己庚辛壬癸",ZHI_LIST="子丑寅卯辰巳午未申酉戌亥";
 var GAN_WX="木木火火土土金金水水",ZHI_WX="水土木木土火火土金金土水";
 var WX_ORDER="木火土金水";
-var AGE_BASE_YEAR=Math.max(2027,parseYmd(TODAY)[0]);
+var AGE_BASE_YEAR=parseYmd(TODAY)[0]; /* 當年：現在是2026就用2026，每年自動更新 */
 function wxRelation(ganWx,zhiWx){
   if(ganWx===zhiWx)return"比和";
   var g=WX_ORDER.indexOf(ganWx),z=WX_ORDER.indexOf(zhiWx);
@@ -9969,7 +10000,7 @@ function ageSectionHtml(){
     html+='<p class="ageresult">西元 '+y+' 年（民國 '+info.roc+' 年・日本'+japanEra(y)+'）'+info.gzWx+'年<br>屬'+info.zodiac+'・'+AGE_BASE_YEAR+' 年 '+info.age+' 歲</p>'+
       '<p class="small dim" style="margin:8px 0 0;line-height:1.8">提醒：生肖以農曆年為準，年初出生未過農曆新年算前一年。</p>'+
       '<p style="margin:8px 0 0;line-height:1.8;font-size:18px">你的關係是「'+termLink(info.rel,null,"rel-"+info.rel)+'」：'+REL_SELF[info.rel]+'</p>'+
-      '<p style="margin:8px 0 0"><button type="button" class="opt" data-action="zodiac-jump" data-value="'+info.zodiac+'">看屬'+info.zodiac+'當年運勢（'+Math.min(2028,Math.max(2025,AGE_BASE_YEAR))+'）</button></p>';
+      '<p style="margin:8px 0 0"><button type="button" class="opt" data-action="zodiac-jump" data-value="'+info.zodiac+'">看屬'+info.zodiac+'當年運勢（'+Math.min(2030,Math.max(2025,AGE_BASE_YEAR))+'）</button></p>';
   }
   if(state.relExplainOpen){
     html+='<div class="relexplain" aria-label="五行生剋解釋"><ol class="numlist">'+
@@ -10699,8 +10730,8 @@ function render(){
     (state.notice?'<p class="notice" role="status">'+esc(state.notice)+'</p>':'')+body+
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
     '<footer><button type="button" class="festtoggle" style="margin:0" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">'+(state.sourceOpen?"收合資料來源 ▴":"資料來源 ▾")+'</button>'+
-    (state.sourceOpen?'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱，2025、2026、2028 年依公開資料與地支關係整理）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>':"")+
-    '<span class="ver">standalone48</span></footer>';
+    (state.sourceOpen?'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱，2025、2026、2028、2029、2030 年依公開資料與地支關係整理）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>':"")+
+    '<span class="ver">standalone50</span></footer>';
 }
 /* 捲回最上面：網頁預覽是內層容器在捲，window.scrollTo 捲不到，
    要連標題一起 scrollIntoView，存檔後才看得到排班頁上方的設定卡 */
@@ -10812,8 +10843,8 @@ document.addEventListener("click",function(e){
   else if(a==="term-close"){state.termExplain="";render();}
   else if(a==="toggle-car"){state.carOpen=!state.carOpen;render();}
   else if(a==="zodiac"){state.zodiac=val;state.detailChunniuOpen=false;state.detailHaiOpen=false;state.detailRelOpen=false;state.zodiacDetailSourceOpen=false;render();scrollToZodiacDetail();}
-  else if(a==="zodiac-year"){state.zodiacYear=parseInt(val,10)||2027;state.detailChunniuOpen=false;state.detailHaiOpen=false;state.detailRelOpen=false;state.zodiacDetailSourceOpen=false;render();if(state.zodiac)scrollToZodiacDetail();}
-  else if(a==="zodiac-jump"){state.zodiac=val;state.zodiacYear=Math.min(2028,Math.max(2025,AGE_BASE_YEAR));state.tab="zodiac";state.ageOpen=false;state.relExplainOpen=false;state.detailChunniuOpen=false;state.detailHaiOpen=false;state.detailRelOpen=false;state.zodiacDetailSourceOpen=false;render();scrollToZodiacDetail();}
+  else if(a==="zodiac-year"){state.zodiacYear=parseInt(val,10)||Math.min(2030,Math.max(2025,AGE_BASE_YEAR));state.detailChunniuOpen=false;state.detailHaiOpen=false;state.detailRelOpen=false;state.zodiacDetailSourceOpen=false;render();if(state.zodiac)scrollToZodiacDetail();}
+  else if(a==="zodiac-jump"){state.zodiac=val;state.zodiacYear=Math.min(2030,Math.max(2025,AGE_BASE_YEAR));state.tab="zodiac";state.ageOpen=false;state.relExplainOpen=false;state.detailChunniuOpen=false;state.detailHaiOpen=false;state.detailRelOpen=false;state.zodiacDetailSourceOpen=false;render();scrollToZodiacDetail();}
   else if(a==="birth-year"){state.birthYear=val;state.birthMsg="";render();}
   else if(a==="toggle-age"){state.ageOpen=!state.ageOpen;if(!state.ageOpen)state.relExplainOpen=false;render();}
   else if(a==="toggle-rel-explain"){state.relExplainOpen=!state.relExplainOpen;render();}
