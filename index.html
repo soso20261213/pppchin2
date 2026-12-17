@@ -89,15 +89,15 @@ main{max-width:680px;margin:0 auto;padding:16px 12px calc(32px + max(env(safe-ar
 .badge.makeup{border:1px solid var(--accent);background:var(--ji-bg);color:var(--accent);font-weight:700}
 .badge.fest{border:1px solid var(--gold);color:var(--gold)}
 h3.sec{margin:16px 0 6px;font-size:18px}
-h3.yi{color:#b42318}h3.ji{color:#000}
+h3.yi{color:#b42318}h3.ji{color:#1e6b2e}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border-radius:999px;padding:4px 10px;font-size:16px}
 .chip.yi{background:#fbe0dc;color:#b42318;font-weight:700;border:1px solid #b42318}
-.chip.ji{background:#e9e4da;color:#000;font-weight:700;border:1px solid #000}
-@media (prefers-color-scheme:dark){h3.yi{color:#ff9d94}h3.ji{color:#f3e9da}.chip.yi{background:#3d1a16;color:#ff9d94;border-color:#ff9d94}.chip.ji{background:#d8d2c7;color:#000;border-color:#000}}
+.chip.ji{background:#dff0e2;color:#1e6b2e;font-weight:700;border:1px solid #1e6b2e}
+@media (prefers-color-scheme:dark){h3.yi{color:#ff9d94}h3.ji{color:#8fd694}.chip.yi{background:#3d1a16;color:#ff9d94;border-color:#ff9d94}.chip.ji{background:#1d3a24;color:#8fd694;border-color:#8fd694}}
 .chips button.chip{border:0;font:inherit;cursor:pointer;min-height:32px;text-decoration:underline dotted;text-underline-offset:3px}
-.chips button.chip.yi{border:1px solid #b42318}.chips button.chip.ji{border:1px solid #000}
-@media (prefers-color-scheme:dark){.chips button.chip.yi{border-color:#ff9d94}}
+.chips button.chip.yi{border:1px solid #b42318}.chips button.chip.ji{border:1px solid #1e6b2e}
+@media (prefers-color-scheme:dark){.chips button.chip.yi{border-color:#ff9d94}.chips button.chip.ji{border-color:#8fd694}}
 dl.rows{margin:16px 0 0;border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:6px}
 dl.rows>div{display:flex;gap:8px}
 dl.rows dt{width:80px;flex-shrink:0;font-weight:700}
@@ -270,25 +270,56 @@ footer .ver{display:block;margin-top:6px;font-size:12px}
 .schedlegend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .schedlegend .chip{display:inline-block;width:auto;padding:3px 10px;border-radius:999px;font-size:14px;font-weight:700;min-height:0;margin:0}
 .pdot{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
-/* 電腦寬螢幕：網頁介面寬版雙欄，善用空間；手機維持單欄不變 */
+/* 電腦寬螢幕：整寬一欄放大，不做二排，畫面效益最大；手機維持單欄不變 */
 @media(min-width:900px){
-  h1{font-size:26px;padding-top:14px}
-  nav{max-width:1180px;padding:10px 24px}
-  nav button{font-size:16px;padding:10px 0}
-  main{max-width:1180px;padding:24px 24px 48px;display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:20px}
-  main>*{min-width:0}
-  main>.notice,main>footer,main>.daynav,main>.schedbanner{grid-column:1/-1}
-  main[data-tab="schedule"],main[data-tab="favorites"]{grid-template-columns:1fr}
-  main[data-tab="calendar"]{grid-template-columns:1.15fr .85fr}
-  .zgrid{grid-template-columns:repeat(6,1fr)}
-  main[data-tab="zodiac"]>.zodiac-main,main[data-tab="zodiac"]>.zodiac-detail,main[data-tab="zodiac"]>.age-card,main[data-tab="zodiac"]>.dimujing{grid-column:1/-1}
-  .day{min-height:84px}
-  .schedcal .cell{min-height:110px}
-  .schedcal .chip{font-size:13px;min-height:26px}
+  body{font-size:19px}
+  h1{font-size:30px;padding-top:16px}
+  nav{max-width:1600px;padding:12px 32px}
+  nav button{font-size:18px;padding:12px 0}
+  main{max-width:1600px;padding:28px 32px 56px;display:flex;flex-direction:column;gap:22px}
+  main>*{min-width:0;width:100%}
+  .card{padding:26px 30px;border-radius:18px}
+  .detail-head h2{font-size:32px}
+  .lunar{font-size:22px}
+  h3.sec,.marry h3,.finder h2{font-size:22px}
+  .chip{font-size:19px;padding:6px 14px}
+  .badge{font-size:18px;padding:6px 14px}
+  .small{font-size:16px}
+  dl.rows dt{width:110px}
+  .special b{font-size:20px}
+  .special span{font-size:17px}
+  .special .cd{font-size:24px}
+  .festrow{font-size:21px;padding:14px 2px}
+  .zgrid{grid-template-columns:repeat(6,1fr);gap:12px}
+  .zbtn{font-size:24px;padding:20px 2px}
+  .day{min-height:110px}
+  .day .num{font-size:24px}
+  .day .lun{font-size:15px}
+  .day .hol,.day .sch{font-size:13px}
+  .weekrow{font-size:17px}
+  .cal-head h2{font-size:26px}
+  .times{grid-template-columns:repeat(6,1fr);gap:10px}
+  .time{padding:12px 2px}
+  .time b{font-size:20px}
+  .time span{font-size:14px}
+  .opt{font-size:19px;padding:9px 16px}
+  .bigbtn{font-size:22px;padding:16px}
+  .result{padding:18px}
+  .result .main b{font-size:22px}
+  .tag{font-size:16px;padding:3px 10px}
+  .schedcal .cell{min-height:130px;padding:6px 6px 22px}
+  .schedcal .dnum{font-size:20px}
+  .schedcal .dow{font-size:18px;padding:10px 0}
+  .schedcal .chip{font-size:15px;min-height:30px;margin-top:4px}
+  .schedcal.dense .chip{font-size:14px;min-height:24px}
+  .schedcal.dense2 .chip{font-size:13px;min-height:21px}
+  .schedcal .holname,.schedcal .companyname{font-size:13px}
+  .schedcal .daynote{font-size:13px}
   .favsheet-bg{align-items:center}
-  .favsheet{max-width:720px;border-radius:20px;margin-bottom:24px}
-  .exportpreview{max-width:720px}
-  .festbar{top:calc(122px + env(safe-area-inset-top,0px))}
+  .favsheet{max-width:760px;border-radius:20px;margin-bottom:24px}
+  .exportpreview{max-width:760px}
+  .festbar{top:calc(138px + env(safe-area-inset-top,0px))}
+  footer{font-size:16px}
 }
 @page{size:A4 portrait;margin:8mm}
 @media print{
@@ -10536,7 +10567,7 @@ function render(){
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
     '<footer><button type="button" class="festtoggle" style="margin:0" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">'+(state.sourceOpen?"收合資料來源 ▴":"資料來源 ▾")+'</button>'+
     (state.sourceOpen?'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>':"")+
-    '<span class="ver">standalone41</span></footer>';
+    '<span class="ver">standalone42</span></footer>';
 }
 /* 捲回最上面：網頁預覽是內層容器在捲，window.scrollTo 捲不到，
    要連標題一起 scrollIntoView，存檔後才看得到排班頁上方的設定卡 */
