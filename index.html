@@ -13,8 +13,8 @@
 <meta name="description" content="農民曆擇日：宜忌、沖煞、吉時、台灣國定假日與補假、嫁娶台灣通書規則、找好日子。">
 <meta name="theme-color" content="#b42318">
 <style>
-:root{color-scheme:light dark;--bg:#faf5ec;--surface:#fffdf7;--text:#2e2118;--dim:#85735e;--border:#e7dbc4;--accent:#b42318;--on-accent:#fff;--gold:#9a6b12;--yi-bg:#f3e5c3;--yi-tx:#7a5410;--ji-bg:#f6e3e0;--ji-tx:#8c3a30;--hol-bg:#f9e8e5;--sch-winter:#1565c0;--sch-summer:#d84315;--sch-open:#2e7d32}
-@media (prefers-color-scheme:dark){:root{--bg:#17120e;--surface:#221b15;--text:#f3e9da;--dim:#ab987e;--border:#3b3023;--accent:#d64541;--gold:#d9b45c;--yi-bg:#3a2f14;--yi-tx:#e8c877;--ji-bg:#3a201c;--ji-tx:#e0a49c;--hol-bg:#33201c;--sch-winter:#64b5f6;--sch-summer:#ff8a65;--sch-open:#81c784}}
+:root{color-scheme:light dark;--bg:#faf5ec;--surface:#fffdf7;--text:#2e2118;--dim:#85735e;--border:#e7dbc4;--accent:#b42318;--on-accent:#fff;--gold:#9a6b12;--yi-bg:#f3e5c3;--yi-tx:#7a5410;--ji-bg:#f6e3e0;--ji-tx:#8c3a30;--hol-bg:#f9e8e5;--sch-winter:#1565c0;--sch-summer:#d84315;--sch-open:#2e7d32;--input-bg:#fff3d6;--input-border:#b7791f}
+@media (prefers-color-scheme:dark){:root{--bg:#17120e;--surface:#221b15;--text:#f3e9da;--dim:#ab987e;--border:#3b3023;--accent:#d64541;--gold:#d9b45c;--yi-bg:#3a2f14;--yi-tx:#e8c877;--ji-bg:#3a201c;--ji-tx:#e0a49c;--hol-bg:#33201c;--sch-winter:#64b5f6;--sch-summer:#ff8a65;--sch-open:#81c784;--input-bg:#33270f;--input-border:#d9b45c}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:16px;line-height:1.5}
@@ -66,7 +66,7 @@ main{max-width:680px;margin:0 auto;padding:16px 12px calc(32px + max(env(safe-ar
 .favsheet{background:var(--surface);color:var(--text);width:100%;max-width:680px;max-height:92dvh;overflow-y:auto;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 24px rgba(0,0,0,.25)}
 .favsheet h2{margin:0 0 4px;font-size:22px}
 .favsheet label{display:block;font-size:18px;font-weight:700;margin:14px 0 6px}
-.favsheet input,.favsheet select{width:100%;font-size:20px;padding:12px;border:1px solid var(--border);background:var(--bg);border-radius:12px;min-height:52px}
+.favsheet input,.favsheet select{width:100%;font-size:20px;padding:12px;border:2px solid var(--input-border);background:var(--input-bg);border-radius:12px;min-height:52px}
 .favsheet .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .favsheet .btns button{flex:1;min-width:120px;border-radius:12px;padding:12px;font-size:20px;font-weight:700;min-height:56px}
 .favsheet .primary{background:var(--accent);color:var(--on-accent);border:1px solid var(--accent)}
@@ -89,22 +89,30 @@ main{max-width:680px;margin:0 auto;padding:16px 12px calc(32px + max(env(safe-ar
 .badge.makeup{border:1px solid var(--accent);background:var(--ji-bg);color:var(--accent);font-weight:700}
 .badge.fest{border:1px solid var(--gold);color:var(--gold)}
 h3.sec{margin:16px 0 6px;font-size:18px}
-h3.yi{color:var(--yi-tx)}h3.ji{color:var(--ji-tx)}
+h3.yi{color:#b42318}h3.ji{color:#000}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border-radius:999px;padding:4px 10px;font-size:16px}
-.chip.yi{background:var(--yi-bg);color:var(--yi-tx);font-weight:500}
-.chip.ji{background:var(--ji-bg);color:var(--ji-tx)}
+.chip.yi{background:#fbe0dc;color:#b42318;font-weight:700;border:1px solid #b42318}
+.chip.ji{background:#e9e4da;color:#000;font-weight:700;border:1px solid #000}
+@media (prefers-color-scheme:dark){h3.yi{color:#ff9d94}h3.ji{color:#f3e9da}.chip.yi{background:#3d1a16;color:#ff9d94;border-color:#ff9d94}.chip.ji{background:#d8d2c7;color:#000;border-color:#000}}
 .chips button.chip{border:0;font:inherit;cursor:pointer;min-height:32px;text-decoration:underline dotted;text-underline-offset:3px}
+.chips button.chip.yi{border:1px solid #b42318}.chips button.chip.ji{border:1px solid #000}
+@media (prefers-color-scheme:dark){.chips button.chip.yi{border-color:#ff9d94}}
 dl.rows{margin:16px 0 0;border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:6px}
 dl.rows>div{display:flex;gap:8px}
 dl.rows dt{width:80px;flex-shrink:0;font-weight:700}
 dl.rows dd{margin:0}
 .marry{margin-top:16px;border:1px solid var(--gold);border-radius:12px;padding:12px}
 .marry-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+/* 女方生肖要明顯：大字紅框，旁邊一句說明為何只選女方 */
+.bridepick{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.bride-label{font-weight:700;font-size:19px;color:var(--accent)}
+.bride-select{font-size:20px;font-weight:700;padding:10px 14px;border:2px solid var(--accent);border-radius:12px;background:var(--hol-bg);color:var(--accent);min-height:52px}
+.bride-why{font-size:14px;color:var(--dim);line-height:1.45;max-width:270px}
 .marry h3{margin:0;font-size:18px}
 .marry dl.rows{border-top:none;padding-top:0;margin-top:8px}
 .small{font-size:14px;line-height:1.6}
-select,input[type="date"],input[type="text"]{border:1px solid var(--border);background:var(--bg);border-radius:8px;padding:6px 8px;min-height:36px;max-width:100%}
+select,input[type="date"],input[type="text"],input[type="number"],input[type="time"],textarea{border:2px solid var(--input-border);background:var(--input-bg);border-radius:10px;padding:8px 10px;min-height:40px;max-width:100%}input::placeholder,textarea::placeholder{color:var(--dim);opacity:1}select:focus,input:focus,textarea:focus{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
 label.inline{display:inline-flex;align-items:center;gap:6px}
 .times{margin-top:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 @media(min-width:560px){.times{grid-template-columns:repeat(6,1fr)}}
@@ -156,6 +164,7 @@ label.inline{display:inline-flex;align-items:center;gap:6px}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .tag{background:var(--yi-bg);color:var(--yi-tx);border-radius:999px;padding:2px 8px;font-size:14px}
 .tag.li{background:var(--accent);color:var(--on-accent);font-weight:700}
+.tag.chongbad{background:#000;color:#fff;font-weight:700}
 .tag.corr{background:var(--gold);color:#fff;font-weight:700}
 .tag.hol{background:var(--accent);color:var(--on-accent);font-weight:700}
 .tag.makeup{border:1px solid var(--accent);background:var(--ji-bg);color:var(--accent);font-weight:700}
@@ -178,16 +187,16 @@ label.inline{display:inline-flex;align-items:center;gap:6px}
 .favline .main{flex:1;min-width:0;text-align:left;padding:0;background:none;border:0;font:inherit;color:inherit}
 .favline{align-items:center}
 .cdline{display:block;font-weight:700;color:var(--accent);margin:2px 0}
-textarea{width:100%;box-sizing:border-box;border:1px solid var(--border);background:var(--bg);border-radius:10px;padding:12px;font:inherit;font-size:18px;line-height:1.6;resize:vertical}
+textarea{width:100%;box-sizing:border-box;border:2px solid var(--input-border);background:var(--input-bg);border-radius:10px;padding:12px;font:inherit;font-size:18px;line-height:1.6;resize:vertical}
 .notebtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .notebtns button{border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:10px 18px;font-size:17px;min-height:44px}
 .notecard{border-top:1px solid var(--border);padding:12px 2px 4px;margin-top:12px}
 .notecard p{margin:0;font-size:18px;line-height:1.7;word-break:break-word}
 .empty{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;color:var(--dim);margin:0}
-.zgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.zbtn{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:14px 2px;font-size:20px;font-weight:700}.zbtn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.zpoints{margin:8px 0 0;padding-left:22px;line-height:1.75}.zpoints li{margin:4px 0}.zremedy{background:var(--hol-bg);border-radius:10px;padding:10px 12px;margin:10px 0 0;line-height:1.7}.festrow{display:flex;gap:8px;align-items:baseline;width:100%;text-align:left;background:var(--surface);border:0;border-top:1px solid var(--border);padding:10px 2px;font-size:18px}.festrow:first-of-type{border-top:0}.festrow .cd{margin-left:auto;font-weight:700;color:var(--accent);white-space:nowrap}.festhead{display:flex;align-items:center;gap:8px}.festhead h2{margin:0}.festtoggle{margin-left:auto;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 16px;font-size:16px;font-weight:700;color:var(--accent)}.carrow{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;padding:8px 0;border-top:1px solid var(--border)}.carrow .cd{margin-left:auto;font-weight:700;color:var(--accent)}.zmonth{display:flex;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid var(--border)}.zmonth b{width:52px;flex-shrink:0}.lvl{flex-shrink:0;border-radius:999px;padding:2px 12px;font-weight:700}.lvl.吉{background:var(--yi-bg);color:var(--yi-tx)}.lvl.平{background:var(--bg);color:var(--dim);border:1px solid var(--border)}.lvl.兇{background:var(--ji-bg);color:var(--ji-tx)}.ageform{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ageform input{flex:1;min-width:160px;font-size:20px;padding:10px}.ageform button{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:10px;padding:10px 20px;font-size:18px;font-weight:700}.ageresult{font-size:22px;font-weight:700;margin:12px 0 0;line-height:1.6}.agerowmain{grid-column:1/5;display:grid;grid-template-columns:48px 34px 1fr 56px;gap:5px;align-items:center;width:100%;text-align:left;padding:9px 0;background:none;border:0;font:inherit;color:inherit}.relcell{display:flex;align-items:center}.relcell .termlink{font-size:15px;white-space:nowrap;padding:6px 1px}.agerow[aria-pressed="true"] .termlink{color:var(--on-accent)}.ageexplainbtn{border:1px solid var(--accent);color:var(--accent);background:var(--surface);border-radius:999px;padding:5px 14px;font-size:16px;font-weight:700}.termlink{color:var(--accent);text-decoration:underline;text-underline-offset:3px;font:inherit;font-weight:700;padding:2px 1px;min-height:0;background:none;border:none}.relexplain{background:var(--hol-bg);border-radius:10px;padding:12px 14px;margin:12px 0 0;line-height:1.8;font-size:17px}.relexplain p{margin:0 0 8px}.relexplain p:last-child{margin:0}.relexplain ul{margin:0;padding-left:22px}.relexplain li{margin:3px 0}.rel-生我{color:#c62828}.rel-我生{color:#1565c0}.rel-我剋{color:#6a1b9a}.rel-剋我{color:#bf5b00}.rel-比和{color:#2e7d32}@media (prefers-color-scheme:dark){.rel-生我{color:#ef9a9a}.rel-我生{color:#90caf9}.rel-我剋{color:#ce93d8}.rel-剋我{color:#ffcc80}.rel-比和{color:#a5d6a7}}.agetable{max-height:460px;overflow-y:auto;border:1px solid var(--border);border-radius:12px;margin-top:12px}.agehead,.agerow{display:grid;grid-template-columns:48px 34px 1fr 56px 58px;gap:5px;align-items:center;width:100%;text-align:left;padding:9px 8px;font-size:16px}.agerow{padding-top:0;padding-bottom:0}.agehead{position:sticky;top:0;background:var(--yi-bg);color:var(--yi-tx);font-weight:700;font-size:15px;z-index:1}.agerow{background:var(--surface);border:0;border-top:1px solid var(--border)}.agerow[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:700}.agerow[aria-pressed="true"] .rel{color:var(--on-accent)}.agerow .roc{font-weight:700;font-size:18px}.agerow .gz{letter-spacing:.08em;white-space:nowrap}.agerow .age{font-weight:700;white-space:nowrap}.agerow .rel{font-weight:700;font-size:15px;white-space:nowrap}.dimujing .poem{font-size:20px;line-height:1.9;margin:10px 0 0}.dimujing .poem b{color:var(--accent)}.dimujing ul{margin:8px 0 0;padding-left:22px;line-height:1.8;font-size:18px}.dimujing li{margin:4px 0}
+.zgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.zbtn{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:14px 2px;font-size:20px;font-weight:700}.zbtn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.zpoints{margin:8px 0 0;padding-left:22px;line-height:1.75}.zpoints li{margin:4px 0}.zremedy{background:var(--hol-bg);border-radius:10px;padding:10px 12px;margin:10px 0 0;line-height:1.7}.festrow{display:flex;gap:8px;align-items:baseline;width:100%;text-align:left;background:var(--surface);border:0;border-top:1px solid var(--border);padding:10px 2px;font-size:18px}.festrow:first-of-type{border-top:0}.festrow .cd{margin-left:auto;font-weight:700;color:var(--accent);white-space:nowrap}.festhead{display:flex;align-items:center;gap:8px}.festhead h2{margin:0}.festtoggle{margin-left:auto;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 16px;font-size:16px;font-weight:700;color:var(--accent)}.carrow{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;padding:8px 0;border-top:1px solid var(--border)}.carrow .cd{margin-left:auto;font-weight:700;color:var(--accent)}.zmonth{display:flex;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid var(--border)}.zmonth b{width:52px;flex-shrink:0}.lvl{flex-shrink:0;border-radius:999px;padding:2px 12px;font-weight:700}.lvl.吉{background:var(--yi-bg);color:var(--yi-tx)}.lvl.平{background:var(--bg);color:var(--dim);border:1px solid var(--border)}.lvl.兇{background:var(--ji-bg);color:var(--ji-tx)}.ageform{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ageform input{flex:1;min-width:160px;font-size:20px;padding:12px;border:2px solid var(--accent);background:var(--yi-bg);border-radius:10px;color:var(--text);min-height:52px}.ageform input::placeholder{color:var(--yi-tx)}.ageform input:focus{outline:3px solid var(--gold);outline-offset:1px;background:var(--surface)}.ageform button{border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:10px;padding:10px 20px;font-size:18px;font-weight:700}.ageresult{font-size:22px;font-weight:700;margin:12px 0 0;line-height:1.6}.agerowmain{grid-column:1/5;display:grid;grid-template-columns:48px 34px 1fr 56px;gap:5px;align-items:center;width:100%;text-align:left;padding:9px 0;background:none;border:0;font:inherit;color:inherit}.relcell{display:flex;align-items:center}.relcell .termlink{font-size:15px;white-space:nowrap;padding:6px 1px}.agerow[aria-pressed="true"] .termlink{color:var(--on-accent)}.ageexplainbtn{border:1px solid var(--accent);color:var(--accent);background:var(--surface);border-radius:999px;padding:5px 14px;font-size:16px;font-weight:700}.termlink{color:var(--accent);text-decoration:underline;text-underline-offset:3px;font:inherit;font-weight:700;padding:2px 1px;min-height:0;background:none;border:none}.relexplain{background:var(--hol-bg);border-radius:10px;padding:12px 14px;margin:12px 0 0;line-height:1.8;font-size:17px}.relexplain p{margin:0 0 8px}.relexplain p:last-child{margin:0}.relexplain ul{margin:0;padding-left:22px}.relexplain li{margin:3px 0}.rel-生我{color:#c62828}.rel-我生{color:#1565c0}.rel-我剋{color:#6a1b9a}.rel-剋我{color:#bf5b00}.rel-比和{color:#2e7d32}@media (prefers-color-scheme:dark){.rel-生我{color:#ef9a9a}.rel-我生{color:#90caf9}.rel-我剋{color:#ce93d8}.rel-剋我{color:#ffcc80}.rel-比和{color:#a5d6a7}}.agetable{max-height:460px;overflow-y:auto;border:1px solid var(--border);border-radius:12px;margin-top:12px}.agehead,.agerow{display:grid;grid-template-columns:48px 34px 1fr 56px 58px;gap:5px;align-items:center;width:100%;text-align:left;padding:9px 8px;font-size:16px}.agerow{padding-top:0;padding-bottom:0}.agehead{position:sticky;top:0;background:var(--yi-bg);color:var(--yi-tx);font-weight:700;font-size:15px;z-index:1}.agerow{background:var(--surface);border:0;border-top:1px solid var(--border)}.agerow[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);font-weight:700}.agerow[aria-pressed="true"] .rel{color:var(--on-accent)}.agerow .roc{font-weight:700;font-size:18px}.agerow .gz{letter-spacing:.08em;white-space:nowrap}.agerow .age{font-weight:700;white-space:nowrap}.agerow .rel{font-weight:700;font-size:15px;white-space:nowrap}.dimujing .poem{font-size:20px;line-height:1.9;margin:10px 0 0}.dimujing .poem b{color:var(--accent)}.dimujing ul{margin:8px 0 0;padding-left:22px;line-height:1.8;font-size:18px}.dimujing li{margin:4px 0}
 .schedform{display:flex;flex-direction:column;gap:10px}
 .schedform label{font-size:17px;font-weight:700}
-.schedform input[type="text"],.schedform input[type="time"],.schedform select{width:100%;font-size:19px;padding:10px;border:1px solid var(--border);background:var(--bg);border-radius:10px;min-height:48px}
+.schedform input[type="text"],.schedform input[type="time"],.schedform input[type="number"],.schedform select{width:100%;font-size:19px;padding:10px;border:2px solid var(--input-border);background:var(--input-bg);border-radius:10px;min-height:48px}
 .schedrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .schedrow>*{flex:1;min-width:110px}
 .timefield{width:100%;font-size:20px;font-weight:700;padding:10px;border:1px solid var(--border);background:var(--bg);border-radius:10px;min-height:48px;text-align:center}
@@ -261,6 +270,26 @@ footer .ver{display:block;margin-top:6px;font-size:12px}
 .schedlegend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .schedlegend .chip{display:inline-block;width:auto;padding:3px 10px;border-radius:999px;font-size:14px;font-weight:700;min-height:0;margin:0}
 .pdot{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+/* 電腦寬螢幕：網頁介面寬版雙欄，善用空間；手機維持單欄不變 */
+@media(min-width:900px){
+  h1{font-size:26px;padding-top:14px}
+  nav{max-width:1180px;padding:10px 24px}
+  nav button{font-size:16px;padding:10px 0}
+  main{max-width:1180px;padding:24px 24px 48px;display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:20px}
+  main>*{min-width:0}
+  main>.notice,main>footer,main>.daynav,main>.schedbanner{grid-column:1/-1}
+  main[data-tab="schedule"],main[data-tab="favorites"]{grid-template-columns:1fr}
+  main[data-tab="calendar"]{grid-template-columns:1.15fr .85fr}
+  .zgrid{grid-template-columns:repeat(6,1fr)}
+  main[data-tab="zodiac"]>.zodiac-main,main[data-tab="zodiac"]>.zodiac-detail,main[data-tab="zodiac"]>.age-card,main[data-tab="zodiac"]>.dimujing{grid-column:1/-1}
+  .day{min-height:84px}
+  .schedcal .cell{min-height:110px}
+  .schedcal .chip{font-size:13px;min-height:26px}
+  .favsheet-bg{align-items:center}
+  .favsheet{max-width:720px;border-radius:20px;margin-bottom:24px}
+  .exportpreview{max-width:720px}
+  .festbar{top:calc(122px + env(safe-area-inset-top,0px))}
+}
 @page{size:A4 portrait;margin:8mm}
 @media print{
   header,footer,.notice,.favsheet-bg{display:none!important}
@@ -8882,6 +8911,9 @@ var ZHI_CHONG={"子":"午","丑":"未","寅":"申","卯":"酉","辰":"戌","巳"
    大雪後二十日、小寒後三十日，《協紀辨方書》） */
 var QI_WANGWANG={"立春":7,"驚蟄":14,"清明":21,"立夏":8,"芒種":16,"小暑":24,"立秋":9,"白露":18,"寒露":27,"立冬":10,"大雪":20,"小寒":30,
 "LI_CHUN":7,"JING_ZHE":14,"DA_XUE":20,"XIAO_HAN":30};
+/* 男女不沖優先：生肖六沖（鼠馬、牛羊、虎猴、兔雞、龍狗、蛇豬）；當天沖到男女任一方也算沖 */
+function zodiacClash(a,b){return !!(a&&b&&Math.abs(ZODIAC.indexOf(a)-ZODIAC.indexOf(b))===6);}
+function coupleDayClash(info){var who=[];if(state.bride&&info.chongZodiac===state.bride)who.push("女方");if(state.groom&&info.chongZodiac===state.groom)who.push("男方");return who;}
 function liYueOf(info,bride){
   if(!bride)return null;
   if(info.isLeapMonth)return "閏月不列利月";
@@ -9077,7 +9109,7 @@ function loadNotes(){
 function saveNotes(){try{localStorage.setItem(NOTES_KEY,JSON.stringify(state.notes));}catch(e){}}
 var TODAY=todayStr();
 var state={
-  tab:"today",selected:TODAY,notice:"",bride:"",zodiac:"",birthYear:"",birthMsg:"",festOpen:false,dimujingOpen:false,carOpen:false,relExplainOpen:false,liuHaiOpen:false,relTableOpen:false,detailChunniuOpen:false,detailHaiOpen:false,detailRelOpen:false,schedHelpOpen:false,schedPeopleOpen:false,schedCompanyOpen:false,sourceOpen:false,marrySourceOpen:false,calNoteOpen:false,finderSourceOpen:false,zodiacNoteOpen:false,zodiacDetailSourceOpen:false,homeFavNoteOpen:false,favNoteOpen:false,notesNoteOpen:false,schedMonthNoteOpen:false,schedFormNoteOpen:false,termExplain:"",
+  tab:"today",selected:TODAY,notice:"",bride:"",groom:"",zodiac:"",birthYear:"",birthMsg:"",festOpen:false,dimujingOpen:false,carOpen:false,ageOpen:false,relExplainOpen:false,liuHaiOpen:false,relTableOpen:false,detailChunniuOpen:false,detailHaiOpen:false,detailRelOpen:false,schedHelpOpen:false,schedPeopleOpen:false,schedCompanyOpen:false,sourceOpen:false,marrySourceOpen:false,calNoteOpen:false,finderSourceOpen:false,zodiacNoteOpen:false,zodiacDetailSourceOpen:false,homeFavNoteOpen:false,favNoteOpen:false,notesNoteOpen:false,schedMonthNoteOpen:false,schedFormNoteOpen:false,termExplain:"",
   favs:loadFavs(),notes:loadNotes(),noteDraft:"",editingNoteId:"",pendingFav:null,sched:loadSched(),schedView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),schedEdit:null,unavailEdit:null,onlyWorkEdit:null,timePick:null,schedForm:{id:"",name:"",start:"10:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null},
   exportPreview:null,calView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),
   finder:{activity:"嫁娶",start:TODAY,end:addDays(TODAY,180),avoid:[],holiday:"any",searched:false}
@@ -9196,9 +9228,22 @@ function chips(items,tone){
   if(!items.length)return '<p class="dim" style="margin:0">無</p>';
   return '<div class="chips">'+items.map(function(x){return '<button type="button" class="chip '+tone+'" data-action="term-explain" data-value="'+esc(x)+'" aria-label="看'+esc(x)+'的白話解釋">'+esc(x)+'</button>';}).join("")+'</div>';
 }
-function brideSelect(){
-  return '<label class="inline">女方生肖 <select aria-label="女方生肖" data-change="bride"><option value="">請選擇</option>'+
-    ZODIAC.map(function(z){return '<option value="'+z+'"'+(state.bride===z?" selected":"")+'>屬'+z+'</option>';}).join("")+'</select></label>';
+function zodiacOptions(sel){
+  return '<option value="">請選擇</option>'+ZODIAC.map(function(z){return '<option value="'+z+'"'+(sel===z?" selected":"")+'>屬'+z+'</option>';}).join("");
+}
+function coupleSelect(){
+  return '<span class="bridepick"><label class="inline bride-label">女方生肖 <select class="bride-select" aria-label="女方生肖" data-change="bride">'+zodiacOptions(state.bride)+'</select></label>'+
+    '<label class="inline bride-label">男方生肖 <select class="bride-select" aria-label="男方生肖" data-change="groom">'+zodiacOptions(state.groom)+'</select></label>'+
+    '<span class="bride-why">先看男女不沖：當天不沖男女雙方優先；大利月、小利月照女方生肖算，排後面參考。不預設，每次自己選。</span></span>';
+}
+function coupleClashText(info){
+  if(!state.bride&&!state.groom)return "男女生肖都選，可看生肖沖不沖、當天沖不沖雙方（不沖優先，大小利月次要）";
+  var parts=[];
+  if(state.bride&&state.groom)parts.push("女屬"+state.bride+"、男屬"+state.groom+"："+(zodiacClash(state.bride,state.groom)?"生肖相沖（六沖）":"生肖不沖"));
+  else parts.push(state.bride?"女屬"+state.bride+"（男方還沒選）":"男屬"+state.groom+"（女方還沒選）");
+  var who=coupleDayClash(info);
+  parts.push("當天沖"+info.chongZodiac+"："+(who.length?"沖"+who.join("、"):"不沖男女雙方"));
+  return parts.join("；");
 }
 function marrySection(info){
   var liYue=liYueOf(info,state.bride);
@@ -9207,16 +9252,17 @@ function marrySection(info){
     ?(info.tongsuMarry?"定洋堂通書版這天宜嫁娶（已避周堂值夫婦、日月食、四離四絕、氣往亡、月厭厭對、真滅沒）。":"定洋堂通書版這天不列嫁娶吉日，嫁娶請避開或再查通書。")
     :(info.marryOk?"依通書規則這天可嫁娶：周堂吉位、非月忌、非楊公忌、非月厭厭對、非四離四絕、非氣往亡。"
       :"依通書規則這天不宜嫁娶："+[zhouBad?"嫁娶周堂值"+info.zhouTang:(!info.zhouTangLucky?"周堂值"+info.zhouTang+"（忌位）":""),info.isYueJi?"月忌":"",info.isYangGongJi?"楊公忌":""].concat(info.marryBad).filter(Boolean).join("、")+"。");
-  return  '<div class="marry"><div class="marry-head"><h3>嫁娶（通書版）</h3>'+brideSelect()+'</div>'+
+  return  '<div class="marry"><div class="marry-head"><h3>嫁娶（通書版）</h3>'+coupleSelect()+'</div>'+
     '<p style="margin:6px 0 0">'+verdict+'</p><dl class="rows">'+
     '<div><dt>周堂</dt><dd>值「'+info.zhouTang+'」（'+(info.zhouTangLucky?"吉位":"忌位")+'）<span class="dim">・農曆'+(info.isLeapMonth?"閏":"")+LUNAR_MONTH[info.lunarMonthNum]+"是"+(info.monthDayCount>=30?"大月（30天）":"小月（29天）")+'</span></dd></div>'+
     '<div><dt>月忌</dt><dd>'+(info.isYueJi?"是（初五、十四、廿三避嫁娶）":"否")+'</dd></div>'+
     '<div><dt>楊公忌</dt><dd>'+(info.isYangGongJi?"是（避嫁娶）":(info.isLeapMonth?"否（閏月不列楊公忌）":"否"))+'</dd></div>'+
+    '<div><dt>男女沖煞</dt><dd>'+coupleClashText(info)+'</dd></div>'+
     '<div><dt>女命利月</dt><dd>'+(liYue?"女方屬"+state.bride+"，農曆"+(info.isLeapMonth?"閏":"")+LUNAR_MONTH[info.lunarMonthNum]+"為"+liYue:"選女方生肖可看大利月／小利月")+'</dd></div>'+
     '<div><dt>通書忌日</dt><dd>'+(info.marryBad.length?info.marryBad.join("、")+"（避嫁娶）":"無（非月厭、厭對、四離四絕、氣往亡）")+'</dd></div>'+
     '<div><dt>嫁娶吉時</dt><dd>'+esc(info.marryLuckyHours)+' 時<span class="dim">（時宜嫁娶）</span></dd></div>'+
     '</dl><button type="button" class="sourcebtn" data-action="toggle-marry-source" aria-expanded="'+(!!state.marrySourceOpen)+'" aria-label="'+(state.marrySourceOpen?"收合嫁娶來源說明":"展開嫁娶來源說明")+'"><b>來源</b><span>'+(info.tongsuMarry!==null?"定洋堂通書版校正（2027年132天、2028年117天）":"通書規則推算")+'</span><span class="sourcechev">'+(state.marrySourceOpen?"收合 ▴":"展開 ▾")+'</span></button>'+
-    (state.marrySourceOpen?'<p class="small dim" style="margin:8px 0 0">2027、2028年嫁娶依<a href="https://www.myorz.com/got-engaged-and-marry-lucky-day/" target="_blank" rel="noopener">定洋堂通書版結婚好日子</a>校正；其他宜事項2027年依崇星堂黃正版，嫁娶與崇星堂不同時以通書版為準。其他年份依通書忌日規則推算（未含日食月食、真滅沒）。女方生肖不預設，選了可看大利月／小利月。嫁娶吉時看時宜嫁娶的時辰（例如辰時 7–9 點時宜嫁娶就算嫁娶吉時），黃道吉時是另一套，兩者都合最穩。重要日子請以通書為準。</p>':"")+'</div>';
+    (state.marrySourceOpen?'<p class="small dim" style="margin:8px 0 0">2027、2028年嫁娶依<a href="https://www.myorz.com/got-engaged-and-marry-lucky-day/" target="_blank" rel="noopener">定洋堂通書版結婚好日子</a>校正；其他宜事項2027年依崇星堂黃正版，嫁娶與崇星堂不同時以通書版為準。其他年份依通書忌日規則推算（未含日食月食、真滅沒）。男女生肖不預設，先看男女不沖（生肖六沖與當天沖不沖雙方），大利月／小利月照女方生肖算、排後面參考。嫁娶吉時看時宜嫁娶的時辰（例如辰時 7–9 點時宜嫁娶就算嫁娶吉時），黃道吉時是另一套，兩者都合最穩。重要日子請以通書為準。</p>':"")+'</div>';
 }
 function dayDetail(date){
   var info=dayInfo(date);
@@ -9312,6 +9358,7 @@ function calendarHtml(){
 }
 function marryTags(info){
   var tags=[],liYue=liYueOf(info,state.bride);
+  if(state.bride||state.groom){var who=coupleDayClash(info);tags.push(who.length?"沖"+who.join("、"):"男女不沖");}
   if(liYue)tags.push(liYue);
   tags.push("周堂值"+info.zhouTang);
   if(info.tongsuMarry)tags.push("通書宜嫁娶");
@@ -9335,11 +9382,10 @@ function finderResults(){
   }
   if(f.activity==="嫁娶"){
     var tier=function(info){
-      if(info.tongsuMarry)return 1;
       var li=liYueOf(info,state.bride);
-      if(li==="大利月")return 1;
-      if(li==="小利月")return 2;
-      return info.generalMarry==="宜"?3:4;
+      var liTier=li==="大利月"?1:li==="小利月"?2:3;
+      var base=info.tongsuMarry?0:info.generalMarry==="宜"?1:2;
+      return (coupleDayClash(info).length?100:0)+liTier*10+base;
     };
     all.sort(function(a,b){return tier(a)-tier(b)||(a.date<b.date?-1:1);});
   }
@@ -9348,14 +9394,14 @@ function finderResults(){
   var favs=favDates();
   var head;
   if(all.length===0)head="這個範圍裡沒有符合的日子，試著放寬範圍或條件。";
-  else if(f.activity==="嫁娶")head="找到 "+all.length+" 天宜嫁娶（2027、2028年依定洋堂通書版，大利月、小利月優先）"+(all.length>shown.length?"，只顯示前 60 天，可縮小範圍":"")+"，點日期看詳情。";
+  else if(f.activity==="嫁娶")head="找到 "+all.length+" 天宜嫁娶（2027、2028年依定洋堂通書版；先排當天不沖男女雙方的日子，大利月、小利月排後面參考）"+(all.length>shown.length?"，只顯示前 60 天，可縮小範圍":"")+"，點日期看詳情。";
   else head="找到 "+all.length+" 天宜「"+f.activity+"」"+(all.length>shown.length?"（只顯示前 60 天，可縮小範圍）":"")+"，點日期看詳情。";
   return '<section aria-label="搜尋結果" style="display:flex;flex-direction:column;gap:8px"><p class="dim" style="margin:0">'+esc(head)+'</p>'+
     shown.map(function(info){
       var tags="";
       info.holidays.forEach(function(h){tags+='<span class="tag '+(h.makeup?"makeup":"hol")+'">'+esc(holidayLabel(h))+'</span>';});
       if(f.activity==="嫁娶")marryTags(info).forEach(function(tag){
-        tags+='<span class="tag'+(tag==="大利月"||tag==="小利月"?" li":"")+'">'+esc(tag)+'</span>';
+        tags+='<span class="tag'+(tag==="大利月"||tag==="小利月"||tag==="男女不沖"?" li":(tag.indexOf("沖")===0?" chongbad":""))+'">'+esc(tag)+'</span>';
       });
       return '<div class="result"><button type="button" class="main" data-action="pick" data-date="'+info.date+'" aria-label="看 '+prettyDate(info.date)+' 詳情">'+
         '<b>'+prettyDate(info.date)+'</b>'+(tags?'<span class="tags">'+tags+'</span>':'')+
@@ -9371,9 +9417,9 @@ function finderHtml(){
   return '<section class="card finder" aria-label="找好日子條件"><h2>要辦什麼事？</h2><div class="optrow">'+
     ACTIVITIES.map(function(a){return opt("activity",a[1],a[0],f.activity===a[1]);}).join("")+'</div>'+
     (f.activity==="嫁娶"
-      ?'<div class="marry"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">'+brideSelect()+'<span class="small dim">不預設，每次自己選</span></div>'+
+      ?'<div class="marry"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">'+coupleSelect()+'</div>'+
        noteToggle("toggle-finder-source",state.finderSourceOpen,"資料來源",'<p style="margin:8px 0 0">嫁娶照通書版找：2027、2028年依定洋堂通書版清單（2027年132天、2028年117天，已避嫁娶周堂、日食月食、四離四絕、氣往亡、月厭厭對、真滅沒）；其他年份依周堂吉位、避月忌、楊公忌、月厭、厭對、四離四絕、氣往亡推算。嫁娶吉時看時宜嫁娶的時辰。'+
-       (state.bride?"並依女方屬"+state.bride+"的大利月、小利月優先排序。":"選女方生肖可看大利月、小利月並優先排序。")+
+       ((state.bride||state.groom)?"排序先看男女不沖（當天不沖男女雙方優先），大利月、小利月照女方生肖排後面參考。":"男女生肖都選，排序先看男女不沖，大小利月排後面參考。")+
        '</p>')+'</div>'
       :"")+
     '<h2>日期範圍</h2><div class="daterow">'+
@@ -9399,7 +9445,7 @@ function favoritesHtml(){
         '<b><span class="favstar">★</span> <span class="favtitle">'+(favTitle(fav)?esc(favTitle(fav)):prettyDate(fav.date))+'</span></b>'+
         '<span class="cdline"><span class="favdate">'+prettyDate(fav.date).split("（")[0]+"（週"+WEEK[weekdayOf(fav.date)]+"）</span>・"+countdownText(fav.date)+'</span>'+
         '<span class="dim" style="display:block">'+esc(info.lunarText)+"・沖"+esc(info.chongZodiac)+"煞"+esc(info.sha)+'</span>'+
-        '<span style="display:block">宜：'+esc(info.yi.join("、")||"無")+'</span></button>'+
+        '<span style="display:block"><b style="color:#b42318">宜：</b>'+esc(info.yi.join("、")||"無")+'</span></button>'+
         '<label style="display:block;margin-top:10px;font-weight:700;font-size:17px">主旨</label><div class="noterow" style="margin-top:4px"><input type="text" aria-label="'+fav.date+' 的主旨" data-note="'+fav.date+'" maxlength="100" value="'+esc(favTitle(fav))+'" placeholder="主旨（例：家人聚餐）" style="font-size:18px;padding:10px">'+
         '<button type="button" class="savebtn" data-action="save-note" data-date="'+fav.date+'">存主旨</button>'+
         '<button type="button" class="delbtn" data-action="remove-fav" data-date="'+fav.date+'" aria-label="刪除收藏 '+fav.date+'">刪除</button></div>'+
@@ -9460,7 +9506,7 @@ function liuHaiFor(sel){
 }
 function liuHaiHtml(){
   var open=!!state.liuHaiOpen;
-  var head='<section class="card" aria-label="六組生肖相害"><div class="festhead"><h2>六組生肖'+termLink("相害")+'</h2>'+
+  var head='<section class="card liuhai-card" aria-label="六組生肖相害"><div class="festhead"><h2>六組生肖'+termLink("相害")+'</h2>'+
     '<button type="button" class="festtoggle" data-action="toggle-liuhai" aria-expanded="'+open+'" aria-label="'+(open?"收合六組生肖相害":"展開六組生肖相害白話意思")+'">'+(open?"收合 ▴":"展開看解釋 ▾")+'</button></div>';
   if(!open)return head+'</section>';
   return head+'<p class="dim" style="margin:4px 0 0">有六對生肖，傳統說法認為相處比較容易摩擦：羊×鼠・馬×牛・蛇×虎・豬×猴・兔×龍・雞×狗</p>'+'<p style="margin:10px 0 0;line-height:1.8">先講白話：「'+termLink("相害")+'」不是說兩個人一定會吵架或出事，是古人把生肖分成六對，認為這六對個性比較不合、相處容易有摩擦。跟你有什麼關係？如果你和家人、同事剛好是下面其中一對，相處時多一點耐心、多溝通就好，不用害怕，也不用避開對方。</p><ul class="zpoints" style="margin-top:10px">'+
@@ -9554,7 +9600,7 @@ function zodiacRelFor(sel){
 }
 function relMergedHtml(){
   var open=!!state.relTableOpen;
-  var head='<section class="card" aria-label="生肖關係表與地支三刑"><div class="festhead"><h2>生肖關係表（含'+termLink("三刑","地支三刑")+'）</h2>'+
+  var head='<section class="card reltable-card" aria-label="生肖關係表與地支三刑"><div class="festhead"><h2>生肖關係表（含'+termLink("三刑","地支三刑")+'）</h2>'+
     '<button type="button" class="festtoggle" data-action="toggle-reltable" aria-expanded="'+open+'" aria-label="'+(open?"收合生肖關係表與地支三刑":"展開生肖關係表與地支三刑白話意思")+'">'+(open?"收合 ▴":"展開看解釋 ▾")+'</button></div>';
   if(!open)return head+'</section>';
   var cards=ZODIAC_REL.map(function(r){
@@ -9581,11 +9627,11 @@ function relMergedHtml(){
 }
 function zodiacHtml(){
   var sel=state.zodiac,z=sel?ZODIAC_2027[sel]:null;
-  var html=dimujingHtml()+'<section class="card" aria-label="生肖運勢"><h2 style="margin:0 0 4px">2027 年生肖運勢</h2>'+
+  var html='<section class="card zodiac-main" aria-label="生肖運勢"><h2 style="margin:0 0 4px">2027 年生肖運勢</h2>'+
     noteToggle("toggle-zodiac-note",state.zodiacNoteOpen,"說明",'<p class="dim" style="margin:8px 0 0">點你的生肖，看你 2027 年整年和每個月的運勢好不好、要注意什麼。「流年」就是今年的運勢，「吉」是比較順、「兇」是要多小心。資料依崇星堂黃正老師 2027 年農民曆整理。</p>')+'<div class="zgrid" style="margin-top:12px">'+
     ZODIAC.map(function(s){return '<button type="button" class="zbtn" data-action="zodiac" data-value="'+s+'" aria-pressed="'+(sel===s)+'" aria-label="看屬'+s+'運勢">屬'+s+'</button>';}).join("")+'</div></section>';
   if(z){
-    html+='<section class="card" aria-label="屬'+sel+'運勢詳情"><h2 style="margin:0">屬'+sel+'・2027 流年</h2>'+
+    html+='<section class="card zodiac-detail" aria-label="屬'+sel+'運勢詳情"><h2 style="margin:0">屬'+sel+'・2027 流年</h2>'+
       '<p style="margin:8px 0 0"><span class="tag li">'+linkTerms(z.yearLevel)+'</span></p>'+
       '<p style="margin:8px 0 0">'+linkTerms(z.yearSummary)+'</p>'+
       (z.outline?'<h3 class="sec">今年重點（流年大綱）</h3><p class="dim" style="margin:0 0 6px;line-height:1.7">吉星是好運、兇星是要小心，看白話重點就好。</p><p style="margin:0;line-height:1.7">'+linkTerms(z.outline.stars)+'</p><ul class="zpoints">'+z.outline.points.map(function(pt){return '<li>'+linkTerms(pt)+'</li>';}).join("")+'</ul>'+(z.outline.remedy?'<p class="zremedy"><b>化解建議：</b>'+linkTerms(z.outline.remedy)+'</p>':''):'')+
@@ -9607,7 +9653,7 @@ function zodiacHtml(){
       z.months.map(function(m){return '<div class="zmonth"><b>'+m.month+'月</b><span class="lvl '+m.level+'">'+m.level+'</span><span>'+linkTerms(m.summary)+'</span></div>';}).join("")+
       noteToggle("toggle-zodiac-detail-source",state.zodiacDetailSourceOpen,"資料來源",'<p class="small dim" style="margin:8px 0 0">依崇星堂黃正老師2027年農民曆生肖運勢摘要整理，僅供參考。</p>')+'</section>';
   }
-  return html+liuHaiHtml()+relMergedHtml()+ageSectionHtml();
+  return html+relMergedHtml()+liuHaiHtml()+ageSectionHtml()+dimujingHtml();
 }
 
 function commonFestivals(year){
@@ -9710,7 +9756,7 @@ function carHtml(){
   });
   return html;
 }
-/* 百年歲數生肖對照表：干支五行生剋標示（生我=地支生天干、我生=天干生地支、我剋=天干剋地支、剋我=地支剋天干、比和=同五行），歲數依當年自動推算 */
+/* 歲數生肖對照資料庫式收合：預設只剩標題＋展開查詢，輸入出生年只顯示查的那一年，不整排百年表；出生年輸入框紅框＋淡金底色框起來好辨認（2026-12-17 使用者：「生肖放在第一列,之後接著生肖關係表加上六組生肖相害,歲數生肖對照不需用到的資料不用出現,以資料庫方式收合,有查再出來查詢的那年,最後放地母經」「這裡讓人填的地方要框起來有點顏色辯別」）。百年歲數生肖對照資料：干支五行生剋標示（生我=地支生天干、我生=天干生地支、我剋=天干剋地支、剋我=地支剋天干、比和=同五行），歲數依當年自動推算 */
 var GAN_LIST="甲乙丙丁戊己庚辛壬癸",ZHI_LIST="子丑寅卯辰巳午未申酉戌亥";
 var GAN_WX="木木火火土土金金水水",ZHI_WX="水土木木土火火土金金土水";
 var WX_ORDER="木火土金水";
@@ -9737,16 +9783,19 @@ function yearGanzhiZodiac(y){
 }
 function ageSectionHtml(){
   var base=yearGanzhiZodiac(AGE_BASE_YEAR),from=AGE_BASE_YEAR-99;
-  var html='<section class="card" aria-label="歲數生肖對照"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px"><h2 style="margin:0">歲數生肖對照</h2>'+
-    '<button type="button" class="ageexplainbtn" data-action="toggle-rel-explain" aria-expanded="'+!!state.relExplainOpen+'" aria-label="'+(state.relExplainOpen?"收合歲數生肖對照解釋":"展開歲數生肖對照解釋")+'">'+(state.relExplainOpen?"收合解釋 ▴":"解釋 ▾")+'</button>'+
-    '<span class="dim" style="font-size:15px">'+AGE_BASE_YEAR+' 年（民國 '+(AGE_BASE_YEAR-1911)+' 年）</span></div>';
+  var ageOpen=!!state.ageOpen;
+  var html='<section class="card age-card" aria-label="歲數生肖對照"><div class="festhead"><h2>歲數生肖對照</h2>'+
+    '<button type="button" class="festtoggle" data-action="toggle-age" aria-expanded="'+ageOpen+'" aria-label="'+(ageOpen?"收合歲數生肖對照":"展開歲數生肖對照查詢")+'">'+(ageOpen?"收合 ▴":"展開查詢 ▾")+'</button></div>';
+  if(!ageOpen)return html+'</section>';
+  html+='<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0"><span class="dim" style="font-size:15px">'+AGE_BASE_YEAR+' 年（民國 '+(AGE_BASE_YEAR-1911)+' 年）・輸入出生年，只顯示查的那一年</span>'+
+    '<button type="button" class="ageexplainbtn" data-action="toggle-rel-explain" aria-expanded="'+!!state.relExplainOpen+'" aria-label="'+(state.relExplainOpen?"收合歲數生肖對照解釋":"展開歲數生肖對照解釋")+'">'+(state.relExplainOpen?"收合解釋 ▴":"解釋 ▾")+'</button></div>';
   if(state.relExplainOpen){
     html+='<div class="relexplain" aria-label="歲數生肖對照解釋">'+
-    '<p>這是 '+AGE_BASE_YEAR+' 年（民國 '+(AGE_BASE_YEAR-1911)+' 年・'+base.ganzhi+'年）的歲數表，每年自動更新。輸入出生年（西元或民國都可以），或點下面年份，就知道屬什麼、今年幾歲。</p>'+
-    '<p><b>生肖以農曆年為準。</b>表上那一年指的是農曆年，過完農曆新年才換生肖；如果是國曆 1、2 月出生、還沒過農曆新年，生肖要算前一年，不要直接照國曆年份查。</p>'+
+    '<p>這是 '+AGE_BASE_YEAR+' 年（民國 '+(AGE_BASE_YEAR-1911)+' 年・'+base.ganzhi+'年）的歲數對照，每年自動更新。輸入出生年（西元或民國都可以）按「查」或按 Enter，只會顯示你查的那一年，就知道屬什麼、今年幾歲；不用查的年份不會整排出現。</p>'+
+    '<p><b>生肖以農曆年為準。</b>查出來的那一年指的是農曆年，過完農曆新年才換生肖；如果是國曆 1、2 月出生、還沒過農曆新年，生肖要算前一年，不要直接照國曆年份查。</p>'+
     '<p>先講白話：古人幫每一年取了一個兩個字的名字，例如「丁未年」，第一個字叫天干、第二個字叫地支（地支就是生肖的代號，未就是羊）。每個字都有五行性質，顏色就是看這兩個字是互相幫忙還是互相管制，不懂也沒關係，下面慢慢講。</p></div>';
   }
-  html+=    '<div class="ageform"><input type="number" inputmode="numeric" id="birthYearInput" aria-label="出生年" placeholder="例：1998 或民國 87" value="'+esc(state.birthYear)+'">'+
+  html+=    '<div class="ageform"><input type="number" inputmode="numeric" enterkeyhint="search" id="birthYearInput" aria-label="出生年" placeholder="例：1998 或民國 87" value="'+esc(state.birthYear)+'">'+
     '<button type="button" data-action="birth-lookup">查</button></div>';
   if(state.birthMsg)html+='<p style="margin:12px 0 0">'+esc(state.birthMsg)+'</p>';
   var y=parseInt(state.birthYear,10);
@@ -9762,7 +9811,7 @@ function ageSectionHtml(){
       '<p><b>先從零講起：五行是什麼？</b>古人把世上東西分成五種性質，叫五行：木、火、土、金、水。你不用背，只要知道每個生肖、每一年都被分到其中一種就好。</p>'+
       '<p><b>相生，就是互相幫忙。</b>木燒出火、火燒完變土、土裡挖出金、金能生水、水澆樹木長大。順序是木生火、火生土、土生金、金生水、水生木。</p>'+
       '<p><b>相剋，就是互相管制。</b>木能剋土（樹根抓土）、土能擋水、水能澆熄火、火能熔金、金能砍木。順序是木剋土、土剋水、水剋火、火剋金、金剋木。</p>'+
-      '<p><b>這張表在看什麼？</b>你出生那一年有兩個字，例如「丁未」：第一個字丁是火，第二個字未是土。把第一個字當成「我」，看第二個字跟我是什麼關係，就分成下面五種。跟你有什麼關係？這只是古人看一個人個性傾向的參考，不用害怕，也不用特別做什麼。</p>'+
+      '<p><b>查詢結果在看什麼？</b>你出生那一年有兩個字，例如「丁未」：第一個字丁是火，第二個字未是土。把第一個字當成「我」，看第二個字跟我是什麼關係，就分成下面五種。跟你有什麼關係？這只是古人看一個人個性傾向的參考，不用害怕，也不用特別做什麼。</p>'+
       '<ul>'+
       '<li>'+termLink("生我","生我（紅字）","rel-生我")+'：第二個字幫第一個字。白話就是有人幫襯、得助力，像有人在背後扶一把。</li>'+
       '<li>'+termLink("我生","我生（藍字）","rel-我生")+'：第一個字幫第二個字。白話就是自己付出照顧別人，比較費力。</li>'+
@@ -9771,17 +9820,7 @@ function ageSectionHtml(){
       '<li>'+termLink("比和","比和（綠字）","rel-比和")+'：兩個字同一種性質。白話就是同類、合得來，平穩和氣。</li>'+
       '</ul></div>';
   }
-  html+='<p class="small dim" style="margin:12px 0 0">點最右邊的關係字，有白話解釋。</p>'+
-    '<div class="agetable" aria-label="百年歲數生肖對照表">'+
-    '<div class="agehead" aria-hidden="true"><span>民國</span><span>屬</span><span>出生年的兩個字</span><span>歲數</span><span>兩個字關係</span></div>';
-  for(var yy=AGE_BASE_YEAR;yy>=from;yy--){
-    var ii=yearGanzhiZodiac(yy);
-    html+='<div class="agerow" aria-pressed="'+(y===yy)+'">'+
-      '<button type="button" class="agerowmain" data-action="birth-year" data-value="'+yy+'" aria-pressed="'+(y===yy)+'" aria-label="民國'+ii.roc+'年，西元'+yy+'年，'+ii.gzWx+'，屬'+ii.zodiac+'，'+AGE_BASE_YEAR+'年'+ii.age+'歲，'+ii.rel+'（'+REL_NOTE[ii.rel]+'）">'+
-      '<span class="roc">'+ii.roc+'</span><span>'+ii.zodiac+'</span><span class="gz">'+ii.gzWx+'</span><span class="age">'+ii.age+' 歲</span></button>'+
-      '<span class="relcell">'+termLink(ii.rel,null,"rel-"+ii.rel)+'</span></div>';
-  }
-  html+='</div>'+(state.relExplainOpen?'<p class="small dim" style="margin:10px 0 0">第一欄是民國年。顏色只是分給你看出生年那兩個字是互相幫忙還是互相管制：紅字是有人幫、藍字是自己付出、紫字是自己管別人、橘字是被管但有緣分、綠字是同類合得來。歲數照當年推算，不用每年重拍。</p>':"")+'</section>';
+  html+='</section>';
   return html;
 }
 
@@ -10491,12 +10530,13 @@ function render(){
     return '<button type="button" data-action="tab" data-value="'+tb[0]+'" aria-pressed="'+(state.tab===tb[0])+'">'+tb[1]+'</button>';
   }).join("");
   var body=state.tab==="today"?todayHtml():state.tab==="calendar"?calendarHtml():state.tab==="finder"?finderHtml():state.tab==="zodiac"?zodiacHtml():state.tab==="schedule"?scheduleHtml():favoritesHtml();
+  document.getElementById("app").dataset.tab=state.tab;
   document.getElementById("app").innerHTML=
     (state.notice?'<p class="notice" role="status">'+esc(state.notice)+'</p>':'')+body+
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
     '<footer><button type="button" class="festtoggle" style="margin:0" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">'+(state.sourceOpen?"收合資料來源 ▴":"資料來源 ▾")+'</button>'+
     (state.sourceOpen?'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>':"")+
-    '<span class="ver">standalone40</span></footer>';
+    '<span class="ver">standalone41</span></footer>';
 }
 /* 捲回最上面：網頁預覽是內層容器在捲，window.scrollTo 捲不到，
    要連標題一起 scrollIntoView，存檔後才看得到排班頁上方的設定卡 */
@@ -10510,8 +10550,8 @@ function scrollPageTop(){
 /* 習慣性收合：只要離開 APP（切到背景／關閉頁面）就自動收起工作室、員工設定、排班教學／說明、
    節日倒數與所有來源／說明（預設收合，點標題才展開），重新進來都是收合狀態 */
 function collapseSchedSettings(){
-  if(!state.schedPeopleOpen&&!state.schedCompanyOpen&&!state.schedHelpOpen&&!state.sourceOpen&&!state.festOpen&&!state.marrySourceOpen&&!state.calNoteOpen&&!state.finderSourceOpen&&!state.zodiacNoteOpen&&!state.zodiacDetailSourceOpen&&!state.homeFavNoteOpen&&!state.favNoteOpen&&!state.notesNoteOpen&&!state.schedMonthNoteOpen&&!state.schedFormNoteOpen)return;
-  state.schedPeopleOpen=false;state.schedCompanyOpen=false;state.schedHelpOpen=false;state.sourceOpen=false;state.festOpen=false;state.marrySourceOpen=false;state.calNoteOpen=false;state.finderSourceOpen=false;state.zodiacNoteOpen=false;state.zodiacDetailSourceOpen=false;state.homeFavNoteOpen=false;state.favNoteOpen=false;state.notesNoteOpen=false;state.schedMonthNoteOpen=false;state.schedFormNoteOpen=false;
+  if(!state.schedPeopleOpen&&!state.schedCompanyOpen&&!state.schedHelpOpen&&!state.sourceOpen&&!state.festOpen&&!state.marrySourceOpen&&!state.calNoteOpen&&!state.finderSourceOpen&&!state.zodiacNoteOpen&&!state.zodiacDetailSourceOpen&&!state.homeFavNoteOpen&&!state.favNoteOpen&&!state.notesNoteOpen&&!state.schedMonthNoteOpen&&!state.schedFormNoteOpen&&!state.ageOpen)return;
+  state.schedPeopleOpen=false;state.schedCompanyOpen=false;state.schedHelpOpen=false;state.sourceOpen=false;state.festOpen=false;state.marrySourceOpen=false;state.calNoteOpen=false;state.finderSourceOpen=false;state.zodiacNoteOpen=false;state.zodiacDetailSourceOpen=false;state.homeFavNoteOpen=false;state.favNoteOpen=false;state.notesNoteOpen=false;state.schedMonthNoteOpen=false;state.schedFormNoteOpen=false;state.ageOpen=false;state.relExplainOpen=false;
   if(!(state.schedForm&&state.schedForm.open)){
     var ni=document.getElementById("noteInput");if(ni)state.noteDraft=ni.value;
     render();
@@ -10523,7 +10563,7 @@ document.addEventListener("click",function(e){
   var btn=e.target.closest("[data-action]");
   if(!btn)return;
   var a=btn.getAttribute("data-action"),date=btn.getAttribute("data-date"),val=btn.getAttribute("data-value");
-  if(a==="tab"){state.tab=val;state.notice="";state.schedPeopleOpen=false;state.schedCompanyOpen=false;state.schedHelpOpen=false;state.sourceOpen=false;state.festOpen=false;state.marrySourceOpen=false;state.calNoteOpen=false;state.finderSourceOpen=false;state.zodiacNoteOpen=false;state.zodiacDetailSourceOpen=false;state.homeFavNoteOpen=false;state.favNoteOpen=false;state.notesNoteOpen=false;state.schedMonthNoteOpen=false;state.schedFormNoteOpen=false;render();if(val==="schedule")scrollPageTop();}
+  if(a==="tab"){state.tab=val;state.notice="";state.schedPeopleOpen=false;state.schedCompanyOpen=false;state.schedHelpOpen=false;state.sourceOpen=false;state.festOpen=false;state.marrySourceOpen=false;state.calNoteOpen=false;state.finderSourceOpen=false;state.zodiacNoteOpen=false;state.zodiacDetailSourceOpen=false;state.homeFavNoteOpen=false;state.favNoteOpen=false;state.notesNoteOpen=false;state.schedMonthNoteOpen=false;state.schedFormNoteOpen=false;state.ageOpen=false;state.relExplainOpen=false;render();if(val==="schedule")scrollPageTop();}
   else if(a==="select"){state.selected=date;state.marrySourceOpen=false;render();}
   else if(a==="pick"){state.selected=date;state.tab="today";state.notice="";state.festOpen=false;state.marrySourceOpen=false;render();scrollPageTop();}
   else if(a==="prev-day"){state.selected=addDays(state.selected,-1);state.marrySourceOpen=false;render();}
@@ -10608,6 +10648,7 @@ document.addEventListener("click",function(e){
   else if(a==="toggle-car"){state.carOpen=!state.carOpen;render();}
   else if(a==="zodiac"){state.zodiac=val;state.detailChunniuOpen=false;state.detailHaiOpen=false;state.detailRelOpen=false;state.zodiacDetailSourceOpen=false;render();}
   else if(a==="birth-year"){state.birthYear=val;state.birthMsg="";render();}
+  else if(a==="toggle-age"){state.ageOpen=!state.ageOpen;if(!state.ageOpen)state.relExplainOpen=false;render();}
   else if(a==="toggle-rel-explain"){state.relExplainOpen=!state.relExplainOpen;render();}
   else if(a==="birth-lookup"){
     var inp=document.getElementById("birthYearInput");
@@ -10948,6 +10989,10 @@ document.addEventListener("keydown",function(e){
     e.preventDefault();
     var b=document.querySelector('[data-action="save-fav-title"]');if(b)b.click();
   }
+  if(e.key==="Enter"&&e.target&&e.target.id==="birthYearInput"){
+    e.preventDefault();
+    var b3=document.querySelector('[data-action="birth-lookup"]');if(b3)b3.click();
+  }
   if(e.key==="Enter"&&e.target&&e.target.id==="schedFavTitle"){
     e.preventDefault();
     var b2=document.querySelector('[data-action="sched-fav-save"]');if(b2)b2.click();
@@ -10965,7 +11010,7 @@ document.addEventListener("change",function(e){
   var el=e.target.closest("[data-change]");
   if(!el)return;
   var k=el.getAttribute("data-change");
-  if(k==="bride"){state.bride=el.value;if(state.tab==="finder")state.finder.searched=false;render();}
+  if(k==="bride"||k==="groom"){state[k]=el.value;if(state.tab==="finder")state.finder.searched=false;render();}
   else if(k==="start"&&el.value){state.finder.start=el.value;state.finder.searched=false;render();}
   else if(k==="end"&&el.value){state.finder.end=el.value;state.finder.searched=false;render();}
   else if(k==="sched-year"&&el.value){state.schedView={y:parseInt(el.value,10),m:state.schedView.m};state.schedPeopleOpen=false;state.schedCompanyOpen=false;state.schedHelpOpen=false;render();}
