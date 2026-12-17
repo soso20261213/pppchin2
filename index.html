@@ -362,6 +362,11 @@ footer .ver{display:block;margin-top:6px;font-size:12px}
 .favrow .main b .favtitle{font-size:23px}
 .favyiji{margin-top:8px;line-height:1.7}.favyiji .yilabel{color:#b42318;font-weight:700}.favyiji .jilabel{color:#1e6b2e;font-weight:700}@media (prefers-color-scheme:dark){.favyiji .yilabel{color:#ff9d94}.favyiji .jilabel{color:#8fd694}}
 .numlist{margin:6px 0 0;padding-left:24px;line-height:1.8;list-style:decimal}.numlist li{margin:4px 0}.numlist.compact{margin-top:4px;line-height:1.72}.dimujing .numlist{font-size:18px}
+/* 2026-12-17 使用者：「化解建議要另外顏色框起來辯識,下方每個大標題都要標起來,春牛圖改成整年運勢」 */
+.remedy-box{background:#e7f4ec;border:2px solid #1e6b2e;border-left:8px solid #1e6b2e;border-radius:12px;padding:12px 14px;margin:12px 0 4px;line-height:1.8}
+.remedy-box b{color:#14532d}
+.bigtitle{background:#f7ead0;border-left:7px solid var(--gold);border-radius:8px;padding:7px 12px;line-height:1.35}
+@media (prefers-color-scheme:dark){.remedy-box{background:#1d3a24;border-color:#8fd694}.remedy-box b{color:#8fd694}.bigtitle{background:#3a2f14}}
 </style>
 </head>
 <body>
@@ -9497,13 +9502,13 @@ function favoritesHtml(){
 }
 /* 解釋區塊統一做成標題按鈕收合：預設只顯示標題一行，想知道再按開 */
 function explainSection(title,action,open,body){
-  return '<div class="festhead" style="margin-top:16px"><h3 class="sec" style="margin:0">'+title+'</h3>'+
+  return '<div class="festhead" style="margin-top:16px"><h3 class="sec bigtitle" style="margin:0">'+title+'</h3>'+
     '<button type="button" class="festtoggle" data-action="'+action+'" aria-expanded="'+open+'" aria-label="'+(open?"收合":"展開")+title.replace(/<[^>]+>/g,"")+'">'+(open?"收合 ▴":"展開看解釋 ▾")+'</button></div>'+
     (open?body:"");
 }
 function dimujingHtml(){
   var open=!!state.dimujingOpen;
-  var head='<section class="card dimujing" aria-label="2027 丁未羊年地母經"><div class="festhead"><h2>2027 丁未羊年・地母經</h2>'+
+  var head='<section class="card dimujing" aria-label="2027 丁未羊年地母經"><div class="festhead"><h2 class="bigtitle">2027 丁未羊年・地母經</h2>'+
     '<button type="button" class="festtoggle" data-action="toggle-dimujing" aria-expanded="'+open+'" aria-label="'+(open?"收合地母經":"展開地母經解釋")+'">'+(open?"收合 ▴":"展開看解釋 ▾")+'</button></div>';
   if(!open)return head+'</section>';
   return head+'<ol class="numlist"><li>古人用一首詩猜這一年的天氣、收成和物價。2027 年重點：春夏雨水足，秋防旱，物價易漲。</p>'+
@@ -9549,7 +9554,7 @@ function liuHaiFor(sel){
 }
 function liuHaiHtml(){
   var open=!!state.liuHaiOpen;
-  var head='<section class="card liuhai-card" aria-label="六組生肖相害"><div class="festhead"><h2>六組生肖'+termLink("相害")+'</h2>'+
+  var head='<section class="card liuhai-card" aria-label="六組生肖相害"><div class="festhead"><h2 class="bigtitle">六組生肖'+termLink("相害")+'</h2>'+
     '<button type="button" class="festtoggle" data-action="toggle-liuhai" aria-expanded="'+open+'" aria-label="'+(open?"收合六組生肖相害":"展開六組生肖相害白話意思")+'">'+(open?"收合 ▴":"展開看解釋 ▾")+'</button></div>';
   if(!open)return head+'</section>';
   return head+'<p class="dim" style="margin:4px 0 0">有六對生肖，傳統說法認為相處比較容易摩擦：羊×鼠・馬×牛・蛇×虎・豬×猴・兔×龍・雞×狗</p>'+'<ol class="numlist"><li>先講白話：「'+termLink("相害")+'」不是說兩個人一定會吵架或出事，是古人把生肖分成六對，認為這六對個性比較不合、相處容易有摩擦。跟你有什麼關係？如果你和家人、同事剛好是下面其中一對，相處時多一點耐心、多溝通就好，不用害怕，也不用避開對方。</li>'+
@@ -9644,7 +9649,7 @@ function zodiacRelFor(sel){
 }
 function relMergedHtml(){
   var open=!!state.relTableOpen;
-  var head='<section class="card reltable-card" aria-label="生肖關係表與地支三刑"><div class="festhead"><h2>生肖關係表（含'+termLink("三刑","地支三刑")+'）</h2>'+
+  var head='<section class="card reltable-card" aria-label="生肖關係表與地支三刑"><div class="festhead"><h2 class="bigtitle">生肖關係表（含'+termLink("三刑","地支三刑")+'）</h2>'+
     '<button type="button" class="festtoggle" data-action="toggle-reltable" aria-expanded="'+open+'" aria-label="'+(open?"收合生肖關係表與地支三刑":"展開生肖關係表與地支三刑白話意思")+'">'+(open?"收合 ▴":"展開看解釋 ▾")+'</button></div>';
   if(!open)return head+'</section>';
   var cards=ZODIAC_REL.map(function(r){
@@ -9676,8 +9681,8 @@ function zodiacHtml(){
     html+='<section class="card zodiac-detail" aria-label="屬'+sel+'運勢詳情"><h2 style="margin:0">屬'+sel+'・2027 流年</h2>'+
       '<p style="margin:8px 0 0"><span class="tag li">'+linkTerms(z.yearLevel)+'</span></p>'+
       '<p style="margin:8px 0 0">'+linkTerms(z.yearSummary)+'</p>'+
-      (z.outline?'<h3 class="sec">今年重點（流年大綱）</h3><p class="dim" style="margin:0 0 6px;line-height:1.7">吉星是好運、兇星是要小心，看白話重點就好。</p><ol class="numlist"><li>'+linkTerms(z.outline.stars)+'</li>'+z.outline.points.map(function(pt){return '<li>'+linkTerms(pt)+'</li>';}).join("")+(z.outline.remedy?'<li><b>化解建議：</b>'+linkTerms(z.outline.remedy)+'</li>':'')+'</ol>':'')+
-      explainSection("春牛圖解釋","toggle-detail-chunniu",!!state.detailChunniuOpen,'<ol class="numlist"><li>先講白話：春牛圖是農民曆裡的一張圖，上面寫每個生肖今年要注意什麼。「太歲」可以想成今年值班的神明，2027 年是羊年；「犯太歲」就是你的生肖跟羊年比較衝，傳統認為那一年比較容易有變動，所以很多人會去廟裡「安太歲」，就是拜拜求平安。</li><li><b>春牛圖對屬'+sel+'的提醒：</b>'+linkTerms(CHUNNIU_2027[sel]||"")+'</li><li class="small dim">看不懂的詞在這裡：「吉星」是好運和貴人幫忙；「兇星」是要小心的事情；「口舌」是吵架和是非；「官非」是官司或跟公家機關的糾紛；「血光」是受傷見血；「破財」是花冤枉錢或錢財損失。看到這些詞不用怕，就是提醒你那方面多小心一點。</li></ol>')+
+      (z.outline?'<h3 class="sec">今年重點（流年大綱）</h3><p class="dim" style="margin:0 0 6px;line-height:1.7">吉星是好運、兇星是要小心，看白話重點就好。</p><ol class="numlist"><li>'+linkTerms(z.outline.stars)+'</li>'+z.outline.points.map(function(pt){return '<li>'+linkTerms(pt)+'</li>';}).join("")+'</ol>'+(z.outline.remedy?'<div class="remedy-box"><b>'+(z.outline.points.length+2)+'. 化解建議：</b>'+linkTerms(z.outline.remedy)+'</div>':''):'')+
+      explainSection("整年運勢","toggle-detail-chunniu",!!state.detailChunniuOpen,'<ol class="numlist"><li>先講白話：春牛圖是農民曆裡的一張圖，上面寫每個生肖今年要注意什麼。「太歲」可以想成今年值班的神明，2027 年是羊年；「犯太歲」就是你的生肖跟羊年比較衝，傳統認為那一年比較容易有變動，所以很多人會去廟裡「安太歲」，就是拜拜求平安。</li><li><b>整年運勢對屬'+sel+'的提醒：</b>'+linkTerms(CHUNNIU_2027[sel]||"")+'</li><li class="small dim">看不懂的詞在這裡：「吉星」是好運和貴人幫忙；「兇星」是要小心的事情；「口舌」是吵架和是非；「官非」是官司或跟公家機關的糾紛；「血光」是受傷見血；「破財」是花冤枉錢或錢財損失。看到這些詞不用怕，就是提醒你那方面多小心一點。</li></ol>')+
       (function(){var h=liuHaiFor(sel);if(!h)return "";var other=h.a===sel?h.b:h.a;
         return explainSection(termLink("相害")+"生肖（相處易摩擦）","toggle-detail-hai",!!state.detailHaiOpen,'<ol class="numlist"><li>傳統說法認為下面這對生肖個性比較不合，相處容易摩擦，多包容就好，不用避開對方。</li><li><b>屬'+sel+'與屬'+other+'相害：</b>「'+esc(h.verse)+'」（'+esc(h.pair)+'）：'+esc(h.meaning)+'</li></ol>');})()+
       (function(){var r=zodiacRelFor(sel);if(!r)return "";var xs=sanXingFor(sel);
@@ -9692,7 +9697,7 @@ function zodiacHtml(){
         xs.map(function(x){
           return '<li>屬'+sel+'在「'+termLink(x.name.replace("之刑",""),x.name)+'」這一組（'+esc(x.pair)+'）：'+linkTerms(x.meaning)+'</li>';
         }).join("")+'</ol>');})()+
-      '<h3 class="sec">每月運勢</h3><p class="dim" style="margin:0 0 4px">「吉」是那個月比較順，「平」是普通，「兇」是那個月多小心一點。</p>'+
+      '<h3 class="sec bigtitle">每月運勢</h3><p class="dim" style="margin:0 0 4px">「吉」是那個月比較順，「平」是普通，「兇」是那個月多小心一點。</p>'+
       z.months.map(function(m){return '<div class="zmonth"><b>'+m.month+'月</b><span class="lvl '+m.level+'">'+m.level+'</span><span>'+linkTerms(m.summary)+'</span></div>';}).join("")+
       noteToggle("toggle-zodiac-detail-source",state.zodiacDetailSourceOpen,"資料來源",'<p class="small dim" style="margin:8px 0 0">依崇星堂黃正老師2027年農民曆生肖運勢摘要整理，僅供參考。</p>')+'</section>';
   }
@@ -9841,7 +9846,7 @@ function japanEra(y){
 function ageSectionHtml(){
   var base=yearGanzhiZodiac(AGE_BASE_YEAR),from=AGE_BASE_YEAR-99;
   var ageOpen=!!state.ageOpen;
-  var html='<section class="card age-card" aria-label="歲數生肖對照"><div class="festhead"><h2>歲數生肖對照</h2>'+
+  var html='<section class="card age-card" aria-label="歲數生肖對照"><div class="festhead"><h2 class="bigtitle">歲數生肖對照</h2>'+
     '<button type="button" class="festtoggle" data-action="toggle-age" aria-expanded="'+ageOpen+'" aria-label="'+(ageOpen?"收合歲數生肖對照":"展開歲數生肖對照查詢")+'">'+(ageOpen?"收合 ▴":"展開查詢 ▾")+'</button></div>';
   if(!ageOpen)return html+'</section>';
   html+='<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0"><span class="dim" style="font-size:15px">'+AGE_BASE_YEAR+' 年（民國 '+(AGE_BASE_YEAR-1911)+' 年）・輸入出生年，只顯示查的那一年</span>'+
@@ -10592,7 +10597,7 @@ function render(){
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
     '<footer><button type="button" class="festtoggle" style="margin:0" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">'+(state.sourceOpen?"收合資料來源 ▴":"資料來源 ▾")+'</button>'+
     (state.sourceOpen?'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>':"")+
-    '<span class="ver">standalone45</span></footer>';
+    '<span class="ver">standalone46</span></footer>';
 }
 /* 捲回最上面：網頁預覽是內層容器在捲，window.scrollTo 捲不到，
    要連標題一起 scrollIntoView，存檔後才看得到排班頁上方的設定卡 */
