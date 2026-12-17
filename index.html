@@ -9785,6 +9785,22 @@ function monthFortune(sel){
     return {month:i+1,level:level,summary:summary};
   });
 }
+/* 生活化善事化解（2026-12-17 使用者：「化解可以多加上,點燈,例如鄉鎮的路燈,
+   養弱勢例如貓狗飼料捐贈,那些都是可以加進來的」「你在我肉丸天書跟嫻嫻算算內的都加進去」）：
+   跟嫻嫻算算同一套，依生肖五行挑合適的講，白話、量力而為、不用花大錢 */
+var ZODIAC_WX={"鼠":"水","牛":"土","虎":"木","兔":"木","龍":"土","蛇":"火","馬":"火","羊":"土","猴":"金","雞":"金","狗":"土","豬":"水"};
+var KINDNESS_BY_WX={
+"木":"再陪長輩散步聊天，或幫忙照顧社區植物綠地，木的生氣就起來了",
+"火":"身體許可的話可捐血，或去社區、廟裡當半天義工，火的熱心用在幫人最剛好",
+"土":"再捐白米、日用品等物資給弱勢家庭，陪長輩吃飯聊天，土的穩重最能安人",
+"金":"身體許可的話可捐血，或捐物資、當義工幫忙整理分送物資，金的俐落用在做實事",
+"水":"再陪長輩聊天、捐物資給弱勢家庭，水柔軟最能安慰人；身體許可的話也可捐血"};
+function kindnessText(sel){
+  return "廟裡點一盞燈，或認養鄉鎮一盞路燈，照亮別人回家的路；"
+    +"捐貓狗飼料給收容所或愛媽，護生不放生——不要買動物來放，改讓牠們吃飽、結紮、看醫生，牠們才真的過得好；"
+    +(KINDNESS_BY_WX[ZODIAC_WX[sel]]||KINDNESS_BY_WX["土"])+"。"
+    +"挑一兩件做就好，金額和時間自己決定，量力而為、不用花大錢，心意到最重要。";
+}
 function zodiacDataFor(year,sel){
   if(!sel)return null;
   if(year===2027)return ZODIAC_2027[sel]||null;
@@ -9806,9 +9822,9 @@ function zodiacHtml(){
     var months=z.months||monthFortune(sel);
     var outlineHtml="";
     if(z.outline){
-      outlineHtml='<h3 class="sec">今年重點（流年大綱）</h3><p class="dim" style="margin:0 0 6px;line-height:1.7">吉星是好運、兇星是要小心，看白話重點就好。</p><ol class="numlist"><li>'+linkTerms(z.outline.stars)+'</li>'+z.outline.points.map(function(pt){return '<li>'+linkTerms(pt)+'</li>';}).join("")+'</ol>'+(z.outline.remedy?'<div class="remedy-box"><b>'+(z.outline.points.length+2)+'. 化解建議：</b>'+linkTerms(z.outline.remedy)+'</div>':'');
+      outlineHtml='<h3 class="sec">今年重點（流年大綱）</h3><p class="dim" style="margin:0 0 6px;line-height:1.7">吉星是好運、兇星是要小心，看白話重點就好。</p><ol class="numlist"><li>'+linkTerms(z.outline.stars)+'</li>'+z.outline.points.map(function(pt){return '<li>'+linkTerms(pt)+'</li>';}).join("")+'</ol>'+(z.outline.remedy?'<div class="remedy-box"><b>'+(z.outline.points.length+2)+'. 化解建議：</b>'+linkTerms(z.outline.remedy)+'<p style="margin:6px 0 0"><b>生活化善事：</b>'+kindnessText(sel)+'</p></div>':'');
     }else if(z.points){
-      outlineHtml='<h3 class="sec">今年重點（流年大綱）</h3><ol class="numlist">'+z.points.map(function(pt){return '<li>'+linkTerms(pt)+'</li>';}).join("")+'</ol>'+(z.remedy?'<div class="remedy-box"><b>'+(z.points.length+1)+'. 化解建議：</b>'+linkTerms(z.remedy)+'</div>':'');
+      outlineHtml='<h3 class="sec">今年重點（流年大綱）</h3><ol class="numlist">'+z.points.map(function(pt){return '<li>'+linkTerms(pt)+'</li>';}).join("")+'</ol>'+(z.remedy?'<div class="remedy-box"><b>'+(z.points.length+1)+'. 化解建議：</b>'+linkTerms(z.remedy)+'<p style="margin:6px 0 0"><b>生活化善事：</b>'+kindnessText(sel)+'</p></div>':'');
     }
     var wholeYear=year===2027
       ? '<ol class="numlist"><li>先講白話：春牛圖是農民曆裡的一張圖，上面寫每個生肖今年要注意什麼。「太歲」可以想成今年值班的神明，2027 年是羊年；「犯太歲」就是你的生肖跟羊年比較衝，傳統認為那一年比較容易有變動，所以很多人會去廟裡「安太歲」，就是拜拜求平安。</li><li><b>整年運勢對屬'+sel+'的提醒：</b>'+linkTerms(CHUNNIU_2027[sel]||"")+'</li><li class="small dim">看不懂的詞在這裡：「吉星」是好運和貴人幫忙；「兇星」是要小心的事情；「口舌」是吵架和是非；「官非」是官司或跟公家機關的糾紛；「血光」是受傷見血；「破財」是花冤枉錢或錢財損失。看到這些詞不用怕，就是提醒你那方面多小心一點。</li></ol>'
@@ -10743,7 +10759,7 @@ function render(){
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
     '<footer><button type="button" class="festtoggle" style="margin:0" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">'+(state.sourceOpen?"收合資料來源 ▴":"資料來源 ▾")+'</button>'+
     (state.sourceOpen?'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱，2025、2026、2028、2029、2030 年依公開資料與地支關係整理）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>':"")+
-    '<span class="ver">standalone52</span></footer>';
+    '<span class="ver">standalone53</span></footer>';
 }
 /* 捲回最上面：網頁預覽是內層容器在捲，window.scrollTo 捲不到，
    要連標題一起 scrollIntoView，存檔後才看得到排班頁上方的設定卡 */
