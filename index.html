@@ -245,7 +245,7 @@ footer .ver{display:block;margin-top:6px;font-size:12px}
 .schedcal .dow{text-align:center;font-weight:700;padding:6px 0;font-size:15px;border-left:1px solid var(--border)}
 .schedcal .dow:first-child{border-left:none}
 .schedcal .dow.we{color:var(--accent)}
-.schedcal .cell{min-width:0;min-height:96px;border-top:1px solid var(--border);border-left:1px solid var(--border);padding:3px 3px 18px;position:relative;background:var(--surface)}
+.schedcal .cell{min-width:0;min-height:96px;border-top:1px solid var(--border);border-left:1px solid var(--border);padding:3px 2px 18px;position:relative;background:var(--surface)}
 .schedcal .cell:nth-child(7n+1){border-left:none}
 .schedcal .cell.blank{background:var(--bg)}
 .schedcal .cell.hol{background:var(--hol-bg)}
@@ -262,7 +262,7 @@ footer .ver{display:block;margin-top:6px;font-size:12px}
 /* 人多時自動縮列距：同日 6 人以上、9 人以上各縮一級，格子照樣長高，10 人以上全部顯示不截斷 */
 .schedcal.dense .chip{font-size:11.5px;min-height:19px;margin-top:1px;padding:0 1px}
 .schedcal.dense2 .chip{font-size:11px;min-height:17px;margin-top:1px;padding:0 1px;line-height:1.45}
-.schedcal .daynote{display:block;font-size:11px;line-height:1.35;color:var(--yi-tx);background:var(--yi-bg);border:1px dashed var(--gold);border-radius:5px;padding:2px 3px;margin-top:3px;word-break:break-all}
+.schedcal .daynote{display:block;font-size:11px;line-height:1.35;letter-spacing:-.5px;text-align:center;color:var(--yi-tx);background:var(--yi-bg);border:1px dashed var(--gold);border-radius:5px;padding:2px 1px;margin-top:3px;word-break:break-all}
 .schedcal .favnote{color:var(--accent);font-weight:700;border-style:solid}
 .fav-to-sched{width:100%;margin-top:10px;border:1px solid var(--gold);background:var(--yi-bg);color:var(--accent);border-radius:10px;padding:12px;font-size:18px;font-weight:700;min-height:48px}
 .schedcal .notebtn{position:absolute;left:1px;bottom:0;min-height:20px;font-size:11px;line-height:1;color:var(--dim);border-radius:6px;padding:2px 4px}
@@ -10360,7 +10360,7 @@ function schedCalHtml(y,m,dim,print){
       '<span class="dnum">'+d+'</span>'+
       (hol.length?'<span class="holname">'+esc(hol.map(schedHolLabel).join("、"))+'</span>':'')+
       (comp?'<span class="companyname">工作室休假</span>':'')+chips+
-      ((!print&&favNoteOf(date))?'<span class="daynote favnote">★ '+esc(favNoteOf(date))+'</span>':'')+
+      ((!print&&favNoteOf(date))?'<span class="daynote favnote">'+esc(favNoteOf(date))+'</span>':'')+
       ((!print&&dayNoteDisplay(date))?'<span class="daynote">✎ '+esc(dayNoteDisplay(date))+'</span>':'')+
       (print?'':'<button type="button" class="notebtn" data-action="sched-day" data-date="'+date+'" aria-label="'+date+' 小記事（只有你看得到）">記事</button>'+
       '<button type="button" class="addbtn" data-action="sched-day" data-date="'+date+'" aria-label="修正 '+date+' 全員班表">＋</button>')+
@@ -10378,13 +10378,13 @@ function schedFavManageHtml(date){
   var fav=null;state.favs.forEach(function(f){if(f.date===date)fav=f;});
   var input='<input id="schedFavTitle" type="text" maxlength="100" autocomplete="off" value="'+esc(fav?favTitle(fav):"")+'" placeholder="填主旨，例如：訂婚、聚餐（可不填）" style="width:100%;font-size:17px;padding:10px;border-radius:10px;box-sizing:border-box;margin-top:6px">';
   if(fav){
-    return '<div style="margin:12px 0 4px"><p style="margin:0;font-size:18px"><span class="favstar">★</span> <b class="favtitle">'+esc(favNoteOf(date))+'</b> <span class="small dim">（收藏的日子，只有你看得到）</span></p>'+
+    return '<div style="margin:12px 0 4px"><p style="margin:0;font-size:18px"><b class="favtitle">'+esc(favNoteOf(date))+'</b> <span class="small dim">（收藏的日子，只有你看得到）</span></p>'+
       '<label for="schedFavTitle">在這裡直接修改收藏主旨，或刪除這天的收藏（刪收藏不刪小記事的其他內容）</label>'+input+
       '<div class="btns"><button type="button" class="primary" data-action="sched-fav-save" data-date="'+date+'">修改主旨</button>'+
       '<button type="button" class="ghost" data-action="sched-fav-remove" data-date="'+date+'">刪除收藏</button></div></div>';
   }
   return '<div style="margin:12px 0 4px"><label for="schedFavTitle">這天還沒收藏，要的話在這裡直接新增（會出現在收藏清單與首頁倒數）</label>'+input+
-    '<div class="btns"><button type="button" class="primary" data-action="sched-fav-save" data-date="'+date+'">★ 新增收藏</button></div></div>';
+    '<div class="btns"><button type="button" class="primary" data-action="sched-fav-save" data-date="'+date+'">新增收藏</button></div></div>';
 }
 function schedDaySheetHtml(){
   var date=state.schedDay;if(!date)return"";
@@ -10713,7 +10713,7 @@ function scheduleHtml(){
       '<h2>'+y+' 年 '+m+' 月班表</h2><button type="button" data-action="sched-next-month">下月 ›</button></div>'+
       schedCalHtml(y,m,dim,false)+
       '<div style="margin-top:10px"><button type="button" class="festtoggle" data-action="toggle-sched-help" aria-expanded="'+(!!state.schedHelpOpen)+'" aria-label="'+(state.schedHelpOpen?"收合排班教學":"展開排班教學")+'">'+(state.schedHelpOpen?"收合教學 ▴":"排班教學 ▾")+'</button></div>'+
-      (state.schedHelpOpen?'<ol class="small dim" style="margin:8px 0 0;padding-left:26px;line-height:1.9;list-style:decimal"><li>先按排班首頁上方「員工」旁的「＋ 新增」加員工，就可以自動排班。</li><li>工作室休假日也在排班首頁上方跟員工放在一起，點開設定，自動排班全員會避開。</li><li>收藏的日子（★）已自動出現在那天的格子上。</li><li>點那天「記事」，可在排班這邊直接修改、刪除或新增收藏。</li><li>排班記事存檔也會同步到收藏，雙向通行不用記第二次。</li></ol>':"")+'</section>';
+      (state.schedHelpOpen?'<ol class="small dim" style="margin:8px 0 0;padding-left:26px;line-height:1.9;list-style:decimal"><li>先按排班首頁上方「員工」旁的「＋ 新增」加員工，就可以自動排班。</li><li>工作室休假日也在排班首頁上方跟員工放在一起，點開設定，自動排班全員會避開。</li><li>收藏的日子主旨已自動出現在那天的格子上（只留文字、沒有星星）。</li><li>點那天「記事」，可在排班這邊直接修改、刪除或新增收藏。</li><li>排班記事存檔也會同步到收藏，雙向通行不用記第二次。</li></ol>':"")+'</section>';
   var table='<section class="card"><div class="cal-head"><button type="button" data-action="sched-prev-month">‹ 上月</button>'+
     '<h2>'+y+' 年 '+m+' 月班表</h2><button type="button" data-action="sched-next-month">下月 ›</button></div>'+
     schedLegendHtml()+
@@ -10729,7 +10729,7 @@ function scheduleHtml(){
     '<li>國定假日與補假：自動排班會避開、不排工，格子會寫假日名稱。</li>'+
     '<li>老闆想叫員工來上班：點格子手動改上班即可，自動重排不會蓋掉手動修正。</li>'+
     '<li>點格子左下「記事」：加每日小記事，只有你看得到。</li>'+
-    '<li>收藏與排班記事雙向通行：收藏主旨（★）會出現在那天的排班記事上，排班記事存檔也會同步回收藏主旨，不用記第二次。</li>'+
+    '<li>收藏與排班記事雙向通行：收藏主旨文字會出現在那天的排班記事上，排班記事存檔也會同步回收藏主旨，不用記第二次。</li>'+
     '<li>點那天「記事」：可在排班這邊直接修改、刪除或新增收藏。</li>'+
     '<li>匯出PDF（直式，手機直著看）或匯出圖片：會先開啟預覽，下方按分享可傳給員工、也可下載。</li>'+
     '<li>匯出是給員工看的版本：只有班表、工作室休假與代表色，沒有統計時數、沒有小記事；統計與記事只在這頁給你自己看。</li>'+
@@ -10759,7 +10759,7 @@ function render(){
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
     '<footer><button type="button" class="festtoggle" style="margin:0" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">'+(state.sourceOpen?"收合資料來源 ▴":"資料來源 ▾")+'</button>'+
     (state.sourceOpen?'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱，2025、2026、2028、2029、2030 年依公開資料與地支關係整理）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>':"")+
-    '<span class="ver">standalone54</span></footer>';
+    '<span class="ver">standalone55</span></footer>';
 }
 /* 捲回最上面：網頁預覽是內層容器在捲，window.scrollTo 捲不到，
    要連標題一起 scrollIntoView，存檔後才看得到排班頁上方的設定卡 */
@@ -11102,7 +11102,7 @@ document.addEventListener("click",function(e){
     state.favs=state.favs.filter(function(f){return f.date!==date;});
     cleanFavSegsFromNote(date,delFav?noteSegs(favTitle(delFav)):[]);
     saveFavs();
-    state.notice="已刪除 "+prettyDate(date)+" 的收藏，排班格的★消失；小記事的其他內容保留。";
+    state.notice="已刪除 "+prettyDate(date)+" 的收藏，排班格的主旨文字消失；小記事的其他內容保留。";
     render();
   }
   else if(a==="sched-note-save"||a==="sched-note-to-fav"){
