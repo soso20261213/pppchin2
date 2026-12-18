@@ -78,7 +78,8 @@ main{max-width:680px;margin:0 auto;padding:16px 12px calc(32px + max(env(safe-ar
 .exportpreview img{width:100%;height:auto;border-radius:10px;background:#fff;box-shadow:0 6px 28px rgba(0,0,0,.45)}
 .exportpreview .btns{display:flex;gap:8px;margin-top:12px}
 .exportpreview .btns button{flex:1;border-radius:12px;padding:14px 4px;font-size:20px;font-weight:700;min-height:58px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
-.exportpreview .btns .share{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.exportpreview .btns .dl{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.exportpreview .dlhint{color:#fff;text-align:center;font-size:15px;margin:10px 0 0}
 .favtitle-line{margin-top:8px;font-size:18px}
 .edit-title-btn{border:1px solid var(--accent);color:var(--accent);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:16px;font-weight:700;margin-left:8px;min-height:40px}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
@@ -10559,8 +10560,8 @@ function jpegToPdfBlob(jpeg,w,h){
   push(out);
   return new Blob(parts,{type:"application/pdf"});
 }
-/* 匯出先預覽：按匯出圖片/PDF先看班表圖，下方分享/下載/關閉，不直接下載 */
-var exportPreviewFile=null; /* {blob,name,type} 分享與下載共用 */
+/* 匯出先預覽：按匯出圖片/PDF先看班表圖，下方只留下載/關閉（分享拿掉，下載後自己手動傳 LINE 給員工），不直接下載 */
+var exportPreviewFile=null; /* {blob,name,type} 下載用 */
 function dataUrlToBlob(href){
   var parts=href.split(","),mime=(parts[0].match(/:(.*?);/)||[])[1]||"application/octet-stream";
   var bin=atob(parts[1]),bytes=new Uint8Array(bin.length);
@@ -10589,8 +10590,8 @@ function exportPreviewHtml(){
   return '<div class="exportpreview-bg" role="dialog" aria-modal="true" aria-label="班表預覽"><div class="exportpreview">'+
     '<h2>'+pv.y+' 年 '+pv.m+' 月班表預覽（'+(pv.kind==="pdf"?"PDF":"圖片")+'）</h2>'+
     '<div class="imgwrap"><img alt="'+pv.y+'年'+pv.m+'月班表預覽" src="'+pv.imgUrl+'"></div>'+
-    '<div class="btns"><button type="button" class="share" data-action="export-share">分享</button>'+
-    '<button type="button" data-action="export-download">下載</button>'+
+    '<p class="dlhint">下載後自己用 LINE 傳給員工</p>'+
+    '<div class="btns"><button type="button" class="dl" data-action="export-download">'+(pv.kind==="pdf"?"下載PDF":"下載圖檔")+'</button>'+
     '<button type="button" data-action="export-close">關閉</button></div></div></div>';
 }
 function downloadExportFile(){
@@ -10600,26 +10601,6 @@ function downloadExportFile(){
   a.download=exportPreviewFile.name;
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
-}
-function shareExportFile(){
-  if(!exportPreviewFile||!state.exportPreview)return;
-  var pv=state.exportPreview;
-  var file=null;
-  try{file=new File([exportPreviewFile.blob],exportPreviewFile.name,{type:exportPreviewFile.type});}catch(e){}
-  if(file&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
-    navigator.share({files:[file],title:pv.y+"年"+pv.m+"月班表"}).then(function(){
-      state.notice="已分享 "+pv.y+" 年 "+pv.m+" 月班表。";
-    }).catch(function(err){
-      if(err&&err.name==="AbortError")return; /* 使用者取消分享，不下載 */
-      downloadExportFile();
-      state.notice="這台裝置無法直接分享檔案，已改為下載 "+exportPreviewFile.name+"，再傳給員工。";
-      state.exportPreview=null;render();
-    });
-  }else{
-    downloadExportFile();
-    state.notice="這台裝置無法直接分享檔案，已改為下載 "+exportPreviewFile.name+"，再傳給員工。";
-    state.exportPreview=null;render();
-  }
 }
 function exportSchedPdf(){openExportPreview("pdf");}
 function exportSchedImage(){openExportPreview("image");}
@@ -10731,7 +10712,7 @@ function scheduleHtml(){
     '<li>點格子左下「記事」：加每日小記事，只有你看得到。</li>'+
     '<li>收藏與排班記事雙向通行：收藏主旨文字會出現在那天的排班記事上，排班記事存檔也會同步回收藏主旨，不用記第二次。</li>'+
     '<li>點那天「記事」：可在排班這邊直接修改、刪除或新增收藏。</li>'+
-    '<li>匯出PDF（直式，手機直著看）或匯出圖片：會先開啟預覽，下方按分享可傳給員工、也可下載。</li>'+
+    '<li>匯出PDF（直式，手機直著看）或匯出圖片：會先開啟預覽，下方按下載（下載PDF／下載圖檔），下載後自己用 LINE 傳給員工。</li>'+
     '<li>匯出是給員工看的版本：只有班表、工作室休假與代表色，沒有統計時數、沒有小記事；統計與記事只在這頁給你自己看。</li>'+
     '<li>班表存在這台裝置。</li></ol>':"")+'</section>';
   var stats='<section class="card"><h2 style="margin-top:0">'+m+' 月統計</h2>'+
@@ -10759,7 +10740,7 @@ function render(){
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
     '<footer><button type="button" class="festtoggle" style="margin:0" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">'+(state.sourceOpen?"收合資料來源 ▴":"資料來源 ▾")+'</button>'+
     (state.sourceOpen?'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱，2025、2026、2028、2029、2030 年依公開資料與地支關係整理）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>':"")+
-    '<span class="ver">standalone56</span></footer>';
+    '<span class="ver">standalone57</span></footer>';
 }
 /* 捲回最上面：網頁預覽是內層容器在捲，window.scrollTo 捲不到，
    要連標題一起 scrollIntoView，存檔後才看得到排班頁上方的設定卡 */
@@ -11123,8 +11104,7 @@ document.addEventListener("click",function(e){
   }
   else if(a==="sched-print"){exportSchedPdf();}
   else if(a==="sched-image"){exportSchedImage();}
-  else if(a==="export-share"){shareExportFile();}
-  else if(a==="export-download"){var pv2=state.exportPreview;downloadExportFile();state.exportPreview=null;state.notice=pv2?("已下載 "+pv2.y+" 年 "+pv2.m+" 月班表"+(pv2.kind==="pdf"?" PDF。":"圖片，可以傳 LINE 給員工。")):"";render();}
+  else if(a==="export-download"){var pv2=state.exportPreview;downloadExportFile();state.exportPreview=null;state.notice=pv2?("已下載 "+pv2.y+" 年 "+pv2.m+" 月班表"+(pv2.kind==="pdf"?" PDF":"圖片")+"，下載後自己用 LINE 傳給員工。"):"";render();}
   else if(a==="export-close"){state.exportPreview=null;render();}
   else if(a==="sched-day"){state.schedDay=date;state.schedNoteDraft=null;render();}
   else if(a==="sched-day-cancel"){state.schedDay=null;state.schedNoteDraft=null;render();}
