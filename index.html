@@ -42,7 +42,7 @@ main{max-width:680px;margin:0 auto;padding:16px 12px calc(32px + max(env(safe-ar
 .schedremind .remindhead{margin:0 0 4px}
 .schedremind .remindhead b{font-size:17px;color:var(--accent)}
 .schedremind .specials{gap:6px;grid-template-columns:repeat(2,1fr)}
-.schedremind:not(.open) .special:nth-child(n+5){display:none}
+.schedremind:not(.open) .special:nth-child(n+3){display:none}
 .schedremind .special{padding:6px 2px;border-radius:10px}
 .schedremind .special b{font-size:14px;line-height:1.3}
 .schedremind .special span{font-size:12px}
@@ -303,8 +303,8 @@ footer .ver{display:block;margin-top:6px;font-size:12px}
   .special span{font-size:17px}
   .special .cd{font-size:24px}
   .schedremind .specials{grid-template-columns:repeat(3,1fr)}
-  .schedremind:not(.open) .special:nth-child(n+5){display:block}
-  .schedremind:not(.open) .special:nth-child(n+7){display:none}
+  .schedremind:not(.open) .special:nth-child(n+3){display:block}
+  .schedremind:not(.open) .special:nth-child(n+4){display:none}
   .schedremind .special b{font-size:17px}
   .schedremind .special span{font-size:14px}
   .schedremind .special .cd{font-size:19px}
@@ -9944,7 +9944,7 @@ function festivalsHtml(){
 /* 排班頁上方記事提醒（2026-12-19 使用者：「一進去就排班,但希望看到記事放在上面提醒」
    ＋「在排班表上方還是看不到記事,可以放二列,然後按往下延展看全部」）：
    沿用今天頁同一份倒數資料，收藏記事優先排前面不被節日擠掉，節日在後，各自照日期；
-   二列小卡（桌面每排3張共6張、手機每排2張共4張），「展開看全部」往下延展、收合回二列；
+   橫幅圖片第一、記事在圖片下方只放一列（桌面3張、手機2張），「展開看全部」往下延展、收合回一列；
    點卡片跳今天頁看那天詳情；沒有近期記事整區隱藏 */
 function schedRemindHtml(){
   var all=upcomingFestivals();
@@ -9957,8 +9957,8 @@ function schedRemindHtml(){
     return '<button type="button" class="special" data-action="pick" data-date="'+f.date+'" aria-label="看'+esc((f.tag?f.tag+"：":"")+f.name)+' '+f.date+' 詳情">'+tag+'<b>'+esc(f.name)+'</b><span>'+p[0]+"/"+p[1]+"/"+p[2]+"（週"+WEEK[weekdayOf(f.date)]+'）</span><span class="cd">'+cd+'</span></button>';
   }
   var open=!!state.schedRemindOpen;
-  var shown=open?list:list.slice(0,6);
-  var toggle=list.length>4?(open
+  var shown=open?list:list.slice(0,3);
+  var toggle=list.length>2?(open
     ?'<div class="festbar"><b>記事提醒（全部 '+list.length+' 個）</b><button type="button" class="festtoggle" data-action="toggle-sched-remind" aria-expanded="true" aria-label="收合記事提醒">收合 ▴</button></div>'
     :'<div class="festmore"><button type="button" class="festtoggle" data-action="toggle-sched-remind" aria-expanded="false" aria-label="展開看全部記事提醒">展開看全部 ▾</button></div>'):"";
   return '<section class="schedremind'+(open?" open":"")+'" aria-label="記事提醒">'+(open?toggle:'<div class="remindhead"><b>記事提醒</b></div>')+'<div class="specials">'+shown.map(card).join("")+'</div>'+(open?"":toggle)+'</section>';
@@ -10705,7 +10705,7 @@ function scheduleHtml(){
   /* 工作室休假日與員工設定是排班項目，放在排班頁上方同一張卡（工作室上、員工下），
      都自己收合；不在「今天」頁 */
   if(!state.sched.people.length)
-    return schedRemindHtml()+schedBanner+monthPick+schedSettingsHtml()+'<section class="card"><div class="cal-head"><button type="button" data-action="sched-prev-month">‹ 上月</button>'+
+    return schedBanner+schedRemindHtml()+monthPick+schedSettingsHtml()+'<section class="card"><div class="cal-head"><button type="button" data-action="sched-prev-month">‹ 上月</button>'+
       '<h2>'+y+' 年 '+m+' 月班表</h2><button type="button" data-action="sched-next-month">下月 ›</button></div>'+
       schedCalHtml(y,m,dim,false)+
       '<div style="margin-top:10px"><button type="button" class="festtoggle" data-action="toggle-sched-help" aria-expanded="'+(!!state.schedHelpOpen)+'" aria-label="'+(state.schedHelpOpen?"收合排班教學":"展開排班教學")+'">'+(state.schedHelpOpen?"收合教學 ▴":"排班教學 ▾")+'</button></div>'+
@@ -10741,7 +10741,7 @@ function scheduleHtml(){
         var un=(person.unavailable||[]).filter(function(d){var pp=parseYmd(d);return pp[0]===y&&pp[1]===m;}).length;
         return un?'・不能上班 '+un+' 天':"";})()+'</div></div>';
     }).join("")+'</section>';
-  return schedRemindHtml()+schedBanner+monthPick+schedSettingsHtml()+table+stats+printSheetHtml(y,m,dim);
+  return schedBanner+schedRemindHtml()+monthPick+schedSettingsHtml()+table+stats+printSheetHtml(y,m,dim);
 }
 var TABS=[["today","今天"],["calendar","月曆"],["finder","找好日子"],["zodiac","生肖運勢"],["favorites","收藏"],["schedule","排班"]];
 function render(){
@@ -10755,7 +10755,7 @@ function render(){
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
     '<footer><button type="button" class="notecapsule" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">ⓘ 資料來源</button>'+
     (state.sourceOpen?noteSheetHtml("toggle-source","資料來源",'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱，2025、2026、2028、2029、2030 年依公開資料與地支關係整理）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>'):"")+
-    '<span class="ver">standalone60</span></footer>';
+    '<span class="ver">standalone61</span></footer>';
 }
 /* 捲回最上面：網頁預覽是內層容器在捲，window.scrollTo 捲不到，
    要連標題一起 scrollIntoView，存檔後才看得到排班頁上方的設定卡 */
