@@ -9348,7 +9348,7 @@ function notesHtml(){
       '<button type="button" class="delbtn" data-action="delete-note" data-value="'+esc(n.id)+'">刪除</button></div></div>';
   }).join(""):'<p class="dim" style="margin:8px 0 0">還沒有記事，在上面寫下來按「新增記事」就會存在這台裝置裡。</p>';
   return '<section class="card" aria-label="記事欄"><h2 style="margin:0 0 4px">記事欄</h2>'+
-    noteToggle("toggle-notes-note",state.notesNoteOpen,"說明",'<p class="dim" style="margin:8px 0 10px">記錄想記的事，存在這台裝置的瀏覽器裡，每台裝置各自的。</p>')+
+    noteToggle("toggle-notes-note",state.notesNoteOpen,"說明",'<p class="dim" style="margin:8px 0 10px">記錄想記的事，存在這台裝置的瀏覽器裡，每台裝置各自的。新增後會出現在排班頁上方的記事提醒，不用按收藏；刪掉記事提醒就跟著消失。</p>')+
     '<textarea id="noteInput" aria-label="記事內容" rows="3" maxlength="1000" placeholder="寫點什麼…">'+esc(state.noteDraft)+'</textarea>'+
     '<div class="notebtns"><button type="button" class="goldbtn" data-action="save-home-note">'+(editing?"儲存修改":"新增記事")+'</button>'+
     (editing?'<button type="button" data-action="cancel-edit-note">取消編輯</button>':"")+'</div>'+list+'</section>';
@@ -9944,8 +9944,10 @@ function festivalsHtml(){
    但不需把收藏擺前面」＋修正「記事提醒不是輪播,是停留取最近的二件事,若當天有五件事,要一併出現」）：
    橫幅圖片第一，圖下記事提醒停留顯示最近的兩個日期，一列一件事、不自動換；
    其中某一天同日有多件事，那天的全部一併列出，不藏同日其他件；
-   節日／寒暑假／收藏記事／排班記事全部合併，一律按日期先後排，收藏不優先擺前面；
-   排班記事已同步到收藏的不重複，沒同步的（取消收藏後保留的小記事）也進來標「記事」；
+   節日／寒暑假／收藏記事／排班記事／記事欄記事全部合併，一律按日期先後排，收藏不優先擺前面；
+   新增記事不論有沒有按收藏都要進提醒（2026-12-19 使用者：「剛新增記事還是沒被提醒,因為沒按收藏」）：
+   記事欄的記事沒有指定日期，當作今天待辦進提醒（刪掉才消失）；排班記事已同步到收藏的不重複，
+   沒同步的（取消收藏後保留的小記事）也進來標「記事」；同日同內容只留一筆；
    展開看全部同樣按日期、一列一件事往下延展，收合回最近二天；點卡片跳今天頁看那天詳情；
    班表格子照舊在該日顯示該日記事；沒有近期記事整區隱藏 */
 function schedRemindList(){
@@ -9958,9 +9960,20 @@ function schedRemindList(){
     });
     if(extra.length)list.push({date:date,name:extra.join("；"),kind:"note",tag:"記事"});
   });
-  return list.sort(function(a,b){
+  (state.notes||[]).forEach(function(n){
+    noteSegs(n&&n.text).forEach(function(seg){
+      list.push({date:TODAY,name:seg,kind:"note",tag:"記事"});
+    });
+  });
+  list.sort(function(a,b){
     if(a.date!==b.date)return a.date<b.date?-1:1;
     return a.name<b.name?-1:a.name>b.name?1:0;
+  });
+  var seen={};
+  return list.filter(function(f){
+    var k=f.date+"|"+f.name;
+    if(seen[k])return false;
+    seen[k]=1;return true;
   });
 }
 function schedRemindCard(f){
@@ -10775,7 +10788,7 @@ function render(){
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
     '<footer><button type="button" class="notecapsule" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">ⓘ 資料來源</button>'+
     (state.sourceOpen?noteSheetHtml("toggle-source","資料來源",'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱，2025、2026、2028、2029、2030 年依公開資料與地支關係整理）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>'):"")+
-    '<span class="ver">standalone63</span></footer>';
+    '<span class="ver">standalone64</span></footer>';
 }
 /* 捲回最上面：網頁預覽是內層容器在捲，window.scrollTo 捲不到，
    要連標題一起 scrollIntoView，存檔後才看得到排班頁上方的設定卡 */
@@ -10840,11 +10853,11 @@ document.addEventListener("click",function(e){
     if(!text){state.notice="記事是空的，先寫一點再存。";state.noteDraft="";render();return;}
     if(state.editingNoteId){
       state.notes.forEach(function(n){if(n.id===state.editingNoteId)n.text=text;});
-      state.notice="記事已更新";
+      state.notice="記事已更新，排班頁上方的記事提醒看得到。";
     }else{
       var now=new Date();
       state.notes.unshift({id:String(Date.now()),text:text,created:now.getFullYear()+"/"+(now.getMonth()+1)+"/"+now.getDate()});
-      state.notice="記事已新增";
+      state.notice="記事已新增，排班頁上方的記事提醒看得到，不用按收藏。";
     }
     state.noteDraft="";state.editingNoteId="";saveNotes();render();
   }
@@ -11123,6 +11136,12 @@ document.addEventListener("click",function(e){
   }
   else if(a==="sched-note-save"){
     var nta=document.getElementById("schedDayNote"),ntxt=nta?nta.value.trim():"";
+    var nfin=document.getElementById("schedFavTitle"),nftitle=nfin?nfin.value.trim():"";
+    if(nftitle&&!state.favs.some(function(f){return f.date===date;})){
+      var nsegs=noteSegs(ntxt);
+      noteSegs(nftitle).forEach(function(x){if(nsegs.indexOf(x)<0)nsegs.push(x);});
+      ntxt=nsegs.join("\n");
+    }
     if(!state.sched.dayNotes)state.sched.dayNotes={};
     if(ntxt)state.sched.dayNotes[date]=ntxt;else delete state.sched.dayNotes[date];
     saveSched();
@@ -11133,7 +11152,7 @@ document.addEventListener("click",function(e){
       :(favSuppressSegs(date).length&&!state.favs.some(function(f){return f.date===date;})&&!synced.changed)?"小記事已儲存。這天的收藏已刪除，不會因為存記事又加回來；要收藏在記事面板按新增收藏。"
       :synced.created?("小記事已儲存，收藏那邊也有了（主旨："+synced.title+"）。只有你看得到，匯出PDF/圖片不會出現。")
       :synced.changed?("小記事已儲存，收藏那邊也同步了（"+synced.title+"）。只有你看得到，匯出PDF/圖片不會出現。")
-      :"小記事已儲存，兩邊相通。只有你看得到，匯出PDF/圖片不會出現。";
+      :"小記事已儲存，排班頁上方的記事提醒看得到。只有你看得到，匯出PDF/圖片不會出現。";
     state.schedPeopleOpen=false;state.schedCompanyOpen=false;render();
   }
   else if(a==="sched-print"){exportSchedPdf();}
