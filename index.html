@@ -9163,7 +9163,7 @@ function loadNotes(){
 function saveNotes(){try{localStorage.setItem(NOTES_KEY,JSON.stringify(state.notes));}catch(e){}}
 var TODAY=todayStr();
 var state={
-  tab:"today",selected:TODAY,notice:"",bride:"",groom:"",zodiac:"",zodiacYear:Math.min(2030,Math.max(2025,parseYmd(TODAY)[0])),birthYear:"",birthMsg:"",festOpen:false,dimujingOpen:false,carOpen:false,ageOpen:false,relExplainOpen:false,liuHaiOpen:false,relTableOpen:false,detailWholeYearOpen:false,detailHaiOpen:false,detailRelOpen:false,schedHelpOpen:false,schedPeopleOpen:false,schedCompanyOpen:false,sourceOpen:false,marrySourceOpen:false,calNoteOpen:false,finderSourceOpen:false,zodiacNoteOpen:false,zodiacDetailSourceOpen:false,homeFavNoteOpen:false,favNoteOpen:false,favYiJiOpen:{},notesNoteOpen:false,schedMonthNoteOpen:false,schedFormNoteOpen:false,termExplain:"",
+  tab:"schedule",selected:TODAY,notice:"",bride:"",groom:"",zodiac:"",zodiacYear:Math.min(2030,Math.max(2025,parseYmd(TODAY)[0])),birthYear:"",birthMsg:"",festOpen:false,dimujingOpen:false,carOpen:false,ageOpen:false,relExplainOpen:false,liuHaiOpen:false,relTableOpen:false,detailWholeYearOpen:false,detailHaiOpen:false,detailRelOpen:false,schedHelpOpen:false,schedPeopleOpen:false,schedCompanyOpen:false,sourceOpen:false,marrySourceOpen:false,calNoteOpen:false,finderSourceOpen:false,zodiacNoteOpen:false,zodiacDetailSourceOpen:false,homeFavNoteOpen:false,favNoteOpen:false,favYiJiOpen:{},notesNoteOpen:false,schedMonthNoteOpen:false,schedFormNoteOpen:false,termExplain:"",
   favs:loadFavs(),notes:loadNotes(),noteDraft:"",editingNoteId:"",pendingFav:null,sched:loadSched(),schedView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),schedEdit:null,unavailEdit:null,onlyWorkEdit:null,timePick:null,schedForm:{id:"",name:"",start:"10:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null},
   exportPreview:null,calView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),
   finder:{activity:"嫁娶",start:TODAY,end:addDays(TODAY,180),avoid:[],holiday:"any",searched:false}
@@ -10740,7 +10740,7 @@ function render(){
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
     '<footer><button type="button" class="festtoggle" style="margin:0" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">'+(state.sourceOpen?"收合資料來源 ▴":"資料來源 ▾")+'</button>'+
     (state.sourceOpen?'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱，2025、2026、2028、2029、2030 年依公開資料與地支關係整理）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>':"")+
-    '<span class="ver">standalone57</span></footer>';
+    '<span class="ver">standalone58</span></footer>';
 }
 /* 捲回最上面：網頁預覽是內層容器在捲，window.scrollTo 捲不到，
    要連標題一起 scrollIntoView，存檔後才看得到排班頁上方的設定卡 */
