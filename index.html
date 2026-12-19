@@ -38,12 +38,9 @@ main{max-width:680px;margin:0 auto;padding:16px 12px calc(32px + max(env(safe-ar
 .special .d{color:var(--dim)}
 .special .cd{display:block;font-size:18px;font-weight:700;color:var(--accent);margin-top:2px}
 .festmore{text-align:center;margin-top:8px}
-/* 排班頁上方記事提醒：一列一件事輪播，不要把排班推太下面 */
-.schedremind .remindhead{display:flex;align-items:center;gap:6px;margin:0 0 4px}
+/* 排班頁上方記事提醒：一列一件事停留顯示最近二天，不要把排班推太下面 */
+.schedremind .remindhead{margin:0 0 4px}
 .schedremind .remindhead b{font-size:17px;color:var(--accent)}
-.schedremind .remindnav{margin-left:auto;display:flex;align-items:center;gap:6px}
-.schedremind .remindnav button{border:1px solid var(--border);background:var(--surface);border-radius:999px;width:30px;height:28px;padding:0;font-size:16px;line-height:1;color:var(--dim)}
-.schedremind .remindcount{font-size:12px;color:var(--dim);white-space:nowrap}
 .schedremind .remindlist{display:flex;flex-direction:column;gap:6px}
 .schedremind .special{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;padding:7px 10px;border-radius:10px;text-align:left}
 .schedremind .special b{flex:1;min-width:0;font-size:15px;line-height:1.35}
@@ -53,9 +50,6 @@ main{max-width:680px;margin:0 auto;padding:16px 12px calc(32px + max(env(safe-ar
 .schedremind .special .kindtag.note{border:1px solid var(--gold);color:var(--gold)}
 .schedremind .remindmeta{display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0}
 .schedremind .festmore{margin-top:4px}
-@keyframes remindin{from{opacity:0}to{opacity:1}}
-.schedremind .remindone{animation:remindin .35s ease}
-@media(prefers-reduced-motion:reduce){.schedremind .remindone{animation:none}}
 /* 節日倒數展開後：收合列固定在標題列下方，滑到哪都按得到，不用滑到最下面 */
 .festbar{position:sticky;top:calc(94px + env(safe-area-inset-top,0px));z-index:9;background:var(--bg);display:flex;align-items:center;gap:8px;padding:6px 2px;margin-bottom:8px}
 .festbar b{font-size:16px}
@@ -9183,7 +9177,7 @@ function loadNotes(){
 function saveNotes(){try{localStorage.setItem(NOTES_KEY,JSON.stringify(state.notes));}catch(e){}}
 var TODAY=todayStr();
 var state={
-  tab:"schedule",selected:TODAY,notice:"",bride:"",groom:"",zodiac:"",zodiacYear:Math.min(2030,Math.max(2025,parseYmd(TODAY)[0])),birthYear:"",birthMsg:"",festOpen:false,schedRemindOpen:false,schedRemindIdx:0,dimujingOpen:false,carOpen:false,ageOpen:false,relExplainOpen:false,liuHaiOpen:false,relTableOpen:false,detailWholeYearOpen:false,detailHaiOpen:false,detailRelOpen:false,schedHelpOpen:false,schedPeopleOpen:false,schedCompanyOpen:false,sourceOpen:false,marrySourceOpen:false,calNoteOpen:false,finderSourceOpen:false,zodiacNoteOpen:false,zodiacDetailSourceOpen:false,homeFavNoteOpen:false,favNoteOpen:false,favYiJiOpen:{},notesNoteOpen:false,schedMonthNoteOpen:false,schedFormNoteOpen:false,termExplain:"",
+  tab:"schedule",selected:TODAY,notice:"",bride:"",groom:"",zodiac:"",zodiacYear:Math.min(2030,Math.max(2025,parseYmd(TODAY)[0])),birthYear:"",birthMsg:"",festOpen:false,schedRemindOpen:false,dimujingOpen:false,carOpen:false,ageOpen:false,relExplainOpen:false,liuHaiOpen:false,relTableOpen:false,detailWholeYearOpen:false,detailHaiOpen:false,detailRelOpen:false,schedHelpOpen:false,schedPeopleOpen:false,schedCompanyOpen:false,sourceOpen:false,marrySourceOpen:false,calNoteOpen:false,finderSourceOpen:false,zodiacNoteOpen:false,zodiacDetailSourceOpen:false,homeFavNoteOpen:false,favNoteOpen:false,favYiJiOpen:{},notesNoteOpen:false,schedMonthNoteOpen:false,schedFormNoteOpen:false,termExplain:"",
   favs:loadFavs(),notes:loadNotes(),noteDraft:"",editingNoteId:"",pendingFav:null,sched:loadSched(),schedView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),schedEdit:null,unavailEdit:null,onlyWorkEdit:null,timePick:null,schedForm:{id:"",name:"",start:"10:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null},
   exportPreview:null,calView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),
   finder:{activity:"嫁娶",start:TODAY,end:addDays(TODAY,180),avoid:[],holiday:"any",searched:false}
@@ -9947,11 +9941,12 @@ function festivalsHtml(){
   return '<section aria-label="節日倒數">'+(open?toggle:"")+'<div class="specials">'+shown.map(card).join("")+'</div>'+(open?"":toggle)+'</section>';
 }
 /* 排班頁上方記事提醒（2026-12-19 使用者：「排班就按日期出現,記事也要出現,改成一列一件事,
-   但不需把收藏擺前面,輪播時就按日期」）：
-   橫幅圖片第一，圖下記事提醒一列只顯示一件事、每 4 秒自動輪播下一件（也可按 ‹ › 手動換）；
+   但不需把收藏擺前面」＋修正「記事提醒不是輪播,是停留取最近的二件事,若當天有五件事,要一併出現」）：
+   橫幅圖片第一，圖下記事提醒停留顯示最近的兩個日期，一列一件事、不自動換；
+   其中某一天同日有多件事，那天的全部一併列出，不藏同日其他件；
    節日／寒暑假／收藏記事／排班記事全部合併，一律按日期先後排，收藏不優先擺前面；
    排班記事已同步到收藏的不重複，沒同步的（取消收藏後保留的小記事）也進來標「記事」；
-   展開看全部同樣按日期、一列一件事往下延展，收合回輪播一列；點卡片跳今天頁看那天詳情；
+   展開看全部同樣按日期、一列一件事往下延展，收合回最近二天；點卡片跳今天頁看那天詳情；
    班表格子照舊在該日顯示該日記事；沒有近期記事整區隱藏 */
 function schedRemindList(){
   var list=upcomingFestivals().slice();
@@ -9968,46 +9963,25 @@ function schedRemindList(){
     return a.name<b.name?-1:a.name>b.name?1:0;
   });
 }
-function schedRemindCard(f,one){
+function schedRemindCard(f){
   var p=parseYmd(f.date),diff=diffDays(TODAY,f.date);
   var cd=diff===0?"就是今天":diff===1?"明天":"還有 "+diff+" 天";
   var tag=f.tag?'<span class="kindtag '+f.kind+'">'+esc(f.tag)+'</span>':"";
-  return '<button type="button" class="special'+(one?" remindone":"")+'"'+(one?' id="schedRemindCard"':"")+' data-action="pick" data-date="'+f.date+'" aria-label="看'+esc((f.tag?f.tag+"：":"")+f.name)+' '+f.date+' 詳情">'+tag+'<b>'+esc(f.name)+'</b><span class="remindmeta"><span>'+p[0]+"/"+p[1]+"/"+p[2]+"（週"+WEEK[weekdayOf(f.date)]+'）</span><span class="cd">'+cd+'</span></span></button>';
-}
-function schedRemindAdvance(step){
-  var list=schedRemindList();
-  if(list.length<2)return;
-  var idx=((state.schedRemindIdx||0)+step)%list.length;
-  if(idx<0)idx+=list.length;
-  state.schedRemindIdx=idx;
-  var el=document.getElementById("schedRemindCard");
-  if(el)el.outerHTML=schedRemindCard(list[idx],true);
-  var c=document.getElementById("schedRemindCount");
-  if(c)c.textContent=(idx+1)+"／"+list.length;
-}
-var schedRemindTimer=null;
-function ensureSchedRemindTimer(){
-  if(schedRemindTimer)return;
-  schedRemindTimer=setInterval(function(){
-    if(document.hidden||state.tab!=="schedule"||state.schedRemindOpen)return;
-    if(state.schedDay||state.pendingFav||state.termExplain||state.exportPreview||(state.schedForm&&state.schedForm.open))return;
-    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-    schedRemindAdvance(1);
-  },4000);
+  return '<button type="button" class="special" data-action="pick" data-date="'+f.date+'" aria-label="看'+esc((f.tag?f.tag+"：":"")+f.name)+' '+f.date+' 詳情">'+tag+'<b>'+esc(f.name)+'</b><span class="remindmeta"><span>'+p[0]+"/"+p[1]+"/"+p[2]+"（週"+WEEK[weekdayOf(f.date)]+'）</span><span class="cd">'+cd+'</span></span></button>';
 }
 function schedRemindHtml(){
-  ensureSchedRemindTimer();
   var list=schedRemindList();
   if(!list.length)return "";
   if(state.schedRemindOpen){
-    return '<section class="schedremind open" aria-label="記事提醒"><div class="festbar"><b>記事提醒（全部 '+list.length+' 個）</b><button type="button" class="festtoggle" data-action="toggle-sched-remind" aria-expanded="true" aria-label="收合記事提醒">收合 ▴</button></div><div class="remindlist">'+list.map(function(f){return schedRemindCard(f,false);}).join("")+'</div></section>';
+    return '<section class="schedremind open" aria-label="記事提醒"><div class="festbar"><b>記事提醒（全部 '+list.length+' 個）</b><button type="button" class="festtoggle" data-action="toggle-sched-remind" aria-expanded="true" aria-label="收合記事提醒">收合 ▴</button></div><div class="remindlist">'+list.map(schedRemindCard).join("")+'</div></section>';
   }
-  var idx=(state.schedRemindIdx||0)%list.length;
-  if(idx<0)idx+=list.length;
-  state.schedRemindIdx=idx;
-  var nav=list.length>1?'<span class="remindnav"><button type="button" data-action="sched-remind-prev" aria-label="上一件記事提醒">‹</button><span class="remindcount" id="schedRemindCount">'+(idx+1)+"／"+list.length+'</span><button type="button" data-action="sched-remind-next" aria-label="下一件記事提醒">›</button></span>':"";
-  var toggle=list.length>1?'<div class="festmore"><button type="button" class="festtoggle" data-action="toggle-sched-remind" aria-expanded="false" aria-label="展開看全部記事提醒">展開看全部 ▾</button></div>':"";
-  return '<section class="schedremind" aria-label="記事提醒"><div class="remindhead"><b>記事提醒</b>'+nav+'</div>'+schedRemindCard(list[idx],true)+toggle+'</section>';
+  /* 停留取最近的兩個日期：同日多件事全部一併出現，不只顯示一件 */
+  var dates=[];
+  list.forEach(function(f){if(dates.indexOf(f.date)<0)dates.push(f.date);});
+  var shownDates=dates.slice(0,2);
+  var shown=list.filter(function(f){return shownDates.indexOf(f.date)>=0;});
+  var toggle=list.length>shown.length?'<div class="festmore"><button type="button" class="festtoggle" data-action="toggle-sched-remind" aria-expanded="false" aria-label="展開看全部記事提醒">展開看全部 ▾</button></div>':"";
+  return '<section class="schedremind" aria-label="記事提醒"><div class="remindhead"><b>記事提醒</b></div><div class="remindlist">'+shown.map(schedRemindCard).join("")+'</div>'+toggle+'</section>';
 }
 function carHtml(){
   var open=!!state.carOpen;
@@ -10801,7 +10775,7 @@ function render(){
     termSheetHtml()+favSheetHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
     '<footer><button type="button" class="notecapsule" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">ⓘ 資料來源</button>'+
     (state.sourceOpen?noteSheetHtml("toggle-source","資料來源",'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱，2025、2026、2028、2029、2030 年依公開資料與地支關係整理）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>'):"")+
-    '<span class="ver">standalone62</span></footer>';
+    '<span class="ver">standalone63</span></footer>';
 }
 /* 捲回最上面：網頁預覽是內層容器在捲，window.scrollTo 捲不到，
    要連標題一起 scrollIntoView，存檔後才看得到排班頁上方的設定卡 */
@@ -10903,8 +10877,6 @@ document.addEventListener("click",function(e){
   else if(a==="toggle-sched-company"){state.schedCompanyOpen=!state.schedCompanyOpen;render();}
   else if(a==="toggle-fest"){var festWasOpen=state.festOpen;state.festOpen=!state.festOpen;render();if(festWasOpen)scrollPageTop();}
   else if(a==="toggle-sched-remind"){var remindWasOpen=state.schedRemindOpen;state.schedRemindOpen=!state.schedRemindOpen;render();if(remindWasOpen)scrollPageTop();}
-  else if(a==="sched-remind-prev"){schedRemindAdvance(-1);}
-  else if(a==="sched-remind-next"){schedRemindAdvance(1);}
   else if(a==="toggle-dimujing"){state.dimujingOpen=!state.dimujingOpen;render();}
   else if(a==="toggle-liuhai"){state.liuHaiOpen=!state.liuHaiOpen;render();}
   else if(a==="toggle-reltable"){state.relTableOpen=!state.relTableOpen;render();}
