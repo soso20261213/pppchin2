@@ -9402,7 +9402,7 @@ function loadNotes(){
 function saveNotes(){try{localStorage.setItem(NOTES_KEY,JSON.stringify(state.notes));}catch(e){}}
 var TODAY=todayStr();
 var state={
-  tab:"schedule",selected:TODAY,notice:"",bride:"",groom:"",zodiac:"",zodiacYear:Math.min(2030,Math.max(2025,parseYmd(TODAY)[0])),birthYear:"",birthMsg:"",festOpen:false,schedRemindOpen:false,dimujingOpen:false,carOpen:false,ageOpen:false,relExplainOpen:false,liuHaiOpen:false,relTableOpen:false,detailWholeYearOpen:false,detailHaiOpen:false,detailRelOpen:false,schedHelpOpen:false,schedPeopleOpen:false,schedCompanyOpen:false,sourceOpen:false,marrySourceOpen:false,calNoteOpen:false,finderSourceOpen:false,zodiacNoteOpen:false,zodiacDetailSourceOpen:false,homeFavNoteOpen:false,favNoteOpen:false,favYiJiOpen:{},notesNoteOpen:false,schedMonthNoteOpen:false,schedFormNoteOpen:false,termExplain:"",
+  tab:"today",selected:TODAY,notice:"",bride:"",groom:"",zodiac:"",zodiacYear:Math.min(2030,Math.max(2025,parseYmd(TODAY)[0])),birthYear:"",birthMsg:"",festOpen:false,schedRemindOpen:false,dimujingOpen:false,carOpen:false,ageOpen:false,relExplainOpen:false,liuHaiOpen:false,relTableOpen:false,detailWholeYearOpen:false,detailHaiOpen:false,detailRelOpen:false,schedHelpOpen:false,schedPeopleOpen:false,schedCompanyOpen:false,sourceOpen:false,marrySourceOpen:false,calNoteOpen:false,finderSourceOpen:false,zodiacNoteOpen:false,zodiacDetailSourceOpen:false,homeFavNoteOpen:false,favNoteOpen:false,favYiJiOpen:{},notesNoteOpen:false,schedMonthNoteOpen:false,schedFormNoteOpen:false,termExplain:"",
   favs:loadFavs(),notes:loadNotes(),noteDraft:"",notePhotos:[],editingNoteId:"",pendingFav:null,schedPhotoDraft:null,viewPhotoId:"",noteDetail:null,dayYiJiOpen:false,sched:loadSched(),schedView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),schedEdit:null,unavailEdit:null,onlyWorkEdit:null,timePick:null,schedForm:{id:"",name:"",start:"10:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null},
   exportPreview:null,calView:(function(){var p=parseYmd(TODAY);return{y:p[0],m:p[1]};})(),
   finder:{activity:"嫁娶",start:TODAY,end:addDays(TODAY,180),avoid:[],holiday:"any",searched:false}
@@ -11544,7 +11544,7 @@ function scheduleHtml(){
     }).join("")+'</section>';
   return schedBanner+schedRemindHtml()+monthPick+schedSettingsHtml()+table+stats+printSheetHtml(y,m,dim);
 }
-var TABS=[["today","今天"],["calendar","月曆"],["finder","找好日子"],["zodiac","生肖運勢"],["favorites","收藏"],["schedule","排班"],["weather","天氣"]];
+var TABS=[["today","今天"],["weather","天氣"],["calendar","月曆"],["finder","找好日子"],["zodiac","生肖運勢"],["favorites","收藏"],["schedule","排班"]];
 var WX_COUNTRIES=[{id:"TW",name:"🇹🇼 台灣"},{id:"JP",name:"🇯🇵 日本"},{id:"KR",name:"🇰🇷 韓國"}];
 var WX_PRESETS={
   TW:[
