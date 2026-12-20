@@ -10034,8 +10034,8 @@ function dayDetail(date){
     (isFav?'<div class="favtitle-line">★ 主旨：<b>'+esc(favTitle(state.favs.filter(function(f){return f.date===date;})[0])||"（未填）")+'</b><button type="button" class="edit-title-btn" data-action="edit-fav-title" data-date="'+date+'">修改主旨</button></div>':'')+
     (badges?'<div class="badges">'+badges+'</div>':'')+
     photoThumbsHtml(dayPhotosOf(date),"")+
-    (state.tab==="calendar"?'<div class="festhead" style="margin-top:14px;padding-top:10px;border-top:1px dashed var(--border)"><h3 class="sec" style="margin:0">當日宜忌・沖煞・吉時</h3><button type="button" class="festtoggle" data-action="toggle-day-yiji" aria-expanded="'+(!!state.dayYiJiOpen)+'">'+(state.dayYiJiOpen?"收合宜忌 ▴":"展開宜忌 ▾")+'</button></div>':'')+
-    ((state.tab!=="calendar"||state.dayYiJiOpen)?(
+    '<div class="festhead" style="margin-top:14px;padding-top:10px;border-top:1px dashed var(--border)"><h3 class="sec" style="margin:0">當日宜忌・沖煞・吉時</h3><button type="button" class="festtoggle" data-action="toggle-day-yiji" aria-expanded="'+(!!state.dayYiJiOpen)+'">'+(state.dayYiJiOpen?"收合宜忌 ▴":"展開宜忌 ▾")+'</button></div>'+
+    (state.dayYiJiOpen?(
       '<p class="small dim" style="margin:12px 0 0">宜、忌的詞點一下，有白話解釋。</p>'+
       '<h3 class="sec yi">宜'+(info.book?' <span class="small dim">（崇星堂黃正版）</span>':"")+'</h3>'+chips(info.yi,"yi")+
       '<h3 class="sec ji">忌</h3>'+chips(info.ji,"ji")+
@@ -10078,13 +10078,13 @@ function notesHtml(){
     '<div class="notebtns" style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border)"><button type="button" data-action="export-backup">📤 匯出排班與記事備份檔（可匯入丸丸記事）</button></div></section>';
 }
 function todayHtml(){
-  return festivalsHtml()+homeFavsHtml()+
+  return festivalsHtml()+homeFavsHtml()+calendarCardHtml()+
     '<div class="daynav"><button type="button" class="pillbtn" data-action="prev-day" aria-label="前一天">‹ 前一天</button>'+
     (state.selected!==TODAY?'<button type="button" class="goldbtn" data-action="go-today">回到今天</button>':'<span class="todaymark">今天</span>')+
     '<button type="button" class="pillbtn" data-action="next-day" aria-label="後一天">後一天 ›</button></div>'+
     dayDetail(state.selected)+notesHtml();
 }
-function calendarHtml(){
+function calendarCardHtml(){
   var v=state.calView,favs=favDates();
   var lead=(weekdayOf(fmtYmd(v.y,v.m,1))+6)%7;
   var daysInMonth=new Date(Date.UTC(v.y,v.m,0)).getUTCDate();
@@ -10121,9 +10121,9 @@ function calendarHtml(){
     weekRowHtml()+
     '<div class="calgrid">'+grid+'</div>'+
     '<div class="month-hol"><h3>本月國定假日／補假</h3>'+holList+'</div>'+
-    noteToggle("toggle-cal-note",state.calNoteOpen,"月曆說明",'<p class="small dim" style="margin:8px 0 0">紅字是例假日（週六、週日）與國定假日／補假（「補國慶」＝補國慶日的假，點日期看全名）。★ 已收藏　金框是今天。「寒假／暑假／開學」是國中小寒暑假（依教育部原則推算，實際以教育局／學校公告為準）。2027年全年宜事項依崇星堂黃正版。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示，未來年度依補假規則推算，正式放假以人事行政總處公布為準。</p>')+'</section>'+
-    dayDetail(state.selected);
+    noteToggle("toggle-cal-note",state.calNoteOpen,"月曆說明",'<p class="small dim" style="margin:8px 0 0">紅字是例假日（週六、週日）與國定假日／補假（「補國慶」＝補國慶日的假，點日期看全名）。★ 已收藏　金框是今天。「寒假／暑假／開學」是國中小寒暑假（依教育部原則推算，實際以教育局／學校公告為準）。2027年全年宜事項依崇星堂黃正版。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示，未來年度依補假規則推算，正式放假以人事行政總處公布為準。</p>')+'</section>';
 }
+function calendarHtml(){return todayHtml();}
 function marryTags(info){
   var tags=[],liYue=liYueOf(info,state.bride);
   if(state.bride||state.groom){var who=coupleDayClash(info);tags.push(who.length?"沖"+who.join("、"):"男女不沖");}
@@ -11544,7 +11544,7 @@ function scheduleHtml(){
     }).join("")+'</section>';
   return schedBanner+schedRemindHtml()+monthPick+schedSettingsHtml()+table+stats+printSheetHtml(y,m,dim);
 }
-var TABS=[["today","今天"],["weather","天氣"],["calendar","月曆"],["finder","找好日子"],["zodiac","生肖運勢"],["favorites","收藏"],["schedule","排班"]];
+var TABS=[["today","今天・月曆"],["weather","天氣"],["finder","找好日子"],["zodiac","生肖運勢"],["favorites","收藏"],["schedule","排班"]];
 var WX_COUNTRIES=[{id:"TW",name:"🇹🇼 台灣"},{id:"JP",name:"🇯🇵 日本"},{id:"KR",name:"🇰🇷 韓國"}];
 var WX_PRESETS={
   TW:[
@@ -12079,7 +12079,7 @@ document.addEventListener("click",function(e){
   }
   if(a==="tab"){state.tab=val;state.notice="";state.schedPeopleOpen=false;state.schedCompanyOpen=false;state.schedHelpOpen=false;state.sourceOpen=false;state.festOpen=false;state.schedRemindOpen=false;state.marrySourceOpen=false;state.calNoteOpen=false;state.finderSourceOpen=false;state.zodiacNoteOpen=false;state.zodiacDetailSourceOpen=false;state.homeFavNoteOpen=false;state.favNoteOpen=false;state.favYiJiOpen={};state.notesNoteOpen=false;state.schedMonthNoteOpen=false;state.schedFormNoteOpen=false;state.ageOpen=false;state.relExplainOpen=false;state.dayYiJiOpen=false;render();if(val==="schedule")scrollPageTop();}
   else if(a==="select"){state.selected=date;state.marrySourceOpen=false;state.schedDay=date;state.schedNoteDraft=null;state.schedPhotoDraft=null;render();}
-  else if(a==="pick"){state.selected=date;state.tab="today";state.notice="";state.festOpen=false;state.schedRemindOpen=false;state.marrySourceOpen=false;render();scrollPageTop();}
+  else if(a==="pick"){var pk=parseYmd(date);state.selected=date;state.calView={y:pk[0],m:pk[1]};state.tab="today";state.notice="";state.festOpen=false;state.schedRemindOpen=false;state.marrySourceOpen=false;render();scrollPageTop();}
   else if(a==="prev-day"){state.selected=addDays(state.selected,-1);state.marrySourceOpen=false;render();}
   else if(a==="next-day"){state.selected=addDays(state.selected,1);state.marrySourceOpen=false;render();}
   else if(a==="go-today"){state.selected=TODAY;state.marrySourceOpen=false;render();}
