@@ -169,7 +169,9 @@ label.inline{display:inline-flex;align-items:center;gap:6px}
 .day.sel .lun{color:var(--on-accent)}
 .day .hol{font-size:11px;font-weight:700;line-height:1.25;color:var(--accent);white-space:nowrap}
 .day.sel .hol{color:var(--on-accent)}
-.day .mark{font-size:10px;line-height:1.3}
+.day .mark{font-size:10px;line-height:1.3;max-width:100%}
+.day .calnote{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;font-size:10px;font-weight:700;line-height:1.25;padding:1px 4px;border-radius:4px;background:#d7f0df;color:#1f5c37;margin-top:1px}
+.day.sel .calnote{background:rgba(255,255,255,.22);color:#fff}
 .day .sch{font-size:11px;font-weight:700;opacity:1;letter-spacing:.05em}
 .day .sch.winter{color:var(--sch-winter)}
 .day .sch.summer{color:var(--sch-summer)}
@@ -321,7 +323,7 @@ footer .ver{display:block;margin-top:6px;font-size:12px}
 /* 人多時自動縮列距：同日 6 人以上、9 人以上各縮一級，格子照樣長高，10 人以上全部顯示不截斷 */
 .schedcal.dense .chip{font-size:11.5px;min-height:19px;margin-top:1px;padding:0 1px}
 .schedcal.dense2 .chip{font-size:11px;min-height:17px;margin-top:1px;padding:0 1px;line-height:1.45}
-.schedcal .daynote{display:block;font-size:11px;line-height:1.35;letter-spacing:-.5px;text-align:left;color:var(--yi-tx);background:var(--yi-bg);border:1px dashed var(--gold);border-radius:5px;padding:2px 1px;margin-top:3px;word-break:break-all}
+.schedcal .daynote{display:block;width:100%;font:inherit;cursor:pointer;font-size:11px;line-height:1.35;letter-spacing:-.5px;text-align:left;color:var(--yi-tx);background:var(--yi-bg);border:1px dashed var(--gold);border-radius:5px;padding:2px 3px;margin-top:3px;word-break:break-all;min-height:0}
 .schedcal .favnote{color:var(--accent);font-weight:700;border-style:solid}
 .schedcal .notebtn{position:absolute;left:1px;bottom:0;min-height:20px;font-size:11px;line-height:1;color:var(--dim);border-radius:6px;padding:2px 4px}
 .monthpick{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
@@ -9415,6 +9417,14 @@ function validYmd(y,mo,d){
   if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return "";
   return fmtYmd(y,mo,d);
 }
+function stripSpokenDate(text,label){
+  var s=String(text||"");
+  if(label){
+    var idx=s.indexOf(label);
+    if(idx>=0)s=s.slice(0,idx)+s.slice(idx+label.length);
+  }
+  return s.replace(/^[\s，,、。：:；;\-]+|[\s，,、。：:；;\-]+$/g,"").replace(/\s{2,}/g," ").trim();
+}
 function parseSpokenDate(text){
   var s=String(text||"").trim();
   if(!s)return null;
@@ -9471,7 +9481,7 @@ function parseSpokenDate(text){
   }
   return null;
 }
-var voiceRec=null,voiceTargetId="",voiceBtnEl=null;
+var voiceRec=null,voiceTargetId="",voiceBtnEl=null,voiceSilenceTimer=null,VOICE_SILENCE_MS=6000;
 function voiceBtnHtml(targetId,label){
   var lbl=label||"🎤 語音輸入";
   return '<button type="button" class="voicebtn" data-action="voice-input" data-target="'+targetId+'" data-label="'+esc(lbl)+'">'+lbl+'</button>';
@@ -9491,6 +9501,7 @@ function syncVoiceDraft(targetId,val){
   else if(targetId==="voiceQuickInput"&&state.voiceQuick)state.voiceQuick.text=val;
 }
 function stopVoiceInput(){
+  if(voiceSilenceTimer){clearTimeout(voiceSilenceTimer);voiceSilenceTimer=null;}
   if(voiceRec){
     var r=voiceRec;voiceRec=null;
     try{r.onresult=null;r.onerror=null;r.onend=null;r.stop();}catch(e){}
@@ -9523,14 +9534,22 @@ function toggleVoiceInput(targetId,btn){
   try{
     var rec=new SR();
     rec.lang="zh-TW";
-    rec.continuous=false;
+    rec.continuous=true;
     rec.interimResults=true;
     rec.maxAlternatives=1;
+    function armSilenceTimer(){
+      if(voiceSilenceTimer)clearTimeout(voiceSilenceTimer);
+      voiceSilenceTimer=setTimeout(function(){
+        if(voiceRec===rec){try{rec.stop();}catch(e){}}
+      },VOICE_SILENCE_MS);
+    }
     voiceRec=rec;voiceTargetId=targetId;voiceBtnEl=btn;
     btn.classList.add("listening");
     btn.textContent="⏹ 停止收音…";
-    setVoiceStatus(targetId,"🔴 正在聽你說話（支援手機或外接藍牙麥克風）…",false);
+    setVoiceStatus(targetId,"🔴 正在聽你說話（停頓約 6 秒自動結束，或再按一次停止）…",false);
+    armSilenceTimer();
     rec.onresult=function(ev){
+      armSilenceTimer();
       var fin="",inter="";
       for(var i=0;i<ev.results.length;i++){
         var t=(ev.results[i][0]&&ev.results[i][0].transcript)||"";
@@ -9556,6 +9575,7 @@ function toggleVoiceInput(targetId,btn){
       setVoiceStatus(targetId,msg,true);
     };
     rec.onend=function(){
+      if(voiceSilenceTimer){clearTimeout(voiceSilenceTimer);voiceSilenceTimer=null;}
       if(voiceRec===rec){voiceRec=null;}
       if(voiceBtnEl===btn){
         btn.classList.remove("listening");
@@ -9729,6 +9749,20 @@ function getDraftPhotoArr(ctx){
 function photoBusyHintHtml(ctx){
   return photoBusyCount>0?'<p class="voicestatus">⏳ 正在處理照片（'+photoBusyCount+' 張），請稍候出現縮圖後再按儲存…</p>':'';
 }
+function autoSavePhotosForCtx(ctx,arr){
+  if(ctx==="sched"&&state.schedDay){
+    if(!state.sched.dayPhotos)state.sched.dayPhotos={};
+    if(arr.length)state.sched.dayPhotos[state.schedDay]=arr.slice();
+    else delete state.sched.dayPhotos[state.schedDay];
+    saveSched();
+    return "sched";
+  }
+  if(ctx==="note"&&state.editingNoteId){
+    var target=null;(state.notes||[]).forEach(function(n){if(n&&n.id===state.editingNoteId)target=n;});
+    if(target){target.photos=arr.slice();saveNotes();return "note";}
+  }
+  return "";
+}
 function addPhotoFilesToCtx(files,ctx){
   if(!files||!files.length)return;
   syncDraftBeforePhoto(ctx);
@@ -9741,22 +9775,24 @@ function addPhotoFilesToCtx(files,ctx){
   if(!list.length)return;
   photoBusyCount+=list.length;
   render();
-  var errs=0;
+  var errs=0,added=0;
   list.forEach(function(f){
     compressImageFile(f,function(err,dataUrl){
       if(!err&&dataUrl){
         var pid="p_"+Date.now()+"_"+Math.random().toString(36).slice(2,7);
         savePhotoToIDB(pid,dataUrl);
         arr.push(pid);
+        added++;
       }else{errs++;}
       photoBusyCount=Math.max(0,photoBusyCount-1);
-      if(errs&&photoBusyCount===0){
+      if(photoBusyCount===0){
+        var savedKind=added?autoSavePhotosForCtx(ctx,arr):"";
         var stTarget=ctx==="quick"?"voiceQuickInput":ctx==="sched"?"schedDayNote":"noteInput";
         render();
-        setVoiceStatus(stTarget,"⚠️ 有 "+errs+" 張照片無法讀取，請重拍或換一張試試。",true);
-        return;
+        if(errs)setVoiceStatus(stTarget,"⚠️ 有 "+errs+" 張照片無法讀取，請重拍或換一張試試。",true);
+        else if(savedKind==="sched")setVoiceStatus(stTarget,"✅ 照片已自動儲存到這天！",false);
+        else if(savedKind==="note")setVoiceStatus(stTarget,"✅ 照片已自動儲存到這則記事！",false);
       }
-      if(photoBusyCount===0)render();
     });
   });
 }
@@ -9778,9 +9814,9 @@ function photoViewerHtml(){
   if(!state.viewPhotoId)return "";
   var src=PHOTO_CACHE[state.viewPhotoId];
   if(!src)return "";
-  return '<div class="photoview-bg" role="dialog" aria-modal="true" aria-label="檢視照片" data-action="photo-view-close">'+
-    '<img src="'+src+'" alt="放大照片" onclick="event.stopPropagation()">'+
-    '<div class="photoview-btns" onclick="event.stopPropagation()">'+
+  return '<div class="photoview-bg" role="dialog" aria-modal="true" aria-label="檢視照片" data-backdrop="photo-view-close">'+
+    '<img src="'+src+'" alt="放大照片">'+
+    '<div class="photoview-btns">'+
     '<a class="dl" href="'+src+'" download="記事照片-'+TODAY+'.jpg">💾 下載圖片</a>'+
     '<button type="button" class="cl" data-action="photo-view-close">關閉</button></div></div>';
 }
@@ -9791,7 +9827,7 @@ function noteDetailSheetHtml(){
     var found=null;(state.notes||[]).forEach(function(n){if(n&&n.id===d.noteId)found=n;});
     if(!found)return "";
     var nph=Array.isArray(found.photos)?found.photos:[];
-    return '<div class="favsheet-bg" role="dialog" aria-modal="true" aria-label="記事詳情" data-action="note-detail-close"><div class="favsheet" onclick="event.stopPropagation()">'+
+    return '<div class="favsheet-bg" role="dialog" aria-modal="true" aria-label="記事詳情" data-backdrop="note-detail-close"><div class="favsheet">'+
       '<h2>📝 記事詳情</h2>'+
       (found.created?'<p class="dim" style="margin:0 0 8px;font-size:15px">建立日期：'+esc(found.created)+'</p>':'')+
       '<p style="margin:6px 0;font-size:19px;line-height:1.7;word-break:break-word">'+esc(found.text).replace(/\n/g,"<br>")+'</p>'+
@@ -9805,7 +9841,7 @@ function noteDetailSheetHtml(){
   var title=favObj?favTitle(favObj):"";
   var body=dayNoteOf(date);
   var dph=dayPhotosOf(date);
-  return '<div class="favsheet-bg" role="dialog" aria-modal="true" aria-label="記事詳情" data-action="note-detail-close"><div class="favsheet" onclick="event.stopPropagation()">'+
+  return '<div class="favsheet-bg" role="dialog" aria-modal="true" aria-label="記事詳情" data-backdrop="note-detail-close"><div class="favsheet">'+
     '<h2>📝 '+prettyDate(date)+'</h2>'+
     '<p class="dim" style="margin:0 0 8px;font-size:16px">'+countdownText(date)+'</p>'+
     (title?'<p style="margin:6px 0;font-size:19px;font-weight:700;color:var(--accent)">★ '+esc(title)+'</p>':'')+
@@ -9981,8 +10017,11 @@ function calendarHtml(){
     var holShort=info.holidays.map(function(h){return h.short;}).join("");
     var lunLabel=info.lunarShort.slice(-2)==="初一"?info.lunarShort.replace("初一",""):info.lunarShort.replace(/^.*月/,"");
     var sch=schoolBreak(d);
-    var hasPh=dayPhotosOf(d).length>0,hasDn=!favs[d]&&!!dayNoteOf(d);
-    var mark=(sch?'<span class="sch '+(sch==="寒假"?"winter":sch==="暑假"?"summer":"open")+'">'+sch+'</span>':"")+(favs[d]?(sch?" ★":"★"):(hasDn?"✎":""))+(hasPh?"📷":"");
+    var hasPh=dayPhotosOf(d).length>0;
+    var noteTitle=dayNoteCombined(d).split("\n")[0]||"";
+    if(!noteTitle&&favs[d])noteTitle="記事";
+    var mark=(sch?'<span class="sch '+(sch==="寒假"?"winter":sch==="暑假"?"summer":"open")+'">'+sch+'</span>':"")
+      +(noteTitle?'<span class="calnote">'+esc(noteTitle)+(hasPh?" 📷":"")+'</span>':(hasPh?'<span class="calnote">📷</span>':""));
     var cls="day"+(wd===0||wd===6?" we":"")+(info.holidays.length?" holiday":"")+(isToday?" today":"")+(isSel?" sel":"");
     var aria=prettyDate(d)+" "+info.lunarShort+info.holidays.map(function(h){return " "+holidayLabel(h);}).join("")+(sch?" 國中小"+sch:"");
     return '<button type="button" class="'+cls+'" data-action="select" data-date="'+d+'" aria-pressed="'+isSel+'" aria-label="'+esc(aria)+'">'+
@@ -10813,6 +10852,14 @@ function dayNoteDisplay(date){
     var t=x.trim();return t&&favSegs.indexOf(t)<0&&t!==favNoteOf(date);
   }).join("\n");
 }
+function dayNoteCombined(date){
+  var fn=favNoteOf(date),out=[];
+  if(fn&&fn!=="收藏的日子")noteSegs(fn).forEach(function(x){if(out.indexOf(x)<0)out.push(x);});
+  dayNoteOf(date).split("\n").forEach(function(x){
+    var t=x.trim();if(t&&t!=="收藏的日子"&&out.indexOf(t)<0)out.push(t);
+  });
+  return out.join("\n");
+}
 function onlyWorkOfMonth(person,y,m){return (person.onlyWork||[]).filter(function(d){var pp=parseYmd(d);return pp[0]===y&&pp[1]===m;}).sort();}
 function autoShift(person,date){
   var wd=weekdayOf(date),hol=holidaysOfDate(date),pp=parseYmd(date);
@@ -11025,13 +11072,13 @@ function schedCalHtml(y,m,dim,print){
       return '<button type="button" class="'+cls+'" style="'+style+'" data-action="sched-cell" data-value="'+esc(person.id)+'" data-date="'+date+'" aria-label="'+esc(person.name)+" "+date+" 上班 "+hourLabel(sh.start)+"點到 "+hourLabel(sh.end)+'點">'+chipText(person,sh)+'</button>';
     }).join("");
     var comp=isCompanyOff(date);
-    return '<div class="cell'+(hol.length?" hol":"")+(comp?" company":"")+((wd===0||wd===6)?" we":"")+'">'+
+    return '<div class="cell'+(hol.length?" hol":"")+(comp?" company":"")+((wd===0||wd===6)?" we":"")+'"'+(print?'':' data-action="sched-day" data-date="'+date+'" style="cursor:pointer"')+'>'+
       '<span class="dnum">'+d+'</span>'+
       (hol.length?'<span class="holname">'+esc(hol.map(schedHolLabel).join("、"))+'</span>':'')+
       (comp?'<span class="companyname">工作室休假</span>':'')+chips+
-      ((!print&&favNoteOf(date))?'<span class="daynote favnote">'+esc(favNoteOf(date))+'</span>':'')+
-      ((!print&&dayNoteDisplay(date))?'<span class="daynote">✎ '+esc(dayNoteDisplay(date))+'</span>':'')+
-      ((!print&&dayPhotosOf(date).length)?'<span class="daynote">📷 照片 '+dayPhotosOf(date).length+' 張</span>':'')+
+      ((!print&&favNoteOf(date))?'<button type="button" class="daynote favnote" data-action="sched-day" data-date="'+date+'" aria-label="開啟 '+date+' 記事">'+esc(favNoteOf(date))+'</button>':'')+
+      ((!print&&dayNoteDisplay(date))?'<button type="button" class="daynote" data-action="sched-day" data-date="'+date+'" aria-label="開啟 '+date+' 記事">✎ '+esc(dayNoteDisplay(date))+'</button>':'')+
+      ((!print&&dayPhotosOf(date).length)?'<button type="button" class="daynote" data-action="sched-day" data-date="'+date+'" aria-label="開啟 '+date+' 照片記事">📷 照片 '+dayPhotosOf(date).length+' 張</button>':'')+
       (print?'':'<button type="button" class="notebtn" data-action="sched-day" data-date="'+date+'" aria-label="'+date+' 小記事（只有你看得到）">記事</button>'+
       '<button type="button" class="addbtn" data-action="sched-day" data-date="'+date+'" aria-label="修正 '+date+' 全員班表">＋</button>')+
       '</div>';
@@ -11073,21 +11120,24 @@ function schedDaySheetHtml(){
       '<span class="cd">'+status+'</span></button>';
   }).join("");
   var fromCal=(state.tab==="calendar");
+  var curPhotos=(state.schedPhotoDraft!==null&&state.schedPhotoDraft!==undefined)?state.schedPhotoDraft:dayPhotosOf(date);
+  var hasDayNote=!!(dayNoteCombined(date)||state.favs.some(function(f){return f.date===date;})||curPhotos.length);
   var noteBlock='<label>📝 這天的記事與照片（只有你看得到）</label>'+
-    '<textarea id="schedDayNote" rows="3" placeholder="例：下午送貨、記得叫貨" style="width:100%;font-size:17px;padding:10px;border-radius:10px;box-sizing:border-box">'+esc(state.schedNoteDraft!==null&&state.schedNoteDraft!==undefined?state.schedNoteDraft:dayNoteDisplay(date))+'</textarea>'+
+    '<textarea id="schedDayNote" rows="3" placeholder="例：下午送貨、記得叫貨" style="width:100%;font-size:17px;padding:10px;border-radius:10px;box-sizing:border-box">'+esc(state.schedNoteDraft!==null&&state.schedNoteDraft!==undefined?state.schedNoteDraft:dayNoteCombined(date))+'</textarea>'+
     voiceStatusHtml("schedDayNote")+
     '<div class="notebtns" style="margin-top:8px">'+photoPickerBtnsHtml("sched")+'</div>'+
     photoBusyHintHtml("sched")+
-    photoThumbsHtml(state.schedPhotoDraft!==null&&state.schedPhotoDraft!==undefined?state.schedPhotoDraft:dayPhotosOf(date),"sched",true)+
+    photoThumbsHtml(curPhotos,"sched",true)+
     '<div class="btns"><button type="button" class="primary" data-action="sched-note-save" data-date="'+date+'">儲存記事</button>'+
     voiceBtnHtml("schedDayNote","🎤 語音輸入")+
+    (hasDayNote?'<button type="button" class="ghost" style="color:var(--accent);border-color:var(--accent)" data-action="sched-note-delete" data-date="'+date+'">刪除</button>':'')+
     '<button type="button" class="ghost" data-action="sched-day-cancel">'+(fromCal?"關閉":"取消")+'</button></div>';
   var peopleBlock=rows?('<p class="dim" style="margin:12px 0 8px;font-size:17px">點人員修正這天上班／休假／時間。</p>'+rows):'';
-  return '<div class="favsheet-bg" data-action="sched-day-cancel"><div class="favsheet" role="dialog" aria-modal="true" aria-label="這天記事與班表" onclick="event.stopPropagation()">'+
+  return '<div class="favsheet-bg" data-backdrop="sched-day-cancel"><div class="favsheet" role="dialog" aria-modal="true" aria-label="這天記事與班表">'+
     '<h2>'+pp[0]+' 年 '+pp[1]+' 月 '+pp[2]+' 日（週'+WEEK[weekdayOf(date)]+'）</h2>'+
     (hol.length?'<p class="small" style="color:var(--accent);font-weight:700">這天是'+esc(hol.map(function(h){return h.name;}).join("、"))+'，上班要發二倍工資。</p>':'')+
     (isCompanyOff(date)?'<p class="small" style="color:var(--accent);font-weight:700">這天是工作室休假日，全員休。</p>':'')+
-    (fromCal?(noteBlock+schedFavManageHtml(date)+peopleBlock):(peopleBlock+schedFavManageHtml(date)+noteBlock))+
+    (fromCal?(noteBlock+peopleBlock):(peopleBlock+noteBlock))+
     '</div></div>';
 }
 function printSheetHtml(y,m,dim){
@@ -11444,7 +11494,13 @@ document.addEventListener("visibilitychange",function(){if(document.hidden){stop
 window.addEventListener("pagehide",collapseSchedSettings);
 document.addEventListener("click",function(e){
   var btn=e.target.closest("[data-action]");
-  if(!btn)return;
+  if(!btn){
+    var bd=e.target&&e.target.getAttribute&&e.target.getAttribute("data-backdrop");
+    if(bd==="photo-view-close"){state.viewPhotoId="";render();}
+    else if(bd==="note-detail-close"){state.noteDetail=null;render();}
+    else if(bd==="sched-day-cancel"){if(voiceRec)stopVoiceInput();state.schedDay=null;state.schedNoteDraft=null;state.schedPhotoDraft=null;render();}
+    return;
+  }
   var a=btn.getAttribute("data-action"),date=btn.getAttribute("data-date"),val=btn.getAttribute("data-value");
   if(a==="voice-input"){toggleVoiceInput(btn.getAttribute("data-target"),btn);return;}
   if(voiceRec)stopVoiceInput();
@@ -11484,6 +11540,7 @@ document.addEventListener("click",function(e){
     if(rarr){
       var idx=rarr.indexOf(val);
       if(idx>=0)rarr.splice(idx,1);
+      autoSavePhotosForCtx(rctx,rarr);
       if(!isPhotoReferenced(val))deletePhotoFromIDB(val);
     }
     render();
@@ -11512,9 +11569,15 @@ document.addEventListener("click",function(e){
     var qtxt=qta?qta.value.trim():"";
     var qdi=document.getElementById("voiceQuickDate");
     var qdate=qdi?qdi.value.trim():"";
-    if(!qdate&&qtxt&&(!state.voiceQuick||!state.voiceQuick.manualDate)){
+    if(qtxt&&(!state.voiceQuick||!state.voiceQuick.manualDate)){
       var detQ=parseSpokenDate(qtxt);
-      if(detQ)qdate=detQ.date;
+      if(detQ){
+        if(!qdate)qdate=detQ.date;
+        if(qdate===detQ.date){
+          var strippedQ=stripSpokenDate(qtxt,detQ.label);
+          if(strippedQ)qtxt=strippedQ;
+        }
+      }
     }
     var qphotos=(state.voiceQuick&&Array.isArray(state.voiceQuick.photos))?state.voiceQuick.photos.slice():[];
     if(!qtxt&&!qphotos.length){setVoiceStatus("voiceQuickInput","記事是空的，請先按 🎤 講話、拍照或輸入內容。",true);return;}
@@ -11586,9 +11649,10 @@ document.addEventListener("click",function(e){
     if(!state.editingNoteId&&text){
       var detH=parseSpokenDate(text);
       if(detH){
+        var saveH=stripSpokenDate(text,detH.label)||text;
         if(!state.sched.dayNotes)state.sched.dayNotes={};
         var prevH=state.sched.dayNotes[detH.date]||"";
-        var mergedH=prevH?(prevH+"\n"+text):text;
+        var mergedH=prevH?(prevH+"\n"+saveH):saveH;
         state.sched.dayNotes[detH.date]=mergedH;
         if(nphotos.length){
           if(!state.sched.dayPhotos)state.sched.dayPhotos={};
@@ -11888,6 +11952,20 @@ document.addEventListener("click",function(e){
     state.notice="已刪除 "+prettyDate(date)+" 的收藏，排班格的主旨文字消失；小記事的其他內容保留。";
     render();
   }
+  else if(a==="sched-note-delete"){
+    var delHasPh=dayPhotosOf(date).length>0;
+    if(!confirm("確定要刪除 "+prettyDate(date)+" 的記事"+(delHasPh?"與照片":"")+"嗎？"))return;
+    var oldPh=dayPhotosOf(date).slice();
+    if(state.sched.dayNotes)delete state.sched.dayNotes[date];
+    if(state.sched.dayPhotos)delete state.sched.dayPhotos[date];
+    saveSched();
+    oldPh.forEach(function(pid){if(!isPhotoReferenced(pid))deletePhotoFromIDB(pid);});
+    var dFavIdx=state.favs.findIndex(function(f){return f.date===date;});
+    if(dFavIdx>=0){state.favs.splice(dFavIdx,1);saveFavs();}
+    state.schedNoteDraft=null;state.schedPhotoDraft=null;state.schedDay=null;
+    state.notice="已刪除 "+prettyDate(date)+" 的記事"+(delHasPh?"與照片":"")+"。";
+    state.schedPeopleOpen=false;state.schedCompanyOpen=false;render();
+  }
   else if(a==="sched-note-save"){
     if(photoBusyCount>0){setVoiceStatus("schedDayNote","⏳ 照片還在處理中，請等縮圖出現後再按儲存。",false);return;}
     var nta=document.getElementById("schedDayNote"),ntxt=nta?nta.value.trim():"";
@@ -11903,16 +11981,28 @@ document.addEventListener("click",function(e){
     if(!state.sched.dayPhotos)state.sched.dayPhotos={};
     if(sphotos.length)state.sched.dayPhotos[date]=sphotos;else delete state.sched.dayPhotos[date];
     saveSched();
-    var synced=ntxt?syncNoteToFav(date,ntxt):{changed:false};
+    var favIdx=state.favs.findIndex(function(f){return f.date===date;});
+    var synced={changed:false};
+    if(ntxt){
+      var fsegs=noteSegs(ntxt).filter(function(x){return x!=="收藏的日子";});
+      var ftitle=fsegs.join("；");
+      if(favIdx>=0){
+        if(ftitle){setFavTitle(state.favs[favIdx],ftitle);saveFavs();synced={changed:true,created:false,title:ftitle};}
+      }else if(ftitle){
+        clearFavSuppress(date);
+        var nf2={date:date};setFavTitle(nf2,ftitle);state.favs.push(nf2);
+        state.favs.sort(function(x,y){return x.date<y.date?-1:1;});
+        saveFavs();synced={changed:true,created:true,title:ftitle};
+      }
+    }else if(favIdx>=0){
+      state.favs.splice(favIdx,1);saveFavs();
+    }
     state.schedNoteDraft=null;
     state.schedPhotoDraft=null;
     state.schedDay=null;
     state.notice=(!ntxt&&sphotos.length)?"照片已儲存到這天的小記事！"
-      :!ntxt?"小記事已清除，收藏不動。"
-      :(favSuppressSegs(date).length&&!state.favs.some(function(f){return f.date===date;})&&!synced.changed)?"小記事已儲存。這天的收藏已刪除，不會因為存記事又加回來；要收藏在記事面板按新增收藏。"
-      :synced.created?("小記事已儲存，收藏那邊也有了（主旨："+synced.title+"）。只有你看得到，匯出PDF/圖片不會出現。")
-      :synced.changed?("小記事已儲存，收藏那邊也同步了（"+synced.title+"）。只有你看得到，匯出PDF/圖片不會出現。")
-      :"小記事已儲存，排班頁上方的記事提醒看得到。只有你看得到，匯出PDF/圖片不會出現。";
+      :!ntxt?"這天的記事已清除。"
+      :"記事已儲存，排班、月曆與記事清單都已同步！";
     state.schedPeopleOpen=false;state.schedCompanyOpen=false;render();
   }
   else if(a==="sched-print"){exportSchedPdf();}
