@@ -49,6 +49,7 @@ main>*{min-width:0;max-width:100%;width:100%}
 .schedbanner{height:auto;background:none;border:none;border-radius:0;overflow:visible}
 .schedbanner img{display:block;width:100%;height:auto;max-width:100%;margin:0}
 .notice{border:1px solid var(--gold);background:var(--surface);border-radius:10px;padding:8px 12px;margin:0}
+.notice.savefail{border:2px solid var(--accent);background:#fdecea;color:#7a1a10;font-weight:700;line-height:1.6}
 .specials{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .special{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 4px;text-align:center}
 .special[aria-pressed="true"]{border-color:var(--accent);outline:2px solid var(--accent)}
@@ -597,7 +598,7 @@ footer .ver{display:block;margin-top:6px;font-size:12px}
 .wx-ap-name{font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wx-ap-right{flex:0 0 auto;text-align:right;font-size:13px;font-weight:800;color:#fff;white-space:nowrap}
 </style>
-<meta name="app-version" content="v1.0">
+<meta name="app-version" content="v1.8">
 </head>
 <body>
 <div id="xian-gate" data-html2canvas-ignore="true">
@@ -9266,7 +9267,8 @@ var ZHOU_TANG_BIG=["夫","姑","堂","翁","第","灶","婦","廚"];
 var ZHOU_TANG_SMALL=["婦","灶","第","翁","堂","姑","夫","廚"];
 var ZHOU_TANG_LUCKY={"堂":1,"第":1,"灶":1,"廚":1};
 var DA_LI={1:["雞","兔"],7:["雞","兔"],2:["虎","猴"],8:["虎","猴"],3:["蛇","豬"],9:["蛇","豬"],4:["龍","狗"],10:["龍","狗"],5:["牛","羊"],11:["牛","羊"],6:["鼠","馬"],12:["鼠","馬"]};
-var XIAO_LI={1:["龍","狗"],7:["龍","狗"],2:["牛","羊"],8:["牛","羊"],3:["鼠","馬"],9:["鼠","馬"],4:["雞","兔"],10:["雞","兔"],5:["虎","猴"],11:["虎","猴"],6:["蛇","豬"],12:["蛇","豬"]};
+/* 小利月＝妨媒人月，口訣：鼠馬正七月、蛇豬在二八、三九虎與猴、四十牛羊佳、龍狗五十一、雞兔六十二（另有一派口訣「正七迎龍狗…」，不採用） */
+var XIAO_LI={1:["鼠","馬"],7:["鼠","馬"],2:["蛇","豬"],8:["蛇","豬"],3:["虎","猴"],9:["虎","猴"],4:["牛","羊"],10:["牛","羊"],5:["龍","狗"],11:["龍","狗"],6:["雞","兔"],12:["雞","兔"]};
 var YUE_JI_DAYS={5:1,14:1,23:1};
 var YANG_GONG_JI={"1-13":1,"2-11":1,"3-9":1,"4-7":1,"5-5":1,"6-3":1,"7-1":1,"7-29":1,"8-27":1,"9-25":1,"10-23":1,"11-21":1,"12-19":1};
 /* 定洋堂通書版嫁娶校正（2027年132天、2028年117天）：通書宜嫁娶再避嫁娶周堂（值夫、值婦）、
@@ -9463,20 +9465,30 @@ function dayInfo(date){
   };
   infoCache[date]=info;return info;
 }
+/* 存檔失敗（空間滿了等）一定要讓人知道：記下哪一類沒存進去，render 時在最上面警告，下次存成功才消失 */
+var saveFail={};
+function lsSave(key,obj,label){
+  try{localStorage.setItem(key,JSON.stringify(obj));delete saveFail[key];return true;}
+  catch(e){saveFail[key]=label;return false;}
+}
+function saveFailHtml(){
+  var ks=Object.keys(saveFail);if(!ks.length)return "";
+  return '<p class="notice savefail" role="alert">⚠ '+ks.map(function(k){return saveFail[k];}).join("、")+'沒有存進這台裝置（可能空間滿了）。先不要關掉，到「今天・月曆」最下面按「匯出 JSON 備份」留一份，再刪掉一些舊照片或舊記事後重存一次。</p>';
+}
 /* 收藏存這台裝置的瀏覽器（localStorage），各裝置各自的 */
 var FAV_KEY="rou-wan-ze-ri-favorites-v1";
 function loadFavs(){
   try{var v=JSON.parse(localStorage.getItem(FAV_KEY)||"[]");return Array.isArray(v)?v.filter(function(f){return f&&/^\d{4}-\d{2}-\d{2}$/.test(f.date);}):[];}
   catch(e){return[];}
 }
-function saveFavs(){try{localStorage.setItem(FAV_KEY,JSON.stringify(state.favs));}catch(e){}}
+function saveFavs(){return lsSave(FAV_KEY,state.favs,"收藏");}
 function countdownText(date){var diff=diffDays(TODAY,date);return diff>0?"還有 "+diff+" 天":diff===0?"就是今天":"已過 "+(-diff)+" 天";}
 var NOTES_KEY="rou-wan-ze-ri-notes-v1";
 function loadNotes(){
   try{var v=JSON.parse(localStorage.getItem(NOTES_KEY)||"[]");return Array.isArray(v)?v.filter(function(n){return n&&typeof n.text==="string";}):[];}
   catch(e){return[];}
 }
-function saveNotes(){try{localStorage.setItem(NOTES_KEY,JSON.stringify(state.notes));}catch(e){}}
+function saveNotes(){return lsSave(NOTES_KEY,state.notes,"記事");}
 var TODAY=todayStr();
 var state={
   tab:"today",selected:TODAY,notice:"",bride:"",groom:"",zodiac:"",zodiacYear:Math.min(2030,Math.max(2025,parseYmd(TODAY)[0])),birthYear:"",birthMsg:"",festOpen:false,schedRemindOpen:false,dimujingOpen:false,carOpen:false,ageOpen:false,relExplainOpen:false,liuHaiOpen:false,relTableOpen:false,detailWholeYearOpen:false,detailHaiOpen:false,detailRelOpen:false,schedHelpOpen:false,schedPeopleOpen:false,schedCompanyOpen:false,sourceOpen:false,marrySourceOpen:false,calNoteOpen:false,finderSourceOpen:false,zodiacNoteOpen:false,zodiacDetailSourceOpen:false,homeFavNoteOpen:false,favNoteOpen:false,favYiJiOpen:{},notesNoteOpen:false,schedMonthNoteOpen:false,schedFormNoteOpen:false,termExplain:"",
@@ -9550,7 +9562,7 @@ function syncNoteToFav(date,noteText){
 }
 function toggleFav(date){
   var i=state.favs.findIndex(function(f){return f.date===date;});
-  if(i>=0){suppressFavSync(date);state.favs.splice(i,1);state.notice="已取消收藏 "+date+"，排班小記事保留。";saveFavs();render();}
+  if(i>=0){if(favTitle(state.favs[i])&&!confirm("確定要取消收藏「"+favTitle(state.favs[i])+"」嗎？"))return;suppressFavSync(date);state.favs.splice(i,1);state.notice="已取消收藏 "+date+"，排班小記事保留。";saveFavs();render();}
   else{state.pendingFav={date:date,edit:false};state.notice="";render();focusFavTitle();}
 }
 function focusFavTitle(){var el=document.getElementById("favTitleInput");if(el){el.focus();}}
@@ -9804,9 +9816,11 @@ function loadAllPhotosFromIDB(cb){
 }
 function savePhotoToIDB(id,dataUrl){
   PHOTO_CACHE[id]=dataUrl;
+  function bad(){saveFail.photo="照片";renderKeep();}
   openPhotoDB(function(db){
-    if(!db)return;
-    try{var tx=db.transaction("photos","readwrite");tx.objectStore("photos").put({id:id,data:dataUrl});}catch(e){}
+    if(!db){bad();return;}
+    try{var tx=db.transaction("photos","readwrite");tx.objectStore("photos").put({id:id,data:dataUrl});
+      tx.oncomplete=function(){if(saveFail.photo){delete saveFail.photo;renderKeep();}};tx.onabort=bad;}catch(e){bad();}
   });
 }
 function deletePhotoFromIDB(id){
@@ -10093,7 +10107,7 @@ function marrySection(info){
     '<div><dt>通書忌日</dt><dd>'+(info.marryBad.length?info.marryBad.join("、")+"（避嫁娶）":"無（非月厭、厭對、四離四絕、氣往亡）")+'</dd></div>'+
     '<div><dt>嫁娶吉時</dt><dd>'+esc(info.marryLuckyHours)+' 時<span class="dim">（時宜嫁娶）</span></dd></div>'+
     '</dl><button type="button" class="sourcebtn" data-action="toggle-marry-source" aria-expanded="'+(!!state.marrySourceOpen)+'" aria-label="'+(state.marrySourceOpen?"收合嫁娶來源說明":"展開嫁娶來源說明")+'"><b>來源</b><span>'+(info.tongsuMarry!==null?"定洋堂通書版校正（2027年132天、2028年117天）":"通書規則推算")+'</span><span class="sourcechev">ⓘ 說明</span></button>'+
-    (state.marrySourceOpen?noteSheetHtml("toggle-marry-source","嫁娶來源說明",'<p style="margin:8px 0 0">2027、2028年嫁娶依<a href="https://www.myorz.com/got-engaged-and-marry-lucky-day/" target="_blank" rel="noopener">定洋堂通書版結婚好日子</a>校正；其他宜事項2027年依崇星堂黃正版，嫁娶與崇星堂不同時以通書版為準。其他年份依通書忌日規則推算（未含日食月食、真滅沒）。男女生肖不預設，先看男女不沖（生肖六沖與當天沖不沖雙方），大利月／小利月照女方生肖算、排後面參考。嫁娶吉時看時宜嫁娶的時辰（例如辰時 7–9 點時宜嫁娶就算嫁娶吉時），黃道吉時是另一套，兩者都合最穩。重要日子請以通書為準。</p>'):"")+'</div>';
+    (state.marrySourceOpen?noteSheetHtml("toggle-marry-source","嫁娶來源說明",'<p style="margin:8px 0 0">2027、2028年嫁娶依<a href="https://www.myorz.com/got-engaged-and-marry-lucky-day/" target="_blank" rel="noopener">定洋堂通書版結婚好日子</a>校正；其他宜事項2027年依崇星堂黃正版，嫁娶與崇星堂不同時以通書版為準。其他年份依通書忌日規則推算（未含日食月食、真滅沒）。男女生肖不預設，先看男女不沖（生肖六沖與當天沖不沖雙方），大利月／小利月照女方生肖算、排後面參考。小利月採多數資料的口訣（鼠馬正七月、蛇豬二八月…），坊間另有一派月份不同，重要日子請以擇日老師為準。嫁娶吉時看時宜嫁娶的時辰（例如辰時 7–9 點時宜嫁娶就算嫁娶吉時），黃道吉時是另一套，兩者都合最穩。重要日子請以通書為準。</p>'):"")+'</div>';
 }
 function dayDetail(date){
   var info=dayInfo(date);
@@ -10946,7 +10960,7 @@ function loadSched(){
             favSuppress:(v.favSuppress&&typeof v.favSuppress==="object")?v.favSuppress:{}};}
   catch(e){return {people:[],months:{},companyOff:[],dayNotes:{},dayPhotos:{},favSuppress:{}};}
 }
-function saveSched(){try{localStorage.setItem(SCHED_KEY,JSON.stringify(state.sched));}catch(e){}}
+function saveSched(){return lsSave(SCHED_KEY,state.sched,"排班與每日記事");}
 function schedMonthKey(y,m){return y+"-"+(m<10?"0":"")+m;}
 function daysInMonth(y,m){return new Date(Date.UTC(y,m,0)).getUTCDate();}
 /* 排班時間用時鐘面選（細節看打卡）：班表只顯示整點如 10-18；按上班的「時」直接跳下班時鐘，分要改再按 */
@@ -11991,7 +12005,7 @@ function wxFetchExtended(lat,lon,tz,start,end,fb){
 function wxLoadWeather(force){
   var loc=wxState.loc;if(!loc)return;
   if(!force&&wxState.loadedId===loc.id&&(wxState.data||wxState.loading))return;
-  wxState.loading=true;wxState.err="";wxState.loadedId=loc.id;
+  wxState.loading=true;wxState.err="";wxState.loadedId=loc.id;wxState.at=Date.now();
   if(state.tab==="weather")render();
   var url="https://api.open-meteo.com/v1/forecast?latitude="+loc.lat+"&longitude="+loc.lon+
     "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,snowfall,weather_code,wind_speed_10m"+
@@ -12163,12 +12177,61 @@ function render(){
   var body=state.tab==="today"?todayHtml():state.tab==="calendar"?calendarHtml():state.tab==="finder"?finderHtml():state.tab==="zodiac"?zodiacHtml():state.tab==="schedule"?scheduleHtml():state.tab==="weather"?weatherTabHtml():favoritesHtml();
   document.getElementById("app").dataset.tab=state.tab;
   document.getElementById("app").innerHTML=
-    (state.notice?'<p class="notice" role="status">'+esc(state.notice)+'</p>':'')+(state.tab==="weather"?"":voiceQuickBarHtml())+body+
+    (saveFailHtml()||(state.notice?'<p class="notice" role="status">'+esc(state.notice)+'</p>':''))+(state.tab==="weather"?"":voiceQuickBarHtml())+body+
     termSheetHtml()+favSheetHtml()+voiceQuickSheetHtml()+noteDetailSheetHtml()+photoViewerHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
     '<footer><button type="button" class="notecapsule" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">ⓘ 資料來源</button>'+
     (state.sourceOpen?noteSheetHtml("toggle-source","資料來源",'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱，2025、2026、2028、2029、2030 年依公開資料與地支關係整理）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>'):"")+
     '<span class="ver">standalone66</span></footer>';
 }
+/* 不是使用者按的重畫（切出去、換日、天氣更新）：畫面上打到一半的字原樣放回去 */
+function renderKeep(){
+  var app=document.getElementById("app"),keep={},act=document.activeElement,actId=act&&app.contains(act)?act.id:"";
+  app.querySelectorAll("input[id],textarea[id],select[id]").forEach(function(el){if(el.type!=="file")keep[el.id]=el.value;});
+  render();
+  Object.keys(keep).forEach(function(id){var el=document.getElementById(id);if(el&&el.value!==keep[id])el.value=keep[id];});
+  if(actId){var f=document.getElementById(actId);if(f)f.focus();}
+}
+/* 這天的記事改過還沒存 */
+function schedNoteDirty(){
+  var el=document.getElementById("schedDayNote");
+  if(!state.schedDay||!el)return false;
+  return el.value.trim()!==dayNoteCombined(state.schedDay).trim();
+}
+function closeSchedDay(){
+  if(schedNoteDirty()&&!confirm("這天的記事還沒儲存，確定要放棄剛才打的內容嗎？"))return;
+  state.schedDay=null;state.schedNoteDraft=null;state.schedPhotoDraft=null;render();
+}
+/* 放到隔天沒關：換成新的今天。正在打字就先不動，等打完再換 */
+function typingNow(){var el=document.activeElement;return !!(el&&!document.hidden&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)&&document.getElementById("app").contains(el));}
+function checkNewDay(){
+  var n=todayStr();if(n===TODAY||typingNow())return;
+  var old=TODAY,o=parseYmd(old),p=parseYmd(n),oldBase=Math.min(2030,Math.max(2025,o[0]));
+  TODAY=n;AGE_BASE_YEAR=p[0];
+  if(state.selected===old){
+    state.selected=n;
+    if(state.calView.y===o[0]&&state.calView.m===o[1])state.calView={y:p[0],m:p[1]};
+  }
+  if(!state.schedDay&&!state.schedEdit&&!state.unavailEdit&&!state.onlyWorkEdit&&!state.companyOffEdit&&!state.schedForm.open&&state.schedView.y===o[0]&&state.schedView.m===o[1])state.schedView={y:p[0],m:p[1]};
+  if(!state.finder.searched&&state.finder.start===old){if(state.finder.end===addDays(old,180))state.finder.end=addDays(n,180);state.finder.start=n;}
+  if(!state.zodiac&&state.zodiacYear===oldBase)state.zodiacYear=Math.min(2030,Math.max(2025,p[0]));
+  renderKeep();
+}
+/* 天氣放超過 30 分鐘就重抓，不停在舊資料 */
+var WX_STALE_MS=1800000;
+function wxRefreshIfStale(){
+  if(state.tab!=="weather"||document.hidden||wxState.loading||!wxState.at||Date.now()-wxState.at<WX_STALE_MS||typingNow())return;
+  wxState.bust=Date.now();
+  var c=wxState.country;wxState.aps={};wxState.regs={};wxState.regCountry="";
+  if(wxState.rvPath&&c!=="TW"){wxState.rvPath="";}
+  wxLoadWeather(true);wxLoadEq(true);wxLoadAirports(true);
+}
+function wakeCheck(){if(document.hidden)return;checkNewDay();wxRefreshIfStale();}
+document.addEventListener("visibilitychange",wakeCheck);
+window.addEventListener("pageshow",wakeCheck);
+window.addEventListener("focus",wakeCheck);
+setInterval(wakeCheck,60000);
+/* 記事欄與每日記事邊打邊記在草稿，換月、點別的按鈕重畫時字還在 */
+document.addEventListener("input",function(e){if(e.target&&e.target.id)syncVoiceDraft(e.target.id,e.target.value);});
 /* 捲回最上面：網頁預覽是內層容器在捲，window.scrollTo 捲不到，
    要連標題一起 scrollIntoView，存檔後才看得到排班頁上方的設定卡 */
 function scrollPageTop(){
@@ -12184,8 +12247,7 @@ function collapseSchedSettings(){
   if(!state.schedPeopleOpen&&!state.schedCompanyOpen&&!state.schedHelpOpen&&!state.sourceOpen&&!state.festOpen&&!state.schedRemindOpen&&!state.marrySourceOpen&&!state.calNoteOpen&&!state.finderSourceOpen&&!state.zodiacNoteOpen&&!state.zodiacDetailSourceOpen&&!state.homeFavNoteOpen&&!state.favNoteOpen&&!Object.keys(state.favYiJiOpen).length&&!state.notesNoteOpen&&!state.schedMonthNoteOpen&&!state.schedFormNoteOpen&&!state.ageOpen)return;
   state.schedPeopleOpen=false;state.schedCompanyOpen=false;state.schedHelpOpen=false;state.sourceOpen=false;state.festOpen=false;state.schedRemindOpen=false;state.marrySourceOpen=false;state.calNoteOpen=false;state.finderSourceOpen=false;state.zodiacNoteOpen=false;state.zodiacDetailSourceOpen=false;state.homeFavNoteOpen=false;state.favNoteOpen=false;state.favYiJiOpen={};state.notesNoteOpen=false;state.schedMonthNoteOpen=false;state.schedFormNoteOpen=false;state.ageOpen=false;state.relExplainOpen=false;state.dayYiJiOpen=false;
   if(!(state.schedForm&&state.schedForm.open)){
-    var ni=document.getElementById("noteInput");if(ni)state.noteDraft=ni.value;
-    render();
+    renderKeep();
   }
 }
 document.addEventListener("visibilitychange",function(){if(document.hidden){stopVoiceInput();collapseSchedSettings();}});
@@ -12196,7 +12258,7 @@ document.addEventListener("click",function(e){
     var bd=e.target&&e.target.getAttribute&&e.target.getAttribute("data-backdrop");
     if(bd==="photo-view-close"){state.viewPhotoId="";render();}
     else if(bd==="note-detail-close"){state.noteDetail=null;render();}
-    else if(bd==="sched-day-cancel"){if(voiceRec)stopVoiceInput();state.schedDay=null;state.schedNoteDraft=null;state.schedPhotoDraft=null;render();}
+    else if(bd==="sched-day-cancel"){if(voiceRec)stopVoiceInput();closeSchedDay();}
     return;
   }
   var a=btn.getAttribute("data-action"),date=btn.getAttribute("data-date"),val=btn.getAttribute("data-value");
@@ -12345,6 +12407,8 @@ document.addEventListener("click",function(e){
     state.pendingFav=null;saveFavs();render();
   }
   else if(a==="remove-fav"){
+    var rf=null;state.favs.forEach(function(f){if(f.date===date)rf=f;});
+    if(!confirm("確定要刪除 "+prettyDate(date)+" 的收藏"+(rf&&favTitle(rf)?"「"+favTitle(rf)+"」":"")+"嗎？"))return;
     suppressFavSync(date);
     state.favs=state.favs.filter(function(f){return f.date!==date;});
     state.notice="已刪除收藏，排班小記事保留。";saveFavs();render();
@@ -12400,6 +12464,7 @@ document.addEventListener("click",function(e){
   else if(a==="cancel-edit-note"){state.editingNoteId="";state.noteDraft="";state.notePhotos=[];render();}
   else if(a==="delete-note"){
     var delNote=null;state.notes.forEach(function(n){if(n.id===val)delNote=n;});
+    if(delNote&&!confirm("確定要刪除這則記事"+(Array.isArray(delNote.photos)&&delNote.photos.length?"與照片":"")+"嗎？"))return;
     state.notes=state.notes.filter(function(n){return n.id!==val;});
     if(delNote&&Array.isArray(delNote.photos))delNote.photos.forEach(function(pid){if(!isPhotoReferenced(pid))deletePhotoFromIDB(pid);});
     if(state.editingNoteId===val){state.editingNoteId="";state.noteDraft="";state.notePhotos=[];}
@@ -12537,6 +12602,7 @@ document.addEventListener("click",function(e){
   }
   else if(a==="sched-del-person"){
     var dp=state.sched.people.filter(function(x){return x.id===val;})[0];
+    if(!confirm("確定要刪除員工「"+(dp?dp.name:"")+"」嗎？每個月的班表都會一起刪掉。"))return;
     state.sched.people=state.sched.people.filter(function(x){return x.id!==val;});
     Object.keys(state.sched.months).forEach(function(mk){delete state.sched.months[mk][val];});
     state.schedForm={id:"",name:"",start:"10:00",end:"18:00",avoidHoliday:true,restPerWeek:0,open:false,color:null};
@@ -12725,7 +12791,7 @@ document.addEventListener("click",function(e){
   else if(a==="export-download"){var pv2=state.exportPreview;downloadExportFile();state.exportPreview=null;state.notice=pv2?("已下載 "+pv2.y+" 年 "+pv2.m+" 月班表"+(pv2.kind==="pdf"?" PDF":"圖片")+"，下載後自己用 LINE 傳給員工。"):"";render();}
   else if(a==="export-close"){state.exportPreview=null;render();}
   else if(a==="sched-day"){state.schedDay=date;state.schedNoteDraft=null;state.schedPhotoDraft=null;render();}
-  else if(a==="sched-day-cancel"){state.schedDay=null;state.schedNoteDraft=null;state.schedPhotoDraft=null;render();}
+  else if(a==="sched-day-cancel"){closeSchedDay();}
   else if(a==="sched-auto"){
     autoSchedule(state.schedView.y,state.schedView.m);
     var zeroNames=state.sched.people.filter(function(person){return schedStats(person,state.schedView.y,state.schedView.m).workDays===0;})
@@ -12735,7 +12801,8 @@ document.addEventListener("click",function(e){
     state.schedPeopleOpen=false;state.schedCompanyOpen=false;state.schedHelpOpen=false;render();
   }
   else if(a==="sched-cell"){
-    state.schedDay=null;
+    if(schedNoteDirty()&&!confirm("這天的記事還沒儲存，確定要放棄剛才打的內容嗎？"))return;
+    state.schedDay=null;state.schedNoteDraft=null;
     var cp=state.sched.people.filter(function(x){return x.id===val;})[0];
     if(cp){var pp2=parseYmd(date),sh=effectiveShift(cp,pp2[0],pp2[1],pp2[2]);
       state.schedEdit={personId:val,date:date,type:sh.type,start:sh.start||cp.start,end:sh.end||cp.end,hours:(sh.hours!==null&&sh.hours!==undefined)?sh.hours:""};}
@@ -12836,13 +12903,13 @@ document.addEventListener("keydown",function(e){
   }
   if(e.key==="Escape"&&state.viewPhotoId){state.viewPhotoId="";render();return;}
   if(e.key==="Escape"&&state.noteDetail){state.noteDetail=null;render();return;}
-  if(e.key==="Escape"&&state.voiceQuick){stopVoiceInput();state.voiceQuick=null;render();}
+  if(e.key==="Escape"&&state.voiceQuick){stopVoiceInput();var vqe=document.getElementById("voiceQuickInput");if(!(vqe&&vqe.value.trim())||confirm("這則記事還沒儲存，確定要放棄嗎？")){state.voiceQuick=null;render();}}
   if(e.key==="Escape"&&state.pendingFav){state.pendingFav=null;render();}
   if(e.key==="Escape"&&state.timePick){state.timePick=null;render();}
   if(e.key==="Escape"&&state.schedEdit){state.schedEdit=null;render();}
   if(e.key==="Escape"&&state.unavailEdit){state.unavailEdit=null;render();}
   if(e.key==="Escape"&&state.onlyWorkEdit){state.onlyWorkEdit=null;render();}
-  if(e.key==="Escape"&&state.schedDay){state.schedDay=null;render();}
+  if(e.key==="Escape"&&state.schedDay)closeSchedDay();
   if(e.key==="Escape"&&state.companyOffEdit){state.companyOffEdit=null;state.schedCompanyOpen=false;state.schedPeopleOpen=false;render();}
   if(e.key==="Escape"&&state.exportPreview){state.exportPreview=null;render();}
   if(e.key==="Escape"&&(state.sourceOpen||state.marrySourceOpen||state.calNoteOpen||state.finderSourceOpen||state.zodiacNoteOpen||state.zodiacDetailSourceOpen||state.homeFavNoteOpen||state.favNoteOpen||state.notesNoteOpen||state.schedMonthNoteOpen||state.schedFormNoteOpen)){state.sourceOpen=false;state.marrySourceOpen=false;state.calNoteOpen=false;state.finderSourceOpen=false;state.zodiacNoteOpen=false;state.zodiacDetailSourceOpen=false;state.homeFavNoteOpen=false;state.favNoteOpen=false;state.notesNoteOpen=false;state.schedMonthNoteOpen=false;state.schedFormNoteOpen=false;render();}
@@ -12850,7 +12917,11 @@ document.addEventListener("keydown",function(e){
 document.addEventListener("change",function(e){
   if(e.target&&e.target.id==="rouwanBackupFileInput"&&e.target.files&&e.target.files[0]){
     var _f=e.target.files[0],_r=new FileReader();
-    _r.onload=function(){try{var _d=JSON.parse(String(_r.result||""));if(!_d||typeof _d!=="object"||(!Array.isArray(_d.favs)&&!Array.isArray(_d.notes)&&!_d.sched)){state.notice="這不是有效的排班／記事備份檔。";render();return;}if(Array.isArray(_d.favs))localStorage.setItem(FAV_KEY,JSON.stringify(_d.favs));if(Array.isArray(_d.notes))localStorage.setItem(NOTES_KEY,JSON.stringify(_d.notes));if(_d.sched&&typeof _d.sched==="object")localStorage.setItem(SCHED_KEY,JSON.stringify(_d.sched));if(_d.photos&&typeof _d.photos==="object"){Object.keys(_d.photos).forEach(function(k){if(typeof _d.photos[k]==="string")savePhotoToIDB(k,_d.photos[k]);});}state.favs=loadFavs();state.notes=loadNotes();state.sched=loadSched();state.notice="已成功匯入 JSON 備份檔，排班與記事已更新！";}catch(ex){state.notice="讀取備份檔失敗，請確認檔案格式是否正確。";}e.target.value="";render();};
+    _r.onload=function(){try{var _d=JSON.parse(String(_r.result||""));if(!_d||typeof _d!=="object"||(!Array.isArray(_d.favs)&&!Array.isArray(_d.notes)&&!_d.sched)){state.notice="這不是有效的排班／記事備份檔。";render();return;}var _pp=_d.sched&&Array.isArray(_d.sched.people)?_d.sched.people.length:0;
+      if(!confirm("匯入會用備份檔蓋掉這台裝置現在的資料，不能復原。\n\n備份檔"+(_d.exportedAt?"（"+_d.exportedAt+"）":"")+"：收藏 "+(_d.favs||[]).length+" 筆、記事 "+(_d.notes||[]).length+" 則、員工 "+_pp+" 人\n這台裝置：收藏 "+state.favs.length+" 筆、記事 "+state.notes.length+" 則、員工 "+state.sched.people.length+" 人\n\n確定要匯入嗎？")){state.notice="已取消匯入，原本的資料沒有動。";e.target.value="";renderKeep();return;}
+      var _old={};[FAV_KEY,NOTES_KEY,SCHED_KEY].forEach(function(k){_old[k]=localStorage.getItem(k);});
+      try{if(Array.isArray(_d.favs))localStorage.setItem(FAV_KEY,JSON.stringify(_d.favs));if(Array.isArray(_d.notes))localStorage.setItem(NOTES_KEY,JSON.stringify(_d.notes));if(_d.sched&&typeof _d.sched==="object")localStorage.setItem(SCHED_KEY,JSON.stringify(_d.sched));}
+      catch(_qe){Object.keys(_old).forEach(function(k){localStorage.removeItem(k);});Object.keys(_old).forEach(function(k){if(_old[k]!==null)localStorage.setItem(k,_old[k]);});state.notice="空間不夠，匯入沒有完成，原本的資料沒有動。";e.target.value="";renderKeep();return;}if(_d.photos&&typeof _d.photos==="object"){Object.keys(_d.photos).forEach(function(k){if(typeof _d.photos[k]==="string")savePhotoToIDB(k,_d.photos[k]);});}state.favs=loadFavs();state.notes=loadNotes();state.sched=loadSched();state.notice="已成功匯入 JSON 備份檔，排班與記事已更新！";}catch(ex){state.notice="讀取備份檔失敗，請確認檔案格式是否正確。";}e.target.value="";render();};
     _r.readAsText(_f,"utf-8");return;
   }
   var el=e.target.closest("[data-change]");
@@ -12891,7 +12962,7 @@ render();
 loadAllPhotosFromIDB(function(){if(Object.keys(PHOTO_CACHE).length)render();});
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
-<div id="app-ver-pill" aria-label="版本" style="position:fixed;top:calc(4px + env(safe-area-inset-top,0px));right:8px;z-index:7999;padding:2px 7px;border-radius:999px;background:rgba(255,253,248,.92);border:1px solid rgba(110,95,75,.28);color:#5c5042;font-size:10.5px;font-weight:700;letter-spacing:.3px;pointer-events:none;font-family:ui-monospace,Consolas,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)">v1.7</div>
+<div id="app-ver-pill" aria-label="版本" style="position:fixed;top:calc(4px + env(safe-area-inset-top,0px));right:8px;z-index:7999;padding:2px 7px;border-radius:999px;background:rgba(255,253,248,.92);border:1px solid rgba(110,95,75,.28);color:#5c5042;font-size:10.5px;font-weight:700;letter-spacing:.3px;pointer-events:none;font-family:ui-monospace,Consolas,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)">v1.8</div>
 <style>@media print{#app-ver-pill{display:none!important}}</style>
 </body>
 </html>
