@@ -10152,7 +10152,7 @@ function notesHtml(){
     photoPickerBtnsHtml("note")+
     (editing?'<button type="button" data-action="cancel-edit-note">取消編輯</button>':"")+'</div>'+
     voiceStatusHtml("noteInput")+photoBusyHintHtml("note")+photoThumbsHtml(state.notePhotos,"note")+list+
-    '<div class="notebtns" style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border)"><button type="button" data-action="export-backup">📤 匯出排班與記事備份檔（可匯入丸丸記事）</button></div></section>';
+    '<div class="notebtns" style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border)"><button type="button" data-action="export-backup">📤 匯出 JSON 備份（可匯入丸記）</button><label style="display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);font-weight:700;cursor:pointer;font-size:15px">📥 匯入 JSON 備份<input type="file" id="rouwanBackupFileInput" accept=".json,application/json" style="display:none"></label></div></section>';
 }
 function todayHtml(){
   return festivalsHtml()+homeFavsHtml()+calendarCardHtml()+
@@ -12816,7 +12816,7 @@ document.addEventListener("click",function(e){
       link.href=url;link.download="肉丸天書備份-"+TODAY+".json";
       document.body.appendChild(link);link.click();document.body.removeChild(link);
       setTimeout(function(){URL.revokeObjectURL(url);},1000);
-      state.notice="已下載備份檔：肉丸天書備份-"+TODAY+".json（可到丸丸記事匯入）";
+      state.notice="已下載備份檔：肉丸天書備份-"+TODAY+".json（可到丸記匯入）";
     }catch(ex){state.notice="匯出失敗，請稍後再試。";}
     render();
   }
@@ -12848,6 +12848,11 @@ document.addEventListener("keydown",function(e){
   if(e.key==="Escape"&&(state.sourceOpen||state.marrySourceOpen||state.calNoteOpen||state.finderSourceOpen||state.zodiacNoteOpen||state.zodiacDetailSourceOpen||state.homeFavNoteOpen||state.favNoteOpen||state.notesNoteOpen||state.schedMonthNoteOpen||state.schedFormNoteOpen)){state.sourceOpen=false;state.marrySourceOpen=false;state.calNoteOpen=false;state.finderSourceOpen=false;state.zodiacNoteOpen=false;state.zodiacDetailSourceOpen=false;state.homeFavNoteOpen=false;state.favNoteOpen=false;state.notesNoteOpen=false;state.schedMonthNoteOpen=false;state.schedFormNoteOpen=false;render();}
 });
 document.addEventListener("change",function(e){
+  if(e.target&&e.target.id==="rouwanBackupFileInput"&&e.target.files&&e.target.files[0]){
+    var _f=e.target.files[0],_r=new FileReader();
+    _r.onload=function(){try{var _d=JSON.parse(String(_r.result||""));if(!_d||typeof _d!=="object"||(!Array.isArray(_d.favs)&&!Array.isArray(_d.notes)&&!_d.sched)){state.notice="這不是有效的排班／記事備份檔。";render();return;}if(Array.isArray(_d.favs))localStorage.setItem(FAV_KEY,JSON.stringify(_d.favs));if(Array.isArray(_d.notes))localStorage.setItem(NOTES_KEY,JSON.stringify(_d.notes));if(_d.sched&&typeof _d.sched==="object")localStorage.setItem(SCHED_KEY,JSON.stringify(_d.sched));if(_d.photos&&typeof _d.photos==="object"){Object.keys(_d.photos).forEach(function(k){if(typeof _d.photos[k]==="string")savePhotoToIDB(k,_d.photos[k]);});}state.favs=loadFavs();state.notes=loadNotes();state.sched=loadSched();state.notice="已成功匯入 JSON 備份檔，排班與記事已更新！";}catch(ex){state.notice="讀取備份檔失敗，請確認檔案格式是否正確。";}e.target.value="";render();};
+    _r.readAsText(_f,"utf-8");return;
+  }
   var el=e.target.closest("[data-change]");
   if(!el)return;
   var k=el.getAttribute("data-change");
@@ -12886,7 +12891,7 @@ render();
 loadAllPhotosFromIDB(function(){if(Object.keys(PHOTO_CACHE).length)render();});
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
-<div id="app-ver-pill" aria-label="版本" style="position:fixed;left:10px;bottom:10px;z-index:7999;padding:3px 8px;border-radius:999px;background:rgba(255,253,248,.88);border:1px solid rgba(110,95,75,.28);color:#5c5042;font-size:11px;font-weight:700;letter-spacing:.3px;pointer-events:none;font-family:ui-monospace,Consolas,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)">v1.5</div>
+<div id="app-ver-pill" aria-label="版本" style="position:fixed;left:10px;bottom:10px;z-index:7999;padding:3px 8px;border-radius:999px;background:rgba(255,253,248,.88);border:1px solid rgba(110,95,75,.28);color:#5c5042;font-size:11px;font-weight:700;letter-spacing:.3px;pointer-events:none;font-family:ui-monospace,Consolas,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)">v1.6</div>
 <style>@media print{#app-ver-pill{display:none!important}}</style>
 </body>
 </html>
