@@ -10358,6 +10358,29 @@ var WHOLE_YEAR_2027={
 "豬":"今年重點是「制白虎」：屬豬今年白虎臨門，防血光意外、口舌是非與情緒低落；三台三合天乙吉星扶持，貴人相助、才華地位可提升。行車外出小心，不幫人作保，謹言慎行。"
 };
 
+/* 2027 一句話重點：標題取自春牛圖（WHOLE_YEAR_2027 引號內），直接顯示在最上面；春牛圖點了才解釋 */
+var ONE_LINE_2027={
+"鼠":"有吉星和貴人幫忙，喜事可期；但別為小事爭執，錢財看緊。",
+"牛":"今年變動比較大，凡事保守、多忍讓；大工程和冒險的事先緩一緩。",
+"虎":"有吉星幫忙化解，喜事和財運可期；但要顧身體、防詐騙。",
+"兔":"才華和名聲有機會提升；但要小心小人和合約糾紛，近水、開車多留意。",
+"龍":"貴人不缺，福氣不錯；但感情和錢財的界線要分清楚。",
+"蛇":"外出和飲食運不差；多關心家人健康，也照顧好自己的心情。",
+"馬":"有貴人幫忙，工作有機會突破；但也要顧身體、看緊錢財。",
+"羊":"本命年起伏比較多，工作和名聲有機會提升；遇事別衝動，出入小心。",
+"猴":"桃花和貴人運都好；但要作息正常、定期檢查身體。",
+"雞":"讀書、考試、文書運不錯；投資要小心，多關心長輩健康。",
+"狗":"有福星照顧，名利和貴人都有機會；但說話留三分，以和為貴。",
+"豬":"有貴人幫忙，才華有機會被看見；出門、開車小心，不幫人作保。"
+};
+function oneLineHtml(sel){
+  var m=/「([^」]+)」/.exec(WHOLE_YEAR_2027[sel]||"");
+  if(!m||!ONE_LINE_2027[sel])return "";
+  return '<div class="oneline-box" style="margin:12px 0 0;padding:12px 14px;border:2px solid var(--accent);border-radius:12px;line-height:1.75">'+
+    '<div style="font-size:20px;font-weight:700">2027 一句話重點：'+linkTerms(m[1])+'</div>'+
+    '<p style="margin:4px 0 0;font-size:18px">'+esc(ONE_LINE_2027[sel])+'</p>'+
+    '<p class="small dim" style="margin:4px 0 0">出處：'+termLink("春牛圖")+'（可以點）</p></div>';
+}
 /* 2027 白話重點：把書上大綱的古文改成日常用語，嚇人的字眼改成提醒；書上原文另外收在下方可展開 */
 var PLAIN_2027={
 "鼠":["整體：有貴人幫忙，好事不少；但屬鼠今年害太歲，容易為小事起誤會，低調一點比較穩。","工作錢財：做事順利，但小額支出多。少跟人合夥，家裡門窗、貴重物品顧好。","感情家庭：異性緣旺，已有伴侶的要守好界線，別讓家人誤會。","健康安全：老毛病可能再犯，覺得不對勁就早點看醫生。","你要怎麼做：話說清楚、帳算清楚，小事不計較。"],
@@ -10437,6 +10460,7 @@ var TERM_EXPLAIN={
 "三合":{title:"三合（三個生肖一組互相幫）",body:"先講白話：「三合」是三個生肖一組、互相幫忙：猴鼠龍一組、蛇雞牛一組、虎馬狗一組、豬兔羊一組。遇到同組的年份或人，傳統認為團隊合力、做事比較順。"},
 "半合":{title:"半合（三合只湊到兩個）",body:"先講白話：「半合」就是三合那一組只湊到兩個生肖，例如屬虎遇到馬年。助力比三個湊齊弱一點，但還是有人幫、比較順的意思。"},
 "相破":{title:"相破（計畫容易被打斷）",body:"先講白話：「相破」是六對生肖：鼠配雞、牛配龍、虎配豬、兔配馬、蛇配猴、羊配狗。傳統認為遇到相破的年份或人，計畫容易中途被打斷、人際容易有裂痕。跟你有什麼關係？那一年重要計畫預留備案、簽約看清楚就好，不用害怕。"},
+"春牛圖":{title:"春牛圖（農民曆前面的那張圖）",body:"圖上有一頭牛和一個牧童，每年的顏色和打扮都不同。古人用它看這一年的雨水和收成，提醒大家何時開始耕種。有些農民曆會在同一頁附上十二生肖今年的運勢，這裡的一句話重點就是從那裡來的。看到「制」這個字，是「化解」的意思，例如「制病符」就是提醒你顧好身體。"},
 "偏沖":{title:"偏沖（沒有正沖那麼直接）",body:"先講白話：「偏沖」是有些老師較寬的算法，把跟當年生肖隔三個位置的也算進來，影響比正沖輕。各家和書上列的生肖不一定相同。要不要安太歲自己決定，平常穩一點就好。"},
 "平太歲":{title:"平太歲（沒有沖到）",body:"先講白話：「平太歲」是說你的生肖跟那一年沒有明顯的沖、刑、害、破，也沒有特別相合。這一年就是普通，照平常步調過就好。"},
 "本命年":{title:"本命年（遇到自己的生肖年）",body:"先講白話：「本命年」就是遇到跟自己同生肖的那一年，每十二年一次，也叫值太歲。傳統認為起伏比較多，做事穩一點就好。"},
@@ -10727,7 +10751,7 @@ function zodiacHtml(){
     var outlineHtml="";
     if(z.outline){
       outlineHtml='<h3 class="sec">今年重點（白話）</h3><ol class="numlist">'+(PLAIN_2027[sel]||[]).map(function(pt){return '<li>'+linkTerms(pt)+'</li>';}).join("")+'</ol>'+(z.outline.remedy?'<div class="remedy-box"><b>書上化解建議：</b>'+linkTerms(z.outline.remedy)+'<p style="margin:6px 0 0"><b>生活化善事：</b>'+kindnessText(sel)+'</p></div>':'')+
-        explainSection("書上大綱（文言較多）","toggle-detail-book",!!state.detailBookOpen,'<p class="dim" style="margin:6px 0;line-height:1.7">古書用詞比較重，看到嚇人的字不用怕，意思就是「這方面多小心」，看上面的白話重點就好。'+(sel==="牛"||sel==="羊"?"":"上方標題的星和這裡的星不一樣，是因為書上兩處看起來用了不同的排法，我們兩邊都照書保留。")+'</p><ol class="numlist"><li>'+linkTerms(z.outline.stars)+'</li>'+z.outline.points.map(function(pt){return '<li>'+linkTerms(pt)+'</li>';}).join("")+'</ol>');
+        explainSection("書上大綱（文言較多）","toggle-detail-book",!!state.detailBookOpen,'<p class="dim" style="margin:6px 0;line-height:1.7">古書用詞比較重，看到嚇人的字不用怕，意思就是「這方面多小心」，看上面的白話重點就好。'+(sel==="牛"||sel==="羊"?"":"最上面的一句話重點來自春牛圖，這裡來自農民曆內頁，兩邊的星不一樣，看起來是排法不同，所以兩邊都保留。")+'</p><ol class="numlist"><li>'+linkTerms(z.outline.stars)+'</li>'+z.outline.points.map(function(pt){return '<li>'+linkTerms(pt)+'</li>';}).join("")+'</ol>');
     }else if(z.points){
       outlineHtml='<h3 class="sec">今年重點（流年大綱）</h3><ol class="numlist">'+z.points.map(function(pt){return '<li>'+linkTerms(pt)+'</li>';}).join("")+'</ol>'+(z.remedy?'<div class="remedy-box"><b>'+(z.points.length+1)+'. 化解建議：</b>'+linkTerms(z.remedy)+'<p style="margin:6px 0 0"><b>生活化善事：</b>'+kindnessText(sel)+'</p></div>':'');
     }
@@ -10742,6 +10766,7 @@ function zodiacHtml(){
     var zodiacSwitch=zodiacSwitchHtml("換生肖看"+year+"年運勢");
     html+='<section class="card zodiac-detail" id="zodiac-detail" aria-label="屬'+sel+year+'年運勢詳情"><h2 style="margin:0">屬'+sel+'・'+year+' 流年</h2>'+
       yearNav+zodiacSwitch+
+      (year===2027?oneLineHtml(sel)+'<p class="small dim" style="margin:12px 0 0">以下依農民曆整理：</p>':'')+
       '<p style="margin:8px 0 0"><span class="tag li">'+linkTerms(z.yearLevel||z.level||"")+'</span></p>'+
       '<p style="margin:8px 0 0">'+linkTerms(z.yearSummary||z.summary||"")+'</p>'+
       outlineHtml+
@@ -13059,7 +13084,7 @@ render();
 loadAllPhotosFromIDB(function(){if(Object.keys(PHOTO_CACHE).length)render();});
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
-<div id="app-ver-pill" aria-label="版本" style="position:fixed;top:calc(4px + env(safe-area-inset-top,0px));right:8px;z-index:7999;padding:2px 7px;border-radius:999px;background:rgba(255,253,248,.92);border:1px solid rgba(110,95,75,.28);color:#5c5042;font-size:10.5px;font-weight:700;letter-spacing:.3px;pointer-events:none;font-family:ui-monospace,Consolas,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)">v2.1</div>
+<div id="app-ver-pill" aria-label="版本" style="position:fixed;top:calc(4px + env(safe-area-inset-top,0px));right:8px;z-index:7999;padding:2px 7px;border-radius:999px;background:rgba(255,253,248,.92);border:1px solid rgba(110,95,75,.28);color:#5c5042;font-size:10.5px;font-weight:700;letter-spacing:.3px;pointer-events:none;font-family:ui-monospace,Consolas,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)">v2.2</div>
 <style>@media print{#app-ver-pill{display:none!important}}</style>
 </body>
 </html>
