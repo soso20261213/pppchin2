@@ -9650,7 +9650,7 @@ function syncNoteToFav(date,noteText){
 }
 function toggleFav(date){
   var i=state.favs.findIndex(function(f){return f.date===date;});
-  if(i>=0){if(favTitle(state.favs[i])&&!confirm("確定要取消收藏「"+favTitle(state.favs[i])+"」嗎？"))return;suppressFavSync(date);state.favs.splice(i,1);state.notice="已取消收藏 "+date+"，排班小記事保留。";saveFavs();render();}
+  if(i>=0){if(favTitle(state.favs[i])&&!confirm("確定要取消收藏「"+favTitle(state.favs[i])+"」嗎？"))return;suppressFavSync(date);state.favs.splice(i,1);state.notice="已取消收藏 "+date+"。";saveFavs();render();}
   else{state.pendingFav={date:date,edit:false};state.notice="";render();focusFavTitle();}
 }
 function focusFavTitle(){var el=document.getElementById("favTitleInput");if(el){el.focus();}}
@@ -10345,7 +10345,7 @@ function homeFavsHtml(){
     var phc=dayPhotosOf(fav.date).length;
     return '<div class="festrow favline"><button type="button" class="main" data-action="note-detail" data-date="'+fav.date+'" aria-label="看收藏 '+prettyDate(fav.date)+' 詳情"><span class="favstar">★</span> <b class="favtitle">'+(favTitle(fav)?esc(favTitle(fav)):"收藏的日子")+'</b>'+(phc?' <span class="phototag">📷 '+phc+'</span>':'')+' <span class="favdate">'+p[0]+"/"+p[1]+"/"+p[2]+" 週"+WEEK[weekdayOf(fav.date)]+'</span> <span class="cd">'+countdownText(fav.date)+'</span></button>'+'</div>';
   }).join("");
-  return '<section class="card" aria-label="收藏的日子倒數"><h2 style="margin:0 0 4px">收藏的日子</h2>'+noteToggle("toggle-home-fav-note",state.homeFavNoteOpen,"說明",'<p class="small dim" style="margin:8px 0 6px">照日期排序，越近的在越上面。收藏與排班記事相通：主旨自動出現在排班那天，排班寫的記事也會自動同步，不用記第二次。</p>')+rows+'</section>';
+  return '<section class="card" aria-label="收藏的日子倒數"><h2 style="margin:0 0 4px">收藏的日子</h2>'+noteToggle("toggle-home-fav-note",state.homeFavNoteOpen,"說明",'<p class="small dim" style="margin:8px 0 6px">照日期排序，越近的在越上面；點任何一列即可看詳情、照片或編輯主旨。</p>')+rows+'</section>';
 }
 function notesHtml(){
   var editing=state.editingNoteId!=="";
@@ -10357,7 +10357,7 @@ function notesHtml(){
       '<button type="button" class="delbtn" data-action="delete-note" data-value="'+esc(n.id)+'">刪除</button></div></div>';
   }).join(""):'<p class="dim" style="margin:8px 0 0">還沒有記事，在上面寫下來按「新增記事」就會存在這台裝置裡。</p>';
   return '<section class="card" aria-label="記事欄"><h2 style="margin:0 0 4px">記事欄</h2>'+
-    noteToggle("toggle-notes-note",state.notesNoteOpen,"說明",'<p class="dim" style="margin:8px 0 10px">記錄想記的事，存在這台裝置的瀏覽器裡，每台裝置各自的。新增後會出現在排班頁上方的記事提醒，不用按收藏；刪掉記事提醒就跟著消失。</p>')+
+    noteToggle("toggle-notes-note",state.notesNoteOpen,"說明",'<p class="dim" style="margin:8px 0 10px">記錄想記的事，存在這台裝置的瀏覽器裡，每台裝置各自的；若內容有寫日期會自動同步到對應日期的月曆與收藏。</p>')+
     '<textarea id="noteInput" aria-label="記事內容" rows="3" maxlength="1000" placeholder="寫點什麼…">'+esc(state.noteDraft)+'</textarea>'+
     '<div class="notebtns"><button type="button" class="goldbtn" data-action="save-home-note">'+(editing?"儲存修改":"新增記事")+'</button>'+
     voiceBtnHtml("noteInput","🎤 語音輸入")+
@@ -10496,7 +10496,7 @@ function favoritesHtml(){
     return '<section aria-label="收藏的好日子"><p class="empty">還沒有收藏。在「今天」「月曆」或「找好日子」點 ☆ 收藏，存在這台裝置。</p></section>';
   var list=sortedFavs();
   return '<section class="card" aria-label="收藏的好日子"><h2 style="margin:0 0 4px">收藏的好日子（'+list.length+' 筆）</h2>'+
-    noteToggle("toggle-fav-note",state.favNoteOpen,"說明",'<p class="dim" style="margin:8px 0 0">收藏與排班記事相通：主旨自動出現在排班那天，排班寫的記事存檔也會自動同步，不用記第二次。</p>')+
+    noteToggle("toggle-fav-note",state.favNoteOpen,"說明",'<p class="dim" style="margin:8px 0 0">照日期排序，點條目可看詳情與照片，也可直接點右側按鈕展開宜忌、編輯或刪除。</p>')+
     '<div class="dated-list">'+
     list.map(function(fav){
       var info=dayInfo(fav.date),p=parseYmd(fav.date),phc=dayPhotosOf(fav.date).length;
@@ -11637,16 +11637,6 @@ function schedFavManageHtml(date){
 function schedDaySheetHtml(){
   var date=state.schedDay;if(!date)return"";
   var pp=parseYmd(date),hol=holidaysOfDate(date);
-  var rows=state.sched.people.map(function(person,idx){
-    var sh=effectiveShift(person,pp[0],pp[1],pp[2]);
-    var unav=sh.type!=="work"&&isUnavailable(person,date)&&!sh.manual;
-    var c=personColor(person,idx);
-    var status=sh.type==="work"?chipText(person,sh):(unav?"不行":"休");
-    return '<button type="button" class="festrow" data-action="sched-cell" data-value="'+esc(person.id)+'" data-date="'+date+'">'+
-      '<span class="pdot" style="background:'+c.bg+'"></span><b>'+esc(person.name)+'</b>'+
-      '<span class="cd">'+status+'</span></button>';
-  }).join("");
-  var fromCal=(state.tab==="calendar");
   var curPhotos=(state.schedPhotoDraft!==null&&state.schedPhotoDraft!==undefined)?state.schedPhotoDraft:dayPhotosOf(date);
   var hasDayNote=!!(dayNoteCombined(date)||state.favs.some(function(f){return f.date===date;})||curPhotos.length);
   var segs=daySegs(date),ed=dayNoteEditing(),noteBlock;
@@ -11674,12 +11664,10 @@ function schedDaySheetHtml(){
       photoBlock+
       '<div class="btns"><button type="button" class="ghost" data-action="sched-day-cancel">關閉</button></div>';
   }
-  var peopleBlock=rows?('<p class="dim" style="margin:12px 0 8px;font-size:17px">點人員修正這天上班／休假／時間。</p>'+rows):'';
-  return '<div class="favsheet-bg" data-backdrop="sched-day-cancel"><div class="favsheet" role="dialog" aria-modal="true" aria-label="這天記事與班表">'+
+  return '<div class="favsheet-bg" data-backdrop="sched-day-cancel"><div class="favsheet" role="dialog" aria-modal="true" aria-label="這天記事">'+
     '<h2>'+pp[0]+' 年 '+pp[1]+' 月 '+pp[2]+' 日（週'+WEEK[weekdayOf(date)]+'）</h2>'+
-    (hol.length?'<p class="small" style="color:var(--accent);font-weight:700">這天是'+esc(hol.map(function(h){return h.name;}).join("、"))+'，上班要發二倍工資。</p>':'')+
-    (isCompanyOff(date)?'<p class="small" style="color:var(--accent);font-weight:700">這天是工作室休假日，全員休。</p>':'')+
-    (fromCal?(noteBlock+peopleBlock):(peopleBlock+noteBlock))+
+    (hol.length?'<p class="small" style="color:var(--accent);font-weight:700">這天是'+esc(hol.map(function(h){return h.name;}).join("、"))+'。</p>':'')+
+    noteBlock+
     '</div></div>';
 }
 function printSheetHtml(y,m,dim){
@@ -11999,7 +11987,7 @@ function scheduleHtml(){
     }).join("")+'</section>';
   return schedBanner+schedRemindHtml()+monthPick+schedSettingsHtml()+table+stats+printSheetHtml(y,m,dim);
 }
-var TABS=[["today","今天・月曆"],["weather","天氣"],["finder","找好日子"],["zodiac","生肖運勢"],["favorites","收藏"],["schedule","排班"]];
+var TABS=[["today","今天・月曆"],["weather","天氣"],["finder","找好日子"],["zodiac","生肖運勢"],["favorites","收藏"]];
 var WX_COUNTRIES=[{id:"TW",name:"🇹🇼 台灣"},{id:"JP",name:"🇯🇵 日本"},{id:"KR",name:"🇰🇷 韓國"}];
 var WX_PRESETS={
   TW:[
@@ -13712,14 +13700,14 @@ function render(){
   document.getElementById("tabs").innerHTML=TABS.map(function(tb){
     return '<button type="button" data-action="tab" data-value="'+tb[0]+'" aria-pressed="'+(state.tab===tb[0])+'">'+tb[1]+'</button>';
   }).join("");
-  var body=state.tab==="today"?todayHtml():state.tab==="calendar"?calendarHtml():state.tab==="finder"?finderHtml():state.tab==="zodiac"?zodiacHtml():state.tab==="schedule"?scheduleHtml():state.tab==="weather"?weatherTabHtml():favoritesHtml();
+  var body=state.tab==="today"?todayHtml():state.tab==="calendar"?calendarHtml():state.tab==="finder"?finderHtml():state.tab==="zodiac"?zodiacHtml():state.tab==="weather"?weatherTabHtml():favoritesHtml();
   document.getElementById("app").dataset.tab=state.tab;
   document.getElementById("app").innerHTML=
     (saveFailHtml()||(state.notice?'<p class="notice" role="status">'+esc(state.notice)+'</p>':''))+(state.tab==="weather"?"":voiceQuickBarHtml())+body+
-    termSheetHtml()+favSheetHtml()+voiceQuickSheetHtml()+noteDetailSheetHtml()+photoViewerHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
+    termSheetHtml()+favSheetHtml()+voiceQuickSheetHtml()+noteDetailSheetHtml()+photoViewerHtml()+schedDaySheetHtml()+
     '<footer><button type="button" class="notecapsule" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">ⓘ 資料來源</button>'+
     (state.sourceOpen?noteSheetHtml("toggle-source","資料來源",'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱，2025、2026、2028、2029、2030 年依公開資料與地支關係整理）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>'):"")+
-    '<span class="ver">standalone141</span></footer>';
+    '<span class="ver">standalone142</span></footer>';
 }
 /* 不是使用者按的重畫（切出去、換日、天氣更新）：畫面上打到一半的字原樣放回去 */
 function renderKeep(){
@@ -13815,7 +13803,7 @@ document.addEventListener("click",function(e){
   }
   if(a==="note-detail-edit-day"){
     state.noteDetail=null;
-    var op2=parseYmd(date);state.schedView={y:op2[0],m:op2[1]};state.tab="schedule";state.schedDay=date;state.schedNoteDraft=null;state.schedPhotoDraft=null;state.notice="";render();scrollPageTop();return;
+    state.schedDay=date;state.schedNoteDraft=null;state.schedPhotoDraft=null;state.notice="";render();return;
   }
   if(a==="note-detail-delete-note"){
     var delN=null;state.notes.forEach(function(n){if(n&&n.id===val)delN=n;});
@@ -13900,14 +13888,14 @@ document.addEventListener("click",function(e){
     if(qdate&&/^\d{4}-\d{2}-\d{2}$/.test(qdate)){
       saveSpokenNote({date:qdate,end:qend,due:qdue,text:qtxt},qphotos);
       state.voiceQuick=null;
-      state.notice="快速記事已存入 "+prettyDate(qdate)+(qend?"，到期日 "+prettyDate(qend)+" 也會顯示":"")+"（排班與收藏已同步）！";
+      state.notice="快速記事已存入 "+prettyDate(qdate)+(qend?"，到期日 "+prettyDate(qend)+" 也會顯示":"")+"！";
       render();
     }else{
       var nowV=new Date();
       state.notes.unshift({id:String(Date.now()),text:qtxt||"📷 照片記事",created:nowV.getFullYear()+"/"+(nowV.getMonth()+1)+"/"+nowV.getDate(),photos:qphotos});
       saveNotes();
       state.voiceQuick=null;
-      state.notice="快速記事已存入「記事欄」，排班頁上方提醒也看得到！";
+      state.notice="快速記事已存入「記事欄」！";
       render();
     }
     return;
@@ -13929,8 +13917,8 @@ document.addEventListener("click",function(e){
     var tin=document.getElementById("favTitleInput");
     var title=tin?tin.value.trim():"";
     var found=null;state.favs.forEach(function(f){if(f.date===date)found=f;});
-    if(found){setFavTitle(found,title);state.notice=title?("主旨已儲存："+title+"，排班記事同步更新"):"主旨已清空，排班記事顯示「收藏的日子」";}
-    else{var nf={date:date};setFavTitle(nf,title);state.favs.push(nf);state.favs.sort(function(x,y){return x.date<y.date?-1:1;});state.notice=title?("已收藏 "+date+"："+title+"，排班那邊也看得到"):("已收藏 "+date+"，排班那邊也看得到");}
+    if(found){setFavTitle(found,title);state.notice=title?("主旨已儲存："+title):"主旨已清空";}
+    else{var nf={date:date};setFavTitle(nf,title);state.favs.push(nf);state.favs.sort(function(x,y){return x.date<y.date?-1:1;});state.notice=title?("已收藏 "+date+"："+title):("已收藏 "+date);}
     clearFavSuppress(date);
     state.pendingFav=null;saveFavs();render();
   }
@@ -13939,12 +13927,12 @@ document.addEventListener("click",function(e){
     if(!confirm("確定要刪除 "+prettyDate(date)+" 的收藏"+(rf&&favTitle(rf)?"「"+favTitle(rf)+"」":"")+"嗎？"))return;
     suppressFavSync(date);
     state.favs=state.favs.filter(function(f){return f.date!==date;});
-    state.notice="已刪除收藏，排班小記事保留。";saveFavs();render();
+    state.notice="已刪除收藏。";saveFavs();render();
   }
   else if(a==="save-note"){
     var input=document.querySelector('input[data-note="'+date+'"]');
     state.favs.forEach(function(f){if(f.date===date)setFavTitle(f,input?input.value.trim():"");});
-    state.notice="主旨已儲存，排班記事同步更新";saveFavs();render();
+    state.notice="主旨已儲存";saveFavs();render();
   }
   else if(a==="save-home-note"){
     if(photoBusyCount>0){setVoiceStatus("noteInput","⏳ 照片還在處理中，請等縮圖出現後再按儲存。",false);return;}
@@ -13959,18 +13947,18 @@ document.addEventListener("click",function(e){
       if(detH){
         saveSpokenNote(detH,nphotos);
         state.noteDraft="";state.notePhotos=[];
-        state.notice="✅ 已自動辨識日期，存到 "+prettyDate(detH.date)+(detH.end?"，到期日 "+prettyDate(detH.end)+" 也會顯示":detH.due?"（到期日）":"")+"（排班、月曆與記事清單都看得到）！";
+        state.notice="✅ 已自動辨識日期，存到 "+prettyDate(detH.date)+(detH.end?"，到期日 "+prettyDate(detH.end)+" 也會顯示":detH.due?"（到期日）":"")+"（月曆與收藏清單都看得到）！";
         render();
         return;
       }
     }
     if(state.editingNoteId){
       state.notes.forEach(function(n){if(n.id===state.editingNoteId){n.text=saveText;n.photos=nphotos;}});
-      state.notice="記事已更新，排班頁上方的記事提醒看得到。";
+      state.notice="記事已更新。";
     }else{
       var now=new Date();
       state.notes.unshift({id:String(Date.now()),text:saveText,created:now.getFullYear()+"/"+(now.getMonth()+1)+"/"+now.getDate(),photos:nphotos});
-      state.notice="記事已新增，排班頁上方的記事提醒看得到，不用按收藏。";
+      state.notice="記事已新增。";
     }
     state.noteDraft="";state.notePhotos=[];state.editingNoteId="";saveNotes();render();
   }
@@ -14276,7 +14264,7 @@ document.addEventListener("click",function(e){
     if(at>=0)dsegs[at]=ntxt;else dsegs.push(ntxt);
     commitDaySegs(date,dsegs);
     state.schedNoteDraft=null;state.schedNoteEdit=null;
-    state.notice="記事已儲存，排班、月曆與記事清單都已同步！";
+    state.notice="記事已儲存，月曆與收藏清單都已同步！";
     render();
   }
   else if(a==="sched-note-add"||a==="sched-note-edit"){
