@@ -215,6 +215,17 @@ label.inline{display:inline-flex;align-items:center;gap:6px}
 .tag.makeup{border:1px solid var(--accent);background:var(--ji-bg);color:var(--accent);font-weight:700}
 .result .favbtn{padding:6px 12px}
 .favrow{background:var(--surface);border:1px solid var(--border);border-left:6px solid var(--gold);border-radius:12px;padding:12px}
+.dated-list{display:flex;flex-direction:column}
+.dated-item{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(128,128,128,.16)}
+.dated-item:last-child{border-bottom:0;padding-bottom:2px}
+.dated-main{flex:1;min-width:0;text-align:left;background:none;border:0;padding:2px 0;font:inherit;color:inherit;cursor:pointer}
+.dated-title{display:block;font-size:16px;font-weight:700;color:var(--text);line-height:1.35;overflow-wrap:anywhere}
+.dated-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px;font-size:13px;color:var(--dim);font-weight:600}
+.dated-meta .cd{color:var(--accent);font-weight:700}
+.dated-btns{display:flex;gap:4px;flex-shrink:0}
+.dated-btns button{min-height:30px;padding:3px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:700}
+.dated-btns button.del{color:var(--accent);border-color:var(--accent)}
+.dated-item .favyiji{flex-basis:100%;margin-top:4px;font-size:14px}
 .favstar{color:var(--gold);font-weight:700}
 .favtitle{color:var(--accent);font-weight:700}
 .favdate{color:var(--sch-winter);font-weight:700;white-space:nowrap}
@@ -9824,8 +9835,45 @@ function stopVoiceInput(){
 }
 function toggleVoiceInput(targetId,btn){
   if(voiceRec&&voiceTargetId===targetId){
-    stopVoiceInput();
-    setVoiceStatus(targetId,"已停止語音收音，確認文字無誤即可按儲存。",false);
+    var stoppingRec=voiceRec;
+    if(voiceSilenceTimer){clearTimeout(voiceSilenceTimer);voiceSilenceTimer=null;}
+    voiceRec=null;
+    if(voiceBtnEl){
+      voiceBtnEl.classList.remove("listening");
+      voiceBtnEl.textContent=voiceBtnEl.getAttribute("data-label")||"🎤 語音輸入";
+      voiceBtnEl=null;
+    }
+    voiceTargetId="";
+    var curEl=document.getElementById(targetId);
+    var curVal=curEl?(curEl.value||"").trim():"";
+    var isNoteAutoTarget=(targetId==="voiceQuickInput"||(targetId==="noteInput"&&!state.editingNoteId));
+    if(isNoteAutoTarget&&curVal){
+      syncVoiceDraft(targetId,curEl.value);
+      var detStop=parseNoteDates(curVal);
+      if(detStop&&targetId==="voiceQuickInput"&&(!state.voiceQuick||!state.voiceQuick.manualDate)){
+        var qdStop=document.getElementById("voiceQuickDate");
+        if(qdStop)qdStop.value=detStop.date;
+        if(state.voiceQuick)state.voiceQuick.date=detStop.date;
+        var qeStop=document.getElementById("voiceQuickEnd");if(!(state.voiceQuick&&state.voiceQuick.manualEnd)){if(qeStop)qeStop.value=detStop.end;if(state.voiceQuick)state.voiceQuick.end=detStop.end;}
+        setVoiceStatus(targetId,"✅ 已自動辨識 "+prettyDate(detStop.date)+(detStop.end?" 到 "+prettyDate(detStop.end):detStop.due?"（到期日）":"")+"，確認沒問題按「儲存記事」即可！",false);
+      }else if(detStop&&targetId==="noteInput"){
+        setVoiceStatus(targetId,"✅ 已自動辨識 "+prettyDate(detStop.date)+(detStop.end?" 到 "+prettyDate(detStop.end):detStop.due?"（到期日）":"")+"，按「新增記事」會直接存到這一天！",false);
+      }else{
+        setVoiceStatus(targetId,"已停止語音收音，確認文字無誤即可按儲存。",false);
+      }
+    }else{
+      setVoiceStatus(targetId,"已停止語音收音，確認文字無誤即可按儲存。",false);
+    }
+    try{
+      if(isNoteAutoTarget){
+        stoppingRec._manualStopped=true;
+        stoppingRec._parsedText=curVal;
+        stoppingRec.stop();
+      }else{
+        stoppingRec.onresult=null;stoppingRec.onerror=null;stoppingRec.onend=null;
+        stoppingRec.stop();
+      }
+    }catch(e){}
     return;
   }
   stopVoiceInput();
@@ -9858,7 +9906,8 @@ function toggleVoiceInput(targetId,btn){
     setVoiceStatus(targetId,"🔴 正在聽你說話（停頓約 6 秒自動結束，或再按一次停止）…",false);
     armSilenceTimer();
     rec.onresult=function(ev){
-      armSilenceTimer();
+      if(voiceRec!==rec&&!rec._manualStopped)return;
+      if(voiceRec===rec)armSilenceTimer();
       var fin="",inter="";
       for(var i=0;i<ev.results.length;i++){
         var t=(ev.results[i][0]&&ev.results[i][0].transcript)||"";
@@ -9874,6 +9923,7 @@ function toggleVoiceInput(targetId,btn){
       }
     };
     rec.onerror=function(ev){
+      if(rec._manualStopped)return;
       var code=ev&&ev.error?ev.error:"";
       if(code==="aborted")return;
       var msg="語音辨識發生錯誤，請再試一次。";
@@ -9891,11 +9941,14 @@ function toggleVoiceInput(targetId,btn){
         btn.textContent=btn.getAttribute("data-label")||"🎤 語音輸入";
         voiceBtnEl=null;
       }
+      if(voiceRec&&voiceRec!==rec)return;
       var spoke=(finalChunk||lastSpoken||"").trim();if(spoke&&!noteIsBirthday(spoke))spoke=spokenYears(spoke);
       var cur=document.getElementById(targetId);
       if(cur){
         if(spoke){
-          cur.value=prefix+spoke;
+          var nextVal=prefix+spoke;
+          if(rec._manualStopped&&nextVal.trim()===(rec._parsedText||""))return;
+          cur.value=nextVal;
           syncVoiceDraft(targetId,cur.value);
           var det=(targetId==="voiceQuickInput"||(targetId==="noteInput"&&!state.editingNoteId))?parseNoteDates(cur.value):null;
           if(det&&targetId==="voiceQuickInput"&&(!state.voiceQuick||!state.voiceQuick.manualDate)){
@@ -10179,6 +10232,9 @@ function voiceQuickSheetHtml(){
     '<h2>🎤 語音記事</h2>'+
     '<p class="dim" style="margin:0 0 8px;font-size:16px">說完會自動辨識日期（明天、後天、下週幾、幾月幾號），也可附加拍照或相簿照片。</p>'+
     '<textarea id="voiceQuickInput" rows="3" maxlength="1000" placeholder="按下方「🎤 語音輸入」開始講話，也可以手動修改…">'+esc(vq.text||"")+'</textarea>'+
+    '<div class="notebtns" style="margin-top:6px">'+
+    '<button type="button" id="voiceQuickMicBtn" class="voicebtn" data-action="voice-input" data-target="voiceQuickInput" data-label="🎤 語音輸入">🎤 語音輸入</button>'+
+    '</div>'+
     voiceStatusHtml("voiceQuickInput")+
     '<label style="margin-top:12px">📎 附件照片（拍照上傳或選相簿，電腦可 Ctrl+V 貼圖）</label>'+
     '<div class="notebtns" style="margin-top:6px">'+photoPickerBtnsHtml("quick")+'</div>'+
@@ -10193,7 +10249,6 @@ function voiceQuickSheetHtml(){
     '<button type="button" data-action="voice-quick-date" data-date="'+tmr+'">明天</button>'+
     '</div>'+
     '<div class="btns">'+
-    '<button type="button" id="voiceQuickMicBtn" class="voicebtn" data-action="voice-input" data-target="voiceQuickInput" data-label="🎤 語音輸入">🎤 語音輸入</button>'+
     '<button type="button" class="primary" data-action="voice-quick-save">儲存記事</button>'+
     '<button type="button" class="ghost" data-action="voice-quick-cancel">取消</button>'+
     '</div></div></div>';
@@ -10439,25 +10494,27 @@ function finderHtml(){
 function favoritesHtml(){
   if(!state.favs.length)
     return '<section aria-label="收藏的好日子"><p class="empty">還沒有收藏。在「今天」「月曆」或「找好日子」點 ☆ 收藏，存在這台裝置。</p></section>';
-  return '<section aria-label="收藏的好日子" style="display:flex;flex-direction:column;gap:8px">'+
+  var list=sortedFavs();
+  return '<section class="card" aria-label="收藏的好日子"><h2 style="margin:0 0 4px">收藏的好日子（'+list.length+' 筆）</h2>'+
     noteToggle("toggle-fav-note",state.favNoteOpen,"說明",'<p class="dim" style="margin:8px 0 0">收藏與排班記事相通：主旨自動出現在排班那天，排班寫的記事存檔也會自動同步，不用記第二次。</p>')+
-    sortedFavs().map(function(fav){
-      var info=dayInfo(fav.date);
+    '<div class="dated-list">'+
+    list.map(function(fav){
+      var info=dayInfo(fav.date),p=parseYmd(fav.date),phc=dayPhotosOf(fav.date).length;
       var yijiOpen=!!state.favYiJiOpen[fav.date];
-      return '<div class="favrow"><button type="button" class="main" data-action="pick" data-date="'+fav.date+'" aria-label="看 '+prettyDate(fav.date)+' 詳情">'+
-        '<b><span class="favstar">★</span> <span class="favtitle">'+(favTitle(fav)?esc(favTitle(fav)):prettyDate(fav.date))+'</span></b>'+
-        '<span class="cdline"><span class="favdate">'+prettyDate(fav.date).split("（")[0]+"（週"+WEEK[weekdayOf(fav.date)]+"）</span>・"+countdownText(fav.date)+'</span>'+
-        '<span class="dim" style="display:block">'+esc(info.lunarText)+"・沖"+esc(info.chongZodiac)+"煞"+esc(info.sha)+'</span></button>'+
-        '<button type="button" class="festtoggle" style="margin:8px 0 0" data-action="toggle-fav-yiji" data-date="'+fav.date+'" aria-expanded="'+yijiOpen+'" aria-label="'+(yijiOpen?"收合":"展開")+prettyDate(fav.date)+'宜忌">'+(yijiOpen?"收合宜忌 ▴":"宜忌 ▾")+'</button>'+
+      var dtLabel=p[0]+"/"+p[1]+"/"+p[2]+"（週"+WEEK[weekdayOf(fav.date)]+"）";
+      return '<div class="dated-item">'+
+        '<button type="button" class="dated-main" data-action="note-detail" data-date="'+fav.date+'" aria-label="看 '+prettyDate(fav.date)+' 詳情">'+
+        '<span class="dated-title"><span class="favstar">★</span> '+esc(favTitle(fav)||"收藏的日子")+(phc?' <span class="phototag">📷 '+phc+'</span>':'')+'</span>'+
+        '<span class="dated-meta"><span>'+dtLabel+'</span><span class="cd">'+countdownText(fav.date)+'</span><span>'+esc(info.lunarText)+'・沖'+esc(info.chongZodiac)+'</span></span>'+
+        '</button>'+
+        '<div class="dated-btns">'+
+        '<button type="button" data-action="toggle-fav-yiji" data-date="'+fav.date+'" aria-expanded="'+yijiOpen+'">'+(yijiOpen?"收 ▴":"宜忌")+'</button>'+
+        '<button type="button" data-action="edit-fav-title" data-date="'+fav.date+'">編</button>'+
+        '<button type="button" class="del" data-action="remove-fav" data-date="'+fav.date+'" aria-label="刪除收藏 '+fav.date+'">刪</button>'+
+        '</div>'+
         (yijiOpen?'<div class="favyiji"><span style="display:block"><span class="yilabel">宜：</span>'+esc(info.yi.join("、")||"無")+'</span><span style="display:block"><span class="jilabel">忌：</span>'+esc(info.ji.join("、")||"無")+'</span></div>':"")+
-        photoThumbsHtml(dayPhotosOf(fav.date),"")+
-        '<label style="display:block;margin-top:10px;font-weight:700;font-size:17px">主旨</label><div class="noterow" style="margin-top:4px"><input type="text" id="favNote-'+fav.date+'" aria-label="'+fav.date+' 的主旨" data-note="'+fav.date+'" maxlength="100" value="'+esc(favTitle(fav))+'" placeholder="主旨（例：家人聚餐）" style="font-size:18px;padding:10px">'+
-        voiceBtnHtml("favNote-"+fav.date,"🎤 語音")+
-        '<button type="button" class="savebtn" data-action="save-note" data-date="'+fav.date+'">存主旨</button>'+
-        '<button type="button" class="delbtn" data-action="remove-fav" data-date="'+fav.date+'" aria-label="刪除收藏 '+fav.date+'">刪除</button></div>'+
-        voiceStatusHtml("favNote-"+fav.date)+
         '</div>';
-    }).join("")+'</section>';
+    }).join("")+'</div></section>';
 }
 /* 解釋區塊統一做成標題按鈕收合：預設只顯示標題一行，想知道再按開 */
 function explainSection(title,action,open,body){
@@ -13662,7 +13719,7 @@ function render(){
     termSheetHtml()+favSheetHtml()+voiceQuickSheetHtml()+noteDetailSheetHtml()+photoViewerHtml()+schedSheetHtml()+unavailSheetHtml()+onlyWorkSheetHtml()+schedDaySheetHtml()+companyOffSheetHtml()+timePickHtml()+exportPreviewHtml()+
     '<footer><button type="button" class="notecapsule" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">ⓘ 資料來源</button>'+
     (state.sourceOpen?noteSheetHtml("toggle-source","資料來源",'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱，2025、2026、2028、2029、2030 年依公開資料與地支關係整理）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>'):"")+
-    '<span class="ver">standalone66</span></footer>';
+    '<span class="ver">standalone141</span></footer>';
 }
 /* 不是使用者按的重畫（切出去、換日、天氣更新）：畫面上打到一半的字原樣放回去 */
 function renderKeep(){
