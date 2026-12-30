@@ -11209,15 +11209,21 @@ function festivalsHtml(){
    展開看全部同樣按日期、一列一件事往下延展，收合回最近二天；點卡片跳今天頁看那天詳情；
    班表格子照舊在該日顯示該日記事；沒有近期記事整區隱藏 */
 function schedRemindList(){
-  var list=upcomingFestivals().slice();
-  list.forEach(function(f){if(f.kind==="fav")f.photoCount=dayPhotosOf(f.date).length;});
-  Object.keys((state.sched&&state.sched.dayNotes)||{}).forEach(function(date){
-    if(diffDays(TODAY,date)<0)return;
-    var favSegs=noteSegs(favNoteOf(date));
-    var extra=noteSegs(dayNoteOf(date)).filter(function(x){
-      return x!=="收藏的日子"&&favSegs.indexOf(x)<0;
-    });
-    if(extra.length)list.push({date:date,name:extra.join("；"),kind:"note",tag:"記事",photoCount:dayPhotosOf(date).length});
+  var list=upcomingFestivals().filter(function(f){return f.kind!=="fav";});
+  var daySet={};
+  (state.favs||[]).forEach(function(f){if(f&&f.date&&diffDays(TODAY,f.date)>=0)daySet[f.date]=1;});
+  Object.keys((state.sched&&state.sched.dayNotes)||{}).forEach(function(d){if(diffDays(TODAY,d)>=0)daySet[d]=1;});
+  Object.keys(daySet).forEach(function(date){
+    var pc=dayPhotosOf(date).length,cards=dayCards(date);
+    if(cards.length){
+      cards.forEach(function(card){
+        var head=String(card||"").split("\n")[0].trim();
+        if(!head||head==="---")return;
+        list.push({date:date,name:head,kind:"note",tag:"記事",photoCount:pc});
+      });
+    }else if((state.favs||[]).some(function(f){return f&&f.date===date;})){
+      list.push({date:date,name:"收藏的日子",kind:"fav",tag:"記事",photoCount:pc});
+    }
   });
   Object.keys((state.sched&&state.sched.dayPhotos)||{}).forEach(function(date){
     if(diffDays(TODAY,date)<0)return;
@@ -11225,17 +11231,11 @@ function schedRemindList(){
     if(pc&&!favNoteOf(date)&&!dayNoteOf(date))list.push({date:date,name:"📷 照片記事",kind:"note",tag:"記事",photoCount:pc});
   });
   (state.notes||[]).forEach(function(n){
-    var npc=Array.isArray(n&&n.photos)?n.photos.length:0;
-    noteSegs(n&&n.text).forEach(function(seg){
-      list.push({date:TODAY,name:seg,kind:"note",tag:"記事",noteId:n.id,photoCount:npc});
-    });
+    if(!n||!n.text)return;
+    var npc=Array.isArray(n.photos)?n.photos.length:0;
+    var head=String(n.text).split("\n")[0].trim();
+    if(head)list.push({date:TODAY,name:head,kind:"note",tag:"記事",noteId:n.id,photoCount:npc});
   });
-  list=list.reduce(function(o,f){ /* 同一天的記事分開列 */
-    var its=(f.kind==="fav"||f.kind==="note")?noteSegs(f.name):[];
-    if(its.length<2)o.push(f);
-    else its.forEach(function(x){var c={};Object.keys(f).forEach(function(k){c[k]=f[k];});c.name=x;o.push(c);});
-    return o;
-  },[]);
   list.sort(function(a,b){
     if(a.date!==b.date)return a.date<b.date?-1:1;
     return a.name<b.name?-1:a.name>b.name?1:0;
@@ -12168,7 +12168,7 @@ function render(){
     termSheetHtml()+favSheetHtml()+voiceQuickSheetHtml()+voiceSearchSheetHtml()+noteDetailSheetHtml()+photoViewerHtml()+schedDaySheetHtml()+
     '<footer><button type="button" class="notecapsule" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">ⓘ 資料來源</button>'+
     (state.sourceOpen?noteSheetHtml("toggle-source","資料來源",'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱，2025、2026、2028、2029、2030 年依公開資料與地支關係整理）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>'):"")+
-    '<span class="ver">standalone164</span></footer>';
+    '<span class="ver">standalone165</span></footer>';
 }
 /* 不是使用者按的重畫（切出去、換日、天氣更新）：畫面上打到一半的字原樣放回去 */
 function renderKeep(){
@@ -13001,7 +13001,7 @@ handleQuickLaunch();
 loadAllPhotosFromIDB(function(){if(Object.keys(PHOTO_CACHE).length)render();});
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
-<div id="app-ver-pill" aria-label="版本" style="position:fixed;top:calc(4px + env(safe-area-inset-top,0px));right:8px;z-index:7999;padding:2px 7px;border-radius:999px;background:rgba(255,253,248,.92);border:1px solid rgba(110,95,75,.28);color:#5c5042;font-size:10.5px;font-weight:700;letter-spacing:.3px;pointer-events:none;font-family:ui-monospace,Consolas,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)">v4.14</div>
+<div id="app-ver-pill" aria-label="版本" style="position:fixed;top:calc(4px + env(safe-area-inset-top,0px));right:8px;z-index:7999;padding:2px 7px;border-radius:999px;background:rgba(255,253,248,.92);border:1px solid rgba(110,95,75,.28);color:#5c5042;font-size:10.5px;font-weight:700;letter-spacing:.3px;pointer-events:none;font-family:ui-monospace,Consolas,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)">v4.15</div>
 <style>@media print{#app-ver-pill{display:none!important}}</style>
 <script>
 (function(){
