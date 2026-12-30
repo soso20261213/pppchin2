@@ -10463,15 +10463,11 @@ function runVoiceSearch(raw){
 }
 function voiceSearchResultsHtml(vs){
   var res=runVoiceSearch(vs.q);
-  var tags=[];
-  if(res.parsed.dateFilter)tags.push('<span class="vs-tag">📅 '+esc(res.parsed.dateFilter.label)+'</span>');
-  res.parsed.terms.forEach(function(t){tags.push('<span class="vs-tag">🔎 '+esc(t)+'</span>');});
-  if(!res.hasCond)return '<p class="dim" style="margin:12px 0 4px;font-size:15px">按「🎤 語音查詢」說出關鍵字或日期，例如：「<b>媽媽生日</b>」、「<b>這個月</b>」、「<b>找一下牙醫</b>」。</p>';
-  var html=(tags.length?'<div class="vs-tags">'+tags.join("")+'</div>':"");
-  if(!res.notes.length)return html+'<p class="dim" style="margin:12px 0 4px;font-size:16px">找不到符合「<b>'+esc(vs.q)+'</b>」的記事，試著換個簡短關鍵字看看。</p>';
-  html+='<div class="vs-sec-h"><span>📝 記事結果（'+res.notes.length+' 筆）</span></div><div class="vs-list">'+res.notes.slice(0,50).map(function(n){
+  if(!res.hasCond)return "";
+  if(!res.notes.length)return '<p class="dim" style="margin:10px 0 4px;font-size:16px">找不到符合「<b>'+esc(vs.q)+'</b>」的記事。</p>';
+  var html='<div class="vs-sec-h"><span>記事 '+res.notes.length+' 筆</span></div><div class="vs-list">'+res.notes.slice(0,50).map(function(n){
     var isDay=n.kind==="day";
-    return '<div class="vs-item"><div class="vs-item-top"><span class="vs-item-meta">'+(isDay?'📅 '+prettyDate(n.date):'📝 記事欄'+(n.date?'・'+esc(n.date):''))+'</span></div>'+
+    return '<div class="vs-item"><div class="vs-item-top"><span class="vs-item-meta">'+(isDay?'📅 '+prettyDate(n.date):'📝 記事'+(n.date?'・'+esc(n.date):''))+'</span></div>'+
       '<div class="vs-item-txt">'+vsHighlight(n.text,res.parsed.terms).replace(/\n/g,"<br>")+'</div>'+
       '<div class="vs-item-btns">'+(isDay?'<button type="button" data-action="vs-open-note" data-date="'+esc(n.date)+'">👁 查看／編輯</button><button type="button" data-action="vs-jump-date" data-date="'+esc(n.date)+'">📅 跳到這天</button>':'<button type="button" data-action="vs-open-note" data-value="'+esc(n.id)+'">👁 查看／編輯</button>')+'</div></div>';
   }).join("")+(res.notes.length>50?'<p class="small dim" style="margin:4px 0 0">僅顯示最新 50 筆，共 '+res.notes.length+' 筆。</p>':'')+'</div>';
@@ -10485,21 +10481,15 @@ function updateVoiceSearchResultsDom(){
 function setVoiceSearchDoneStatus(q){
   if(!state.voiceSearch)return;
   var res=runVoiceSearch(q);
-  if(res.notes.length)setVoiceStatus("voiceSearchInput","✅ 查詢完成：找到 "+res.notes.length+" 筆記事。",false);
-  else setVoiceStatus("voiceSearchInput","找不到符合「"+String(q||"").trim()+"」的記事，可換個關鍵字再試試。",true);
+  if(res.notes.length)setVoiceStatus("voiceSearchInput","記事 "+res.notes.length+" 筆",false);
+  else setVoiceStatus("voiceSearchInput","找不到符合「"+String(q||"").trim()+"」的記事。",true);
 }
 function voiceSearchSheetHtml(){
   if(!state.voiceSearch)return "";
   var vs=state.voiceSearch;
-  return '<div class="favsheet-bg" role="dialog" aria-modal="true" aria-label="語音查詢記事" data-backdrop="voice-search-close"><div class="favsheet" id="voiceSearchSheet">'+
-    '<h2>🔎 語音查詢記事</h2>'+
-    '<p class="dim" style="margin:0 0 8px;font-size:15px">用講的就能找出你的記事與行程，例如：「這個月」、「明天」、「找一下生日」。</p>'+
-    '<div class="vq-chips" style="margin:0 0 8px">'+
-    '<button type="button" data-action="vs-tpl" data-tpl="這個月">🗓 這個月</button>'+
-    '<button type="button" data-action="vs-tpl" data-tpl="今天">☀️ 今天</button>'+
-    '<button type="button" data-action="vs-tpl" data-tpl="生日">🎂 生日</button>'+
-    '</div>'+
-    '<input type="search" id="voiceSearchInput" maxlength="200" placeholder="按下方「🎤 語音查詢」說話，或直接打字搜尋…" value="'+esc(vs.q||"")+'" autocomplete="off">'+
+  return '<div class="favsheet-bg" role="dialog" aria-modal="true" aria-label="語音查詢" data-backdrop="voice-search-close"><div class="favsheet" id="voiceSearchSheet">'+
+    '<h2>🔎 語音查詢</h2>'+
+    '<input type="search" id="voiceSearchInput" maxlength="200" placeholder="語音或打字查詢…" value="'+esc(vs.q||"")+'" autocomplete="off">'+
     '<div class="notebtns" style="margin-top:6px">'+
     '<button type="button" id="voiceSearchMicBtn" class="voicebtn" data-action="voice-input" data-target="voiceSearchInput" data-label="🎤 語音查詢">🎤 語音查詢</button>'+
     '<button type="button" class="ghost" data-action="vs-clear">清除</button>'+
@@ -14033,7 +14023,7 @@ function render(){
     termSheetHtml()+favSheetHtml()+voiceQuickSheetHtml()+voiceSearchSheetHtml()+noteDetailSheetHtml()+photoViewerHtml()+schedDaySheetHtml()+
     '<footer><button type="button" class="notecapsule" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">ⓘ 資料來源</button>'+
     (state.sourceOpen?noteSheetHtml("toggle-source","資料來源",'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱，2025、2026、2028、2029、2030 年依公開資料與地支關係整理）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>'):"")+
-    '<span class="ver">standalone152</span></footer>';
+    '<span class="ver">standalone153</span></footer>';
 }
 /* 不是使用者按的重畫（切出去、換日、天氣更新）：畫面上打到一半的字原樣放回去 */
 function renderKeep(){
@@ -14819,7 +14809,7 @@ render();
 loadAllPhotosFromIDB(function(){if(Object.keys(PHOTO_CACHE).length)render();});
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
-<div id="app-ver-pill" aria-label="版本" style="position:fixed;top:calc(4px + env(safe-area-inset-top,0px));right:8px;z-index:7999;padding:2px 7px;border-radius:999px;background:rgba(255,253,248,.92);border:1px solid rgba(110,95,75,.28);color:#5c5042;font-size:10.5px;font-weight:700;letter-spacing:.3px;pointer-events:none;font-family:ui-monospace,Consolas,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)">v4.2</div>
+<div id="app-ver-pill" aria-label="版本" style="position:fixed;top:calc(4px + env(safe-area-inset-top,0px));right:8px;z-index:7999;padding:2px 7px;border-radius:999px;background:rgba(255,253,248,.92);border:1px solid rgba(110,95,75,.28);color:#5c5042;font-size:10.5px;font-weight:700;letter-spacing:.3px;pointer-events:none;font-family:ui-monospace,Consolas,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)">v4.3</div>
 <style>@media print{#app-ver-pill{display:none!important}}</style>
 <script>
 (function(){
