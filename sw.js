@@ -1,6 +1,6 @@
-// 同網域的 App 共用快取空間：只清自己前綴的舊快取，不動其他 App（standalone153 / v4.3，語音查詢畫面極簡化）
+// 同網域的 App 共用快取空間：只清自己前綴的舊快取，不動其他 App（standalone154 / v4.4，語音查詢循環項目最多列 2 筆）
 const PREFIX="rou-wan-ze-ri-";
-const CACHE="rou-wan-ze-ri-standalone153";
+const CACHE="rou-wan-ze-ri-standalone154";
 const ASSETS=["./","./index.html","./manifest.webmanifest?v=new4","./icons/icon-192-v4.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(ASSETS.map(a=>c.add(a)))).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
