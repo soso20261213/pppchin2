@@ -10524,12 +10524,11 @@ function voiceQuickSheetHtml(){
     '<label style="margin-top:12px">📎 附件照片（拍照上傳或選相簿，電腦可 Ctrl+V 貼圖）</label>'+
     '<div class="notebtns" style="margin-top:6px">'+photoPickerBtnsHtml("quick")+'</div>'+
     photoBusyHintHtml("quick")+photoThumbsHtml(vq.photos,"quick")+
-    '<label for="voiceQuickDate">存到哪一天？（不選＝存進記事欄）</label>'+
-    '<input type="date" id="voiceQuickDate" value="'+esc(vq.date||"")+'">'+
+    '<label for="voiceQuickDate">存到哪一天？（未指定一律存今天）</label>'+
+    '<input type="date" id="voiceQuickDate" value="'+esc(vq.date||TODAY)+'">'+
     '<label for="voiceQuickEnd">到期日（沒有就留空；有填，兩天都會顯示這則）</label>'+
     '<input type="date" id="voiceQuickEnd" value="'+esc(vq.end||"")+'">'+
     '<div class="vq-chips">'+
-    '<button type="button" data-action="voice-quick-date" data-date="">不指定（記事欄）</button>'+
     '<button type="button" data-action="voice-quick-date" data-date="'+TODAY+'">今天</button>'+
     '<button type="button" data-action="voice-quick-date" data-date="'+tmr+'">明天</button>'+
     '</div>'+
@@ -14034,7 +14033,7 @@ function render(){
     termSheetHtml()+favSheetHtml()+voiceQuickSheetHtml()+voiceSearchSheetHtml()+noteDetailSheetHtml()+photoViewerHtml()+schedDaySheetHtml()+
     '<footer><button type="button" class="notecapsule" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">ⓘ 資料來源</button>'+
     (state.sourceOpen?noteSheetHtml("toggle-source","資料來源",'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱，2025、2026、2028、2029、2030 年依公開資料與地支關係整理）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>'):"")+
-    '<span class="ver">standalone151</span></footer>';
+    '<span class="ver">standalone152</span></footer>';
 }
 /* 不是使用者按的重畫（切出去、換日、天氣更新）：畫面上打到一半的字原樣放回去 */
 function renderKeep(){
@@ -14223,7 +14222,7 @@ document.addEventListener("click",function(e){
     render();scrollPageTop();return;
   }
   if(a==="voice-quick-open"){
-    state.voiceQuick={text:"",date:"",photos:[]};
+    state.voiceQuick={text:"",date:TODAY,photos:[],manualDate:false};
     state.notice="";
     render();
     var mbtn=document.getElementById("voiceQuickMicBtn");
@@ -14232,8 +14231,8 @@ document.addEventListener("click",function(e){
   }
   if(a==="voice-quick-date"){
     var qd=document.getElementById("voiceQuickDate");
-    if(qd)qd.value=date||"";
-    if(state.voiceQuick){state.voiceQuick.date=date||"";state.voiceQuick.manualDate=true;}
+    if(qd)qd.value=date||TODAY;
+    if(state.voiceQuick){state.voiceQuick.date=date||TODAY;state.voiceQuick.manualDate=true;}
     return;
   }
   if(a==="voice-quick-cancel"){state.voiceQuick=null;render();return;}
@@ -14246,29 +14245,21 @@ document.addEventListener("click",function(e){
     var qei=document.getElementById("voiceQuickEnd"),qend=qei?qei.value.trim():"",qdue=false,vqs=state.voiceQuick||{};
     var infoQ=qtxt?parseNoteDates(qtxt):null;
     if(infoQ){
-      if(!qdate&&!vqs.manualDate)qdate=infoQ.date;
+      if(!vqs.manualDate)qdate=infoQ.date;
       if(!qend&&!vqs.manualEnd&&infoQ.end&&qdate&&infoQ.end>qdate)qend=infoQ.end;
       if(qdate===infoQ.date){qtxt=infoQ.text;qdue=infoQ.due;}
     }
     if(qtxt&&!noteIsBirthday(qtxt))qtxt=spokenYears(qtxt);
     if(!qdate&&qend){qdate=qend;qend="";qdue=true;}
+    if(!qdate||!/^\d{4}-\d{2}-\d{2}$/.test(qdate))qdate=TODAY;
     if(qend&&qend<qdate){setVoiceStatus("voiceQuickInput","到期日比開始那天還早，請改一下日期。",true);return;}
     if(qend===qdate||noteIsBirthday(qtxt))qend="";
     var qphotos=(state.voiceQuick&&Array.isArray(state.voiceQuick.photos))?state.voiceQuick.photos.slice():[];
     if(!qtxt&&!qphotos.length){setVoiceStatus("voiceQuickInput","記事是空的，請先按 🎤 講話、拍照或輸入內容。",true);return;}
-    if(qdate&&/^\d{4}-\d{2}-\d{2}$/.test(qdate)){
-      saveSpokenNote({date:qdate,end:qend,due:qdue,text:qtxt},qphotos);
-      state.voiceQuick=null;
-      state.notice="快速記事已存入 "+prettyDate(qdate)+(qend?"，到期日 "+prettyDate(qend)+" 也會顯示":"")+"！";
-      render();
-    }else{
-      var nowV=new Date();
-      state.notes.unshift({id:String(Date.now()),text:qtxt||"📷 照片記事",created:nowV.getFullYear()+"/"+(nowV.getMonth()+1)+"/"+nowV.getDate(),photos:qphotos});
-      saveNotes();
-      state.voiceQuick=null;
-      state.notice="快速記事已存入「記事欄」！";
-      render();
-    }
+    saveSpokenNote({date:qdate,end:qend,due:qdue,text:qtxt},qphotos);
+    state.voiceQuick=null;
+    state.notice="快速記事已存入 "+prettyDate(qdate)+(qend?"，到期日 "+prettyDate(qend)+" 也會顯示":"")+"！";
+    render();
     return;
   }
   if(a==="tab"){state.tab=val;state.notice="";state.schedPeopleOpen=false;state.schedCompanyOpen=false;state.schedHelpOpen=false;state.sourceOpen=false;state.festOpen=false;state.schedRemindOpen=false;state.marrySourceOpen=false;state.calNoteOpen=false;state.finderSourceOpen=false;state.zodiacNoteOpen=false;state.zodiacDetailSourceOpen=false;state.homeFavNoteOpen=false;state.favNoteOpen=false;state.favYiJiOpen={};state.notesNoteOpen=false;state.schedMonthNoteOpen=false;state.schedFormNoteOpen=false;state.ageOpen=false;state.relExplainOpen=false;state.dayYiJiOpen=false;render();if(val==="schedule")scrollPageTop();}
@@ -14828,7 +14819,7 @@ render();
 loadAllPhotosFromIDB(function(){if(Object.keys(PHOTO_CACHE).length)render();});
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
-<div id="app-ver-pill" aria-label="版本" style="position:fixed;top:calc(4px + env(safe-area-inset-top,0px));right:8px;z-index:7999;padding:2px 7px;border-radius:999px;background:rgba(255,253,248,.92);border:1px solid rgba(110,95,75,.28);color:#5c5042;font-size:10.5px;font-weight:700;letter-spacing:.3px;pointer-events:none;font-family:ui-monospace,Consolas,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)">v4.1</div>
+<div id="app-ver-pill" aria-label="版本" style="position:fixed;top:calc(4px + env(safe-area-inset-top,0px));right:8px;z-index:7999;padding:2px 7px;border-radius:999px;background:rgba(255,253,248,.92);border:1px solid rgba(110,95,75,.28);color:#5c5042;font-size:10.5px;font-weight:700;letter-spacing:.3px;pointer-events:none;font-family:ui-monospace,Consolas,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)">v4.2</div>
 <style>@media print{#app-ver-pill{display:none!important}}</style>
 <script>
 (function(){
