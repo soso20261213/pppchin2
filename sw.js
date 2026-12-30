@@ -1,6 +1,6 @@
 // 同網域的 App 共用快取空間：只清自己前綴的舊快取，不動其他 App（standalone157 / v4.7，查詢支援同音字與錯讀音模糊比對）
 const PREFIX="rou-wan-ze-ri-";
-const CACHE="rou-wan-ze-ri-standalone168";
+const CACHE="rou-wan-ze-ri-standalone169";
 const ASSETS=["./","./index.html","./manifest.webmanifest?v=new5","./icons/icon-192-v4.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(ASSETS.map(a=>c.add(a)))).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
