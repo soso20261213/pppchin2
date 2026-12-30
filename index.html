@@ -13845,7 +13845,7 @@ function render(){
     termSheetHtml()+favSheetHtml()+voiceQuickSheetHtml()+noteDetailSheetHtml()+photoViewerHtml()+schedDaySheetHtml()+
     '<footer><button type="button" class="notecapsule" data-action="toggle-source" aria-expanded="'+(!!state.sourceOpen)+'" aria-label="'+(state.sourceOpen?"收合資料來源":"展開資料來源")+'">ⓘ 資料來源</button>'+
     (state.sourceOpen?noteSheetHtml("toggle-source","資料來源",'<p style="margin:8px 0 0">2027年全年宜事項、生肖運勢（含流年大綱，2025、2026、2028、2029、2030 年依公開資料與地支關係整理）、歲數生肖對照與購車交車吉課依崇星堂黃正老師2027年農民曆校正（摘要整理）；2027、2028年嫁娶依定洋堂通書版結婚好日子清單校正，其他年份依開源農民曆與通書嫁娶忌日規則推算。重要日子請以通書為準。國定假日與補假依《紀念日及節日實施條例》及行政院人事行政總處辦公日曆表標示。</p>'):"")+
-    '<span class="ver">standalone148</span></footer>';
+    '<span class="ver">standalone149</span></footer>';
 }
 /* 不是使用者按的重畫（切出去、換日、天氣更新）：畫面上打到一半的字原樣放回去 */
 function renderKeep(){
@@ -14610,7 +14610,7 @@ render();
 loadAllPhotosFromIDB(function(){if(Object.keys(PHOTO_CACHE).length)render();});
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
-<div id="app-ver-pill" aria-label="版本" style="position:fixed;top:calc(4px + env(safe-area-inset-top,0px));right:8px;z-index:7999;padding:2px 7px;border-radius:999px;background:rgba(255,253,248,.92);border:1px solid rgba(110,95,75,.28);color:#5c5042;font-size:10.5px;font-weight:700;letter-spacing:.3px;pointer-events:none;font-family:ui-monospace,Consolas,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)">v3.6</div>
+<div id="app-ver-pill" aria-label="版本" style="position:fixed;top:calc(4px + env(safe-area-inset-top,0px));right:8px;z-index:7999;padding:2px 7px;border-radius:999px;background:rgba(255,253,248,.92);border:1px solid rgba(110,95,75,.28);color:#5c5042;font-size:10.5px;font-weight:700;letter-spacing:.3px;pointer-events:none;font-family:ui-monospace,Consolas,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.08)">v3.9</div>
 <style>@media print{#app-ver-pill{display:none!important}}</style>
 <script>
 (function(){
