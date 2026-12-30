@@ -1,6 +1,6 @@
-// 同網域的 App 共用快取空間：只清自己前綴的舊快取，不動其他 App（standalone150 / v4.0，同步語音查詢記事）
+// 同網域的 App 共用快取空間：只清自己前綴的舊快取，不動其他 App（standalone151 / v4.1，語音查詢支援中文數字轉阿拉伯數字）
 const PREFIX="rou-wan-ze-ri-";
-const CACHE="rou-wan-ze-ri-standalone150";
+const CACHE="rou-wan-ze-ri-standalone151";
 const ASSETS=["./","./index.html","./manifest.webmanifest?v=new4","./icons/icon-192-v4.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(ASSETS.map(a=>c.add(a)))).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
